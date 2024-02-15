@@ -1,4 +1,47 @@
+// const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+// const path = require('path');
+// const escape = require('escape-string-regexp');
+// const exclusionList = require('metro-config/src/defaults/exclusionList');
+// const defaultAssetExts =
+//   require('metro-config/src/defaults/defaults').assetExts;
+
+// const defaultConfig = getDefaultConfig(__dirname);
+// const {assetExts, sourceExts} = defaultConfig.resolver;
+
+// /**
+//  * Metro configuration
+//  * https://facebook.github.io/metro/docs/configuration
+//  *
+//  * @type {import('metro-config').MetroConfig}
+//  */
+// const config = {
+//   transformer: {
+//     babelTransformerPath: require.resolve('react-native-svg-transformer'),
+//     getTransformOptions: async () => ({
+//       transform: {
+//         experimentalImportSupport: false,
+//         inlineRequires: true,
+//       },
+//     }),
+//   },
+//   resolver: {
+//     assetExts: [
+//       assetExts.filter(ext => ext !== 'svg'),
+//       // ...defaultAssetExts,
+//       // 'bin',
+//       // 'mil',
+//     ],
+//     sourceExts: [...sourceExts, 'svg'],
+//   },
+// };
+
+// module.exports = mergeConfig(defaultConfig, config);
+
 const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+const defaultAssetExts =
+  require('metro-config/src/defaults/defaults').assetExts;
+const defaultConfig = getDefaultConfig(__dirname);
+const {assetExts, sourceExts} = defaultConfig.resolver;
 
 /**
  * Metro configuration
@@ -6,6 +49,14 @@ const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
  *
  * @type {import('metro-config').MetroConfig}
  */
-const config = {};
+const config = {
+  transformer: {
+    babelTransformerPath: require.resolve('react-native-svg-transformer'),
+  },
+  resolver: {
+    assetExts: [...assetExts.filter(ext => ext !== 'svg'), 'bin', 'mil'],
+    sourceExts: [...sourceExts, 'svg'],
+  },
+};
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+module.exports = mergeConfig(defaultConfig, config);
