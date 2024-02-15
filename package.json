@@ -10,6 +10,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@hookform/resolvers": "^3.3.4",
     "@react-native-async-storage/async-storage": "^1.19.7",
     "@react-native-community/blur": "^4.3.2",
     "@react-native-community/slider": "^4.5.0",
@@ -21,6 +22,7 @@
     "axios-auth-refresh": "^3.3.6",
     "iconsax-react-native": "^0.0.8",
     "react": "18.2.0",
+    "react-hook-form": "^7.50.1",
     "react-native": "0.73.4",
     "react-native-animatable": "^1.4.0",
     "react-native-dotenv": "^3.4.9",

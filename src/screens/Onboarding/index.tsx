@@ -2,9 +2,16 @@
 import React from 'react';
 import {useNavigation} from '@react-navigation/native';
 import Bubble from '../../components/Bubble';
-import Logo from '../../assets/vectors/logo.svg';
 import DefaultButton from '../../components/DefaultButton';
-import {ButtonWrapper, SubTitle, Title, TitleWrapper, Wrapper} from './styles';
+import {
+  ButtonWrapper,
+  LogoImageWrapper,
+  SubTitle,
+  Title,
+  TitleWrapper,
+  Wrapper,
+} from './styles';
+import {Image} from 'react-native';
 
 export default function Onboarding() {
   const {navigate} = useNavigation();
@@ -12,7 +19,12 @@ export default function Onboarding() {
   return (
     <Wrapper>
       <Bubble text="Olá! Me chamo X! " />
-      <Logo width={286} height={286} />
+      <LogoImageWrapper>
+        <Image
+          style={{flex: 1, aspectRatio: 1.5, resizeMode: 'contain'}}
+          source={require('../../assets/images/logo/logo.png')}
+        />
+      </LogoImageWrapper>
       <TitleWrapper>
         <Title>CodeX</Title>
         <SubTitle>Aprenda a programar, no seu ritmo e aonde quiser.</SubTitle>
@@ -24,7 +36,11 @@ export default function Onboarding() {
           style={{marginBottom: 16}}
           onPress={() => navigate('Profile')}
         />
-        <DefaultButton title={'Já tenho uma conta'} type={'SECONDARY'} />
+        <DefaultButton
+          title={'Já tenho uma conta'}
+          type={'SECONDARY'}
+          onPress={() => navigate('Login')}
+        />
       </ButtonWrapper>
     </Wrapper>
   );

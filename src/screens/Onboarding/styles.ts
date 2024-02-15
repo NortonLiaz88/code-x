@@ -35,3 +35,11 @@ export const ButtonWrapper = styled.View`
   justify-content: flex-end;
   align-items: center;
 `;
+
+export const LogoImageWrapper = styled.View`
+  width: 240px;
+  height: 240px;
+  /* background-color: tomato; */
+  justify-content: center;
+  align-items: center;
+`;

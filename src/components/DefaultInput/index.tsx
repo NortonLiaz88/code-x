@@ -34,7 +34,7 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
       <TextInput
         mode="outlined"
         style={{
-          backgroundColor: '#121320',
+          backgroundColor: '#fff',
           justifyContent: 'center',
           height: 62,
         }}
@@ -43,10 +43,15 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
             error: '#E71E42',
           },
         }}
-        outlineStyle={{borderRadius: 50, height: 62, borderWidth: 1}}
-        textColor="#ffffff"
-        outlineColor="#2b2d3f"
-        activeOutlineColor="#1EA0E7"
+        outlineStyle={{
+          height: 62,
+          borderBottomWidth: 2,
+          borderRadius: 24,
+          borderColor: '#60B761',
+        }}
+        textColor="#212121"
+        outlineColor="#60B761"
+        activeOutlineColor="#60B761"
         autoCapitalize="none"
         onFocus={() => setFocus(true)}
         onBlur={() => setFocus(false)}

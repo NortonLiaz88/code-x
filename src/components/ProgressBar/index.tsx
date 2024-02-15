@@ -6,12 +6,13 @@ import Icon from 'react-native-vector-icons/Feather';
 
 interface IProgress {
   progress: number;
+  onGoBack: () => void;
 }
 
-const ProgressBar: React.FC<IProgress> = ({progress}: IProgress) => {
+const ProgressBar: React.FC<IProgress> = ({progress, onGoBack}: IProgress) => {
   return (
     <ProgressWrapper>
-      <IconWrapper>
+      <IconWrapper onPress={onGoBack}>
         <Icon name={'arrow-left'} size={32} color={'#212121'} />
       </IconWrapper>
       <Progress.Bar

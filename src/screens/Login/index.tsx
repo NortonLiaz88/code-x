@@ -1,0 +1,59 @@
+import React from 'react';
+import {KeyboardAvoidingView} from 'react-native';
+import {Controller} from 'react-hook-form';
+import {useNavigation} from '@react-navigation/native';
+
+import RegisterHeader from '../../components/RegisterHeader';
+import DefaultInput from '../../components/DefaultInput';
+import DefaultButton from '../../components/DefaultButton';
+import {useAuthProvider} from '../../modules/Auth/hooks/use-auth';
+import {Container, Footer, Form, Title} from './styles';
+
+export default function Login() {
+  const {goBack} = useNavigation();
+  const {control, errors} = useAuthProvider();
+
+  return (
+    <KeyboardAvoidingView style={{flex: 1}} behavior="position" enabled>
+      <Container>
+        <RegisterHeader onGoBack={goBack} />
+        <Title>Olá 👋</Title>
+        <Form>
+          <Controller
+            control={control}
+            name={'email'}
+            rules={{required: true}}
+            render={({field: props}) => (
+              <DefaultInput
+                label={'Email'}
+                value={props.value}
+                isError={!!errors?.email?.message}
+              />
+            )}
+          />
+
+          <Controller
+            control={control}
+            name={'password'}
+            rules={{required: true}}
+            render={({field: props}) => (
+              <DefaultInput
+                secureTextEntry
+                label={'Senha'}
+                value={props.value}
+                isError={false}
+              />
+            )}
+          />
+        </Form>
+        <Footer>
+          <DefaultButton
+            title={'Continuar'}
+            type={'PRIMARY'}
+            style={{marginBottom: 16}}
+          />
+        </Footer>
+      </Container>
+    </KeyboardAvoidingView>
+  );
+}

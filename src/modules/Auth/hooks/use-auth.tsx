@@ -9,9 +9,12 @@ import createAuthRefreshInterceptor from 'axios-auth-refresh';
 
 import {API_KEY} from 'react-native-dotenv';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {FieldErrors, Control, useForm} from 'react-hook-form';
+import {yupResolver} from '@hookform/resolvers/yup';
+import * as yup from 'yup';
 
-import * as Yup from 'yup';
 import {api} from '../../../services/api';
+import {ILogin} from '../../Profile/models/login-form';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -19,25 +22,16 @@ interface AuthProviderProps {
 
 interface AuthContextData {
   user: any | null;
-  token: string;
-  isAuthenticated: boolean;
-  SignInSchema: Yup.ObjectSchema<
-    {
-      username: string;
-      password: string;
-    },
-    Yup.AnyObject,
-    {
-      username: undefined;
-      password: undefined;
-    },
-    ''
-  >;
-  setCountryCode: (value: string) => void;
+  token: string | null;
   onPressLogin: (values: any) => void;
   setToken: (value: string) => void;
   setUser: (user: any | null) => void;
   logout: () => void;
+
+  //Form
+  errors: FieldErrors<ILogin>;
+  control: Control<ILogin, any>;
+  isValid: boolean;
 }
 
 export const AuthContext = createContext<AuthContextData>(
@@ -48,11 +42,31 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
   const [user, setUser] = useState<any | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
-  const [countryCode, setCountryCode] = useState('BR');
 
-  const SignInSchema = Yup.object().shape({
-    username: Yup.string().required('Required'),
-    password: Yup.string().required('Password is required'),
+  const schema = yup.object().shape({
+    email: yup
+      .string()
+      .email('Email inválido.')
+      .required('Esse campo é obrigatório'),
+    password: yup
+      .string()
+      .min(6, 'A senha deve ter pelo menos 6 caracteres')
+      .max(32, 'A senha deve ter até trinta e dois caracteres')
+      .required('Esse campo é obrigatório'),
+  });
+
+  const {
+    control,
+    setError,
+    clearErrors,
+    handleSubmit,
+    reset,
+    formState: {errors, isValid},
+  } = useForm<ILogin>({
+    resolver: yupResolver(schema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+    criteriaMode: 'all',
   });
 
   const getTokenData = async () => {
@@ -66,13 +80,6 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         setRefreshToken(refresh);
         api.defaults.headers.common.Authorization = `Bearer ${idToken}`;
         api.defaults.headers.common['x-api-key'] = API_KEY;
-
-        // // const currentUser = new CognitoUser({
-        // //   Username: username,
-        // //   Pool: cognitoPool,
-        // // });
-
-        // setUser(currentUser);
       }
     } catch (e) {
       console.log('LOADING TOKEN ERROR', e);
@@ -164,15 +171,15 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     <AuthContext.Provider
       value={{
         user,
-        SignInSchema,
-        isAuthenticated: !!user,
         token,
-        countryCode,
-        setCountryCode,
         setUser,
         logout,
         setToken,
         onPressLogin,
+        //Form
+        control,
+        errors,
+        isValid,
       }}>
       {children}
     </AuthContext.Provider>

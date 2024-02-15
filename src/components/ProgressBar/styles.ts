@@ -7,7 +7,7 @@ export const ProgressWrapper = styled.View`
   padding: 0px 16px;
 `;
 
-export const IconWrapper = styled.View``;
+export const IconWrapper = styled.TouchableOpacity``;
 
 export const SizedBox = styled.View`
   width: 32px;
