@@ -10,14 +10,14 @@ import {useAuthProvider} from '../../modules/Auth/hooks/use-auth';
 import {Container, Footer, Form, Title} from './styles';
 
 export default function Login() {
-  const {goBack} = useNavigation();
+  const {navigate, goBack} = useNavigation();
   const {control, errors} = useAuthProvider();
 
   return (
     <KeyboardAvoidingView style={{flex: 1}} behavior="position" enabled>
       <Container>
         <RegisterHeader onGoBack={goBack} />
-        <Title>Olá 👋</Title>
+        <Title>Olá, seja bem vindo de volta 👋</Title>
         <Form>
           <Controller
             control={control}
@@ -51,6 +51,7 @@ export default function Login() {
             title={'Continuar'}
             type={'PRIMARY'}
             style={{marginBottom: 16}}
+            onPress={() => navigate('Chat')}
           />
         </Footer>
       </Container>

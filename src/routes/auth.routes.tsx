@@ -5,6 +5,7 @@ import Onboarding from '../screens/Onboarding';
 import Profile from '../screens/Profile';
 import Register from '../screens/Register';
 import Login from '../screens/Login';
+import Chat from '../screens/Chat';
 // import {SignIn} from '../screens/SignIn';
 // import {SignUp} from '../screens/SignUp';
 // import {Welcome} from '../screens/Welcome';
@@ -17,6 +18,8 @@ export type StackParamList = {
   Login: {username: string; password: string} | undefined;
   Home: undefined;
   Profile: undefined;
+  Chat: undefined;
+
   // ConfirmCode:
   //   | {
   //       username: string;
@@ -59,6 +62,7 @@ export function AuthRoutes() {
         options={{headerShown: false}}
       />
       <Screen name="Login" component={Login} options={{headerShown: false}} />
+      <Screen name="Chat" component={Chat} options={{headerShown: false}} />
     </Navigator>
   );
 }

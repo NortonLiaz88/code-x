@@ -1,6 +1,7 @@
 import React, {ReactNode} from 'react';
 import {ProfileProvider} from '../modules/Profile/hooks/use-profile';
 import {AuthProvider} from '../modules/Auth/hooks/use-auth';
+import {ChatProvider} from '../modules/Chat/hooks/useMessage';
 
 interface AppProviderProps {
   children: ReactNode;
@@ -8,7 +9,9 @@ interface AppProviderProps {
 function AppProvider({children}: AppProviderProps): JSX.Element {
   return (
     <AuthProvider>
-      <ProfileProvider>{children}</ProfileProvider>
+      <ProfileProvider>
+        <ChatProvider>{children}</ChatProvider>
+      </ProfileProvider>
     </AuthProvider>
   );
 }

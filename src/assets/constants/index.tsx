@@ -1,5 +1,3 @@
-import {CorrectionGrade} from '../../models/speech-correction';
-
 export const messages = [
   {
     author: {
@@ -7,33 +5,10 @@ export const messages = [
     },
     createdAt: new Date().getTime(),
     id: 'c67ed376-52bf-4d4e-ba2a-7a0f8467b22a',
-    text: '👋Hi! Welcome to Octavia',
+    text: '👋 Olá sou seu assistente pessoal em programação como possso te ajudar hoje ?',
     type: 'text',
     enableTranslate: false,
   },
-  {
-    author: {
-      id: '4c2307ba-3d40-442f-b1ff-b271f639011ca',
-    },
-    createdAt: new Date().getTime(),
-    id: 'c67ed376-52bf-4d4e-ba2a-7a0f841267b22a',
-    text: 'Please select one of these role plays:',
-    type: 'text',
-    enableTranslate: false,
-  },
-  // {
-  //   author: {
-  //     id: '4c2307ba-3d40-442f-b1ff-b271f63904ca',
-  //   },
-  //   createdAt: new Date().getTime(),
-  //   id: 'c67ed376-52bf-4d4e-ba2a-7a0f841267bas22a',
-  //   text: 'Please select one of these role plays:',
-  //   type: 'transcription',
-  //   transcript: 'She *cook* dinner *yesterday* night.',
-  //   correction: 'She *cooked* dinner *last* night.',
-  //   explanation: 'Explanation example',
-  //   grade: CorrectionGrade.A,
-  // },
 ];
 
 export const subjectIcons = ['🎯', '🛍', '💼', '👤', '🎒', '🎉'];
