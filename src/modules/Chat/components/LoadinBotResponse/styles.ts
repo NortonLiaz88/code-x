@@ -7,17 +7,16 @@ export interface TextMessageProps {
 
 export const MessageWrapper = styled.View<TextMessageProps>`
   flex-direction: row;
-  margin-top: 16px;
   margin-bottom: 16px;
 
   align-items: center;
+  justify-content: center;
 
-  padding-left: 16px;
   ${({isAuthor}) =>
     isAuthor
       ? css`
           justify-content: flex-end;
-          margin-right: 8px;
+          margin-right: 16px;
         `
       : css`
           padding-left: 16px;
@@ -37,30 +36,35 @@ export const MessageLogoWrapper = styled.View`
   background: rgba(30, 160, 231, 0.27);
 `;
 
+export const ResendButton = styled.TouchableOpacity`
+  padding: 8px;
+  background-color: #d7265b;
+  border-radius: 32px;
+  height: 32px;
+`;
+
 export const MessageBubbleWrapper = styled.View<TextMessageProps>`
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  padding: 0 20px 0px 20px;
-  border-radius: 40px;
+  max-width: 70%;
+  padding: 20px;
+  border-radius: 24px;
 
   margin-left: 14px;
   ${({isAuthor}) =>
     isAuthor
       ? css`
-          border-bottom-right-radius: 0px;
-          background-color: #1ea0e7;
+          border-top-right-radius: 0px;
+          background-color: #81e299;
         `
       : css`
-          border-bottom-left-radius: 0px;
-          background-color: #1e2137;
+          border-top-left-radius: 0px;
+          background-color: #f2f2f7;
         `}
 `;
 
 export const MessageText = styled.Text`
-  color: #fff;
+  color: #2c2c2e;
   font-size: 16px;
   font-style: normal;
-  font-weight: 500;
+  font-family: 'Nunito-Regular';
   line-height: 24px; /* 150% */
 `;

@@ -251,11 +251,11 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     //     message: '',
     //   })
     //   .then(async res => {
-    //     setStartConversationMessage(res.data.message);
-    //     setThreadId(res.data.thread_id);
+    //     setStartConversationMessage(res.data?.message);
+    //     setThreadId(res.data?.thread_id);
     //     await AsyncStorage.setItem(
     //       `${asyncStoragePath}:threadId`,
-    //       res.data.thread_id,
+    //       res.data?.thread_id,
     //     );
     //   })
     //   .catch(err => {
@@ -277,7 +277,6 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages(oldMessages => [...oldMessages, newMessage]);
       console.log('New message', newMessage);
-
     }
     setShowSubjects(true);
     // } else {
@@ -339,13 +338,13 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages(oldMessages => [...oldMessages, loadingMessage]);
 
-      const {data} = await api.post('chatbot/bot_reply', {
+      const {data} = await api.post('/api/v1/messages', {
         message: currentMessage,
-        subject: subject,
-        thread_id: threadId,
+        // subject: subject,
+        // thread_id: threadId,
       });
 
-      console.log('NEW MESSAGE ==>', newMessage);
+      console.log('NEW MESSAGE ==>', data);
 
       newMessage.status = MessageStatus.Sended;
 
@@ -355,47 +354,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages([...updatedMessages, newMessage]);
 
-      if (data.is_start && rolePlay !== RolePlay.STARTED) {
-        setRolePlay(RolePlay.STARTED);
-        const subjectKey = subject.toString().toLocaleLowerCase();
-
-        const newMessage: CustomMessage = {
-          author: {
-            firstName: 'John',
-            id: '4c2307ba-3d40-442f-b1ff-b271f63904c1asda',
-            lastName: 'Doe',
-          },
-          id: uuid.v4().toString(),
-          type: MessageType.CustomText,
-          ...subjectBubble.bot[subjectKey],
-          text: subjectBubble.bot[subjectKey].textStart,
-          customText: subjectBubble.bot[subjectKey].customText,
-        };
-        setMessages(oldMessages => [...oldMessages, newMessage]);
-      } else if (data.is_start && rolePlay === RolePlay.STARTED) {
-        setRolePlay(RolePlay.STARTED);
-      } else if (data.is_end) {
-        setRolePlay(RolePlay.ENDED);
-        const subjectKey = subject.toString().toLocaleLowerCase();
-        const newMessage: CustomMessage = {
-          author: {
-            firstName: 'John',
-            id: '4c2307ba-3d40-442f-b1ff-b271f63904c1asda',
-            lastName: 'Doe',
-          },
-          id: uuid.v4().toString(),
-          type: MessageType.CustomText,
-          ...subjectBubble.bot[subjectKey],
-          text: subjectBubble.bot[subjectKey].textEnd,
-        };
-        setMessages(oldMessages => [...oldMessages, newMessage]);
-      } else {
-        setRolePlay(RolePlay.DEACTIVATED);
-      }
-
       for await (const message of data?.messages) {
         const botMessage: Message = {
-          text: message.text,
+          text: message.message,
           type: MessageType.Text,
           author: {
             id: '4c2307ba-3d40-442f-b1ff-b271f639011ca',
@@ -413,12 +374,6 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         setEnableActions(false);
 
         setEnableActions(true);
-      }
-      if (data.is_end) {
-        console.log('END ROLE PLAY');
-        setEnableActions(false);
-        setShowInputBar(false);
-        setEnableFinishButton(true);
       }
     } catch (err) {
       console.log('Error at add new message ==>', err);
@@ -519,7 +474,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
   const handleRolePlays = useCallback(
     (data: any) => {
-      if (data.is_start && rolePlay !== RolePlay.STARTED) {
+      if (data?.is_start && rolePlay !== RolePlay.STARTED) {
         setRolePlay(RolePlay.STARTED);
         const subjectKey = subject.toString().toLocaleLowerCase();
 
@@ -536,9 +491,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
           customText: subjectBubble.bot[subjectKey].customText,
         };
         handlePushMessage(roleplayMessageStart);
-      } else if (data.is_start && rolePlay === RolePlay.STARTED) {
+      } else if (data?.is_start && rolePlay === RolePlay.STARTED) {
         setRolePlay(RolePlay.STARTED);
-      } else if (data.is_end) {
+      } else if (data?.is_end) {
         const subjectKey = subject.toString().toLocaleLowerCase();
 
         setRolePlay(RolePlay.ENDED);
@@ -640,44 +595,6 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages(updatedMessages);
 
-      if (data.is_start && rolePlay !== RolePlay.STARTED) {
-        setRolePlay(RolePlay.STARTED);
-        const subjectKey = subject.toString().toLocaleLowerCase();
-
-        const newMessage: CustomMessage = {
-          author: {
-            firstName: 'John',
-            id: '4c2307ba-3d40-442f-b1ff-b271f63904c1asda',
-            lastName: 'Doe',
-          },
-          id: uuid.v4().toString(),
-          type: MessageType.CustomText,
-          ...subjectBubble.bot[subjectKey],
-          text: subjectBubble.bot[subjectKey].textStart,
-          customText: subjectBubble.bot[subjectKey].customText,
-        };
-        setMessages(oldMessages => [...oldMessages, newMessage]);
-      } else if (data.is_start && rolePlay === RolePlay.STARTED) {
-        setRolePlay(RolePlay.STARTED);
-      } else if (data.is_end) {
-        setRolePlay(RolePlay.ENDED);
-        const subjectKey = subject.toString().toLocaleLowerCase();
-        const newMessage: CustomMessage = {
-          author: {
-            firstName: 'John',
-            id: '4c2307ba-3d40-442f-b1ff-b271f63904c1asda',
-            lastName: 'Doe',
-          },
-          id: uuid.v4().toString(),
-          type: MessageType.CustomText,
-          ...subjectBubble.bot[subjectKey],
-          text: subjectBubble.bot[subjectKey].textEnd,
-        };
-        setMessages(oldMessages => [...oldMessages, newMessage]);
-      } else {
-        setRolePlay(RolePlay.DEACTIVATED);
-      }
-
       for await (const message of data?.messages) {
         const botMessage: Message = {
           text: message.text,
@@ -698,12 +615,6 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         setEnableActions(false);
 
         setEnableActions(true);
-      }
-      if (data.is_end) {
-        console.log('END ROLE PLAY');
-        setEnableActions(false);
-        setShowInputBar(false);
-        setEnableFinishButton(true);
       }
     } catch (err) {
       console.log('Err', err);
@@ -755,44 +666,6 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages(updatedMessages);
 
-      if (data.is_start && rolePlay !== RolePlay.STARTED) {
-        setRolePlay(RolePlay.STARTED);
-        const subjectKey = subject.toString().toLocaleLowerCase();
-
-        const newMessage: CustomMessage = {
-          author: {
-            firstName: 'John',
-            id: '4c2307ba-3d40-442f-b1ff-b271f63904c1asda',
-            lastName: 'Doe',
-          },
-          id: uuid.v4().toString(),
-          type: MessageType.CustomText,
-          ...subjectBubble.bot[subjectKey],
-          text: subjectBubble.bot[subjectKey].textStart,
-          customText: subjectBubble.bot[subjectKey].customText,
-        };
-        setMessages(oldMessages => [...oldMessages, newMessage]);
-      } else if (data.is_start && rolePlay === RolePlay.STARTED) {
-        setRolePlay(RolePlay.STARTED);
-      } else if (data.is_end) {
-        setRolePlay(RolePlay.ENDED);
-        const subjectKey = subject.toString().toLocaleLowerCase();
-        const newMessage: CustomMessage = {
-          author: {
-            firstName: 'John',
-            id: '4c2307ba-3d40-442f-b1ff-b271f63904c1asda',
-            lastName: 'Doe',
-          },
-          id: uuid.v4().toString(),
-          type: MessageType.CustomText,
-          ...subjectBubble.bot[subjectKey],
-          text: subjectBubble.bot[subjectKey].textEnd,
-        };
-        setMessages(oldMessages => [...oldMessages, newMessage]);
-      } else {
-        setRolePlay(RolePlay.DEACTIVATED);
-      }
-
       for await (const message of data?.messages) {
         const botMessage: Message = {
           text: message.text,
@@ -813,12 +686,6 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         setEnableActions(false);
 
         setEnableActions(true);
-      }
-      if (data.is_end) {
-        console.log('END ROLE PLAY');
-        setEnableActions(false);
-        setShowInputBar(false);
-        setEnableFinishButton(true);
       }
     } catch (err) {
       console.log('Err', err);

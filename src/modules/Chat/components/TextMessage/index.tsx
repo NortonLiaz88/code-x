@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import * as React from 'react';
 import {ArrowRotateRight} from 'iconsax-react-native';
 
@@ -20,7 +21,7 @@ const Typewriter: React.FC<TypewriterProps> = ({text, delay}) => {
   const [currentIndex, setCurrentIndex] = React.useState(0);
 
   React.useEffect(() => {
-    if (currentIndex < text.length) {
+    if (currentIndex < text?.length) {
       const timeout = setTimeout(() => {
         setCurrentText(prevText => prevText + text[currentIndex]);
         setCurrentIndex(prevIndex => prevIndex + 1);
@@ -44,6 +45,8 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
   item,
   currentUser,
 }: TextMessageProps) => {
+  const words = item.text.split(/'([^']+)'/g);
+
   const {resendMessage} = useChatProvider();
   const currentUserStatus = item.author.id === currentUser;
 
@@ -57,10 +60,24 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
 
       <MessageBubbleWrapper isAuthor={currentUserStatus}>
         {currentUserStatus ? (
-          <MessageText>{item.text}</MessageText>
+          <>
+            {words.map((word, index) => {
+              if (word.startsWith('`') && word.endsWith('`')) {
+                return (
+                  <MessageText
+                    key={index}
+                    style={{fontFamily: 'Nunito-Bold', color: 'tomato'}}>
+                    {word.replace(/\*/g, '')}
+                  </MessageText>
+                );
+              } else {
+                return <MessageText key={index}>{word}</MessageText>;
+              }
+            })}
+          </>
         ) : (
+          // <MessageText>{item.text}</MessageText>
           <Typewriter text={item.text} delay={20} />
-          // <Typewriter text={item.text} delay={20} />
         )}
       </MessageBubbleWrapper>
     </MessageWrapper>

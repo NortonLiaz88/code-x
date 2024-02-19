@@ -65,11 +65,6 @@ const LoadingBotResponse = ({item, currentUser}: LoadingMessageProps) => {
 
   return (
     <MessageWrapper isAuthor={currentUserStatus}>
-      {!currentUserStatus && (
-        <MessageLogoWrapper>
-          <OctaviaLogo width={40} />
-        </MessageLogoWrapper>
-      )}
       <MessageBubbleWrapper isAuthor={currentUserStatus}>
         <Dot isAuthor={currentUserStatus} delay={0} />
         <Dot isAuthor={currentUserStatus} delay={350} />
