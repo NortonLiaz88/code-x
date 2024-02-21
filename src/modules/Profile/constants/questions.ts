@@ -5,26 +5,26 @@ export const questions = [
     responses: [
       {
         label: 'Nunca programei',
-        value: 'new_programmer',
+        value: 'NOVICE',
       },
       {
         label: 'Domino a lógica',
-        value: 'know_logic',
+        value: 'BEGINNER',
       },
       {
         label: 'Fiz alguns progromas simples',
-        value: 'base_codes',
+        value: 'MIDDLE',
       },
       {
         label: 'Fiz alguns programas complexos',
-        value: 'complex_codes',
+        value: 'PROFICIENT',
       },
     ],
   },
 
   {
     label: 'Qual linguagem de programação você deseja aprender ?',
-    isMultiple: true,
+    isMultiple: false,
     responses: [
       {
         label: 'Java',
@@ -47,46 +47,42 @@ export const questions = [
 
   {
     label: 'Quais tópicos você se interessa ?',
-    isMultiple: true,
+    isMultiple: false,
     responses: [
       {
         label: 'Algoritmos',
-        value: 'Algorithms',
+        value: 'ALGORITHMS',
       },
       {
         label: 'Condicionais',
-        value: 'conditional',
+        value: 'CONDITIONAL',
       },
       {
         label: 'Laços de repetição',
-        value: 'loops',
+        value: 'LOOPS',
       },
       {
         label: 'Variáveis',
-        value: 'variables',
+        value: 'VARIABLES',
       },
     ],
   },
 
   {
     label: 'Para quais finalidades você deseja aprender programação ?',
-    isMultiple: true,
+    isMultiple: false,
     responses: [
       {
         label: 'Acadêmicas',
-        value: 'Algorithms',
+        value: 'ACADEMIC',
       },
       {
         label: 'Desenvolvimento Web',
-        value: 'conditional',
+        value: 'WEB',
       },
       {
         label: 'Ciência de Dados',
-        value: 'loops',
-      },
-      {
-        label: 'Variáveis',
-        value: 'variables',
+        value: 'DATASCIENCE',
       },
     ],
   },

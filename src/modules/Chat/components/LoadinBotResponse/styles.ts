@@ -47,6 +47,7 @@ export const MessageBubbleWrapper = styled.View<TextMessageProps>`
   max-width: 70%;
   padding: 20px;
   border-radius: 24px;
+  flex-direction: row;
 
   margin-left: 14px;
   ${({isAuthor}) =>

@@ -1,10 +1,27 @@
 import React, {createContext, useContext, useMemo} from 'react';
-import {FieldErrors, Control, useForm} from 'react-hook-form';
+import {
+  FieldErrors,
+  Control,
+  useForm,
+  useFieldArray,
+  FieldArrayWithId,
+  UseFieldArrayAppend,
+  UseFieldArrayInsert,
+  UseFieldArrayMove,
+  UseFieldArrayRemove,
+  UseFieldArraySwap,
+} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
 import {questions} from '../constants/questions';
 import {IRegisterUser} from '../models/register-form';
+import {profileService} from '../service/profile-service';
+import Toast from 'react-native-toast-message';
+import {BaseFormError} from '../../../models/base-form-error';
+import {ConnectionError} from '../../../models/connection-error';
+import {ILoginForm} from '../../Auth/models/login-form';
+import * as RootNavigation from '../../../utils/rootNavigation';
 
 interface ProfileContextData {
   currentStep: any;
@@ -19,6 +36,7 @@ interface ProfileContextData {
   isMultiple: boolean;
   stepsResponses: any[];
   steps: number;
+  onRegister: () => Promise<void>;
   handleValue: (value: any) => void;
   handleNextQuestion: () => void;
   handlePreviousQuestion: () => void;
@@ -27,6 +45,14 @@ interface ProfileContextData {
   errors: FieldErrors<IRegisterUser>;
   control: Control<IRegisterUser, any>;
   isValid: boolean;
+
+  fields: FieldArrayWithId<IRegisterUser, 'programmingLanguages', 'id'>[];
+  append: UseFieldArrayAppend<IRegisterUser, 'programmingLanguages'>;
+  prepend: UseFieldArrayAppend<IRegisterUser, 'programmingLanguages'>;
+  remove: UseFieldArrayRemove;
+  swap: UseFieldArraySwap;
+  move: UseFieldArrayMove;
+  insert: UseFieldArrayInsert<IRegisterUser, 'programmingLanguages'>;
 }
 
 interface ProfileProviderProps {
@@ -53,6 +79,7 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
 
   const [currentValue, setCurrentValue] = React.useState(null);
   const [currentValues, setCurrentValues] = React.useState([]);
+  const [loading, setLoading] = React.useState(false);
 
   const [stepsResponses, setStepsResponses] = React.useState<
     {
@@ -81,11 +108,26 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
       .min(6, 'A senha deve ter pelo menos 6 caracteres')
       .max(32, 'A senha deve ter até trinta e dois caracteres')
       .required('Esse campo é obrigatório'),
+    knowledge: yup
+      .string()
+      .oneOf(['NOVICE', 'BEGINNER', 'MIDDLE', 'PROFICIENT'])
+      .required(),
+    programmingLanguages: yup.array().of(yup.string()).min(1).required(),
+    interests: yup
+      .string()
+      .oneOf(['ALGORITHMS', 'CONDITIONAL', 'LOOPS', 'VARIABLES'])
+      .required(),
+    destination: yup
+      .string()
+      .oneOf(['ACADEMIC', 'WEB', 'DATASCIENCE'])
+      .required(),
   });
 
   const {
     control,
+    setValue,
     setError,
+    getValues,
     clearErrors,
     handleSubmit,
     reset,
@@ -95,6 +137,11 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
     mode: 'onChange',
     reValidateMode: 'onChange',
     criteriaMode: 'all',
+  });
+
+  const {fields, append, prepend, remove, swap, move, insert} = useFieldArray({
+    control,
+    name: 'programmingLanguages',
   });
 
   const flushProvider = () => {
@@ -116,7 +163,7 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
 
   const progress = useMemo(() => {
     return currentStep / steps;
-  }, [currentStep, steps]);
+  }, [currentStep]);
 
   const handleNextQuestion = () => {
     if (currentStep === steps - 1) {
@@ -144,6 +191,49 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
     setCurrentResponses(questions[currentStep - 1].responses);
   };
 
+  const onRegister = async () => {
+    try {
+      setLoading(true);
+      const values = getValues();
+      delete values?.passwordConfirmation;
+      const response = await profileService(values);
+      RootNavigation.push('Login');
+
+      console.log('RESPONSE', response);
+    } catch (err) {
+      let message = '';
+      let code = '';
+      if (err instanceof BaseFormError) {
+        const httpError = err.code;
+        console.log('Code', err.code);
+        if (httpError === 422 || httpError === 400) {
+          message = err.message;
+          code = err.name;
+          err.fields.forEach(key => {
+            setError(key.field as keyof ILoginForm, {
+              message: key.message,
+              type: 'custom',
+            });
+          });
+        }
+      } else if (err instanceof ConnectionError) {
+        console.log('Connection Error', err);
+        message = err.message;
+        code = err.name;
+      }
+      Toast.show({
+        type: 'customError',
+        visibilityTime: 3500,
+        text1: code,
+        text2: message,
+        autoHide: true,
+      });
+    } finally {
+      setLoading(false);
+    }
+    // });
+  };
+
   return (
     <ProfileContext.Provider
       value={{
@@ -156,6 +246,7 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
         currentResponses,
         stepsResponses,
         steps,
+        onRegister,
         handleValue,
         handleNextQuestion,
         handlePreviousQuestion,
@@ -164,6 +255,14 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
         control,
         isValid,
         errors,
+
+        fields,
+        append,
+        prepend,
+        remove,
+        swap,
+        move,
+        insert,
       }}>
       {children}
     </ProfileContext.Provider>

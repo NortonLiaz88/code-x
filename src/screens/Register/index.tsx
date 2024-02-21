@@ -11,7 +11,16 @@ import {useProfile} from '../../modules/Profile/hooks/use-profile';
 
 export default function Register() {
   const {goBack} = useNavigation();
-  const {control, errors} = useProfile();
+  const {control, errors, onRegister} = useProfile();
+
+  const handleRegister = async () => {
+    try {
+      const response = await onRegister();
+      console.log('RESPONSE', response);
+    } catch (err) {
+      console.log('Err', err);
+    }
+  };
 
   return (
     <KeyboardAvoidingView style={{flex: 1}} behavior="position" enabled>
@@ -27,6 +36,9 @@ export default function Register() {
               <DefaultInput
                 label={'Username'}
                 value={props.value}
+                onChangeText={e => {
+                  props.onChange(e);
+                }}
                 isError={!!errors?.username?.message}
               />
             )}
@@ -39,6 +51,9 @@ export default function Register() {
             render={({field: props}) => (
               <DefaultInput
                 label={'Email'}
+                onChangeText={e => {
+                  props.onChange(e);
+                }}
                 value={props.value}
                 isError={!!errors?.email?.message}
               />
@@ -54,6 +69,9 @@ export default function Register() {
                 secureTextEntry
                 label={'Senha'}
                 value={props.value}
+                onChangeText={e => {
+                  props.onChange(e);
+                }}
                 isError={false}
               />
             )}
@@ -67,6 +85,9 @@ export default function Register() {
               <DefaultInput
                 secureTextEntry
                 label={'Confirmar Senha'}
+                onChangeText={e => {
+                  props.onChange(e);
+                }}
                 value={props.value}
                 isError={false}
               />
@@ -75,6 +96,7 @@ export default function Register() {
         </Form>
         <Footer>
           <DefaultButton
+            onPress={() => handleRegister()}
             title={'Continuar'}
             type={'PRIMARY'}
             style={{marginBottom: 16}}

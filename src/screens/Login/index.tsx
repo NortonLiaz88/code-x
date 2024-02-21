@@ -11,7 +11,7 @@ import {Container, Footer, Form, Title} from './styles';
 
 export default function Login() {
   const {navigate, goBack} = useNavigation();
-  const {control, errors} = useAuthProvider();
+  const {control, errors, onPressLogin} = useAuthProvider();
 
   return (
     <KeyboardAvoidingView style={{flex: 1}} behavior="position" enabled>
@@ -27,6 +27,9 @@ export default function Login() {
               <DefaultInput
                 label={'Email'}
                 value={props.value}
+                onChangeText={e => {
+                  props.onChange(e);
+                }}
                 isError={!!errors?.email?.message}
               />
             )}
@@ -41,6 +44,9 @@ export default function Login() {
                 secureTextEntry
                 label={'Senha'}
                 value={props.value}
+                onChangeText={e => {
+                  props.onChange(e);
+                }}
                 isError={false}
               />
             )}
@@ -51,7 +57,7 @@ export default function Login() {
             title={'Continuar'}
             type={'PRIMARY'}
             style={{marginBottom: 16}}
-            onPress={() => navigate('Chat')}
+            onPress={() => onPressLogin()}
           />
         </Footer>
       </Container>

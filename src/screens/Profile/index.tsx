@@ -9,11 +9,13 @@ import DefaultButton from '../../components/DefaultButton';
 import {useProfile} from '../../modules/Profile/hooks/use-profile';
 
 import {ButtonWrapper, InterviewWrapper, Wrapper} from './styles';
+import {Controller} from 'react-hook-form';
 
 export default function Profile() {
   const {navigate, goBack} = useNavigation();
 
   const {
+    control,
     steps,
     progress,
     currentStep,
@@ -24,6 +26,7 @@ export default function Profile() {
     flushProvider,
     handleValue,
     handleNextQuestion,
+    append,
     handlePreviousQuestion,
   } = useProfile();
 
@@ -51,12 +54,84 @@ export default function Profile() {
       />
       <InterviewWrapper>
         <Interview text={currentQuestion} />
-        <Select
-          multiple={isMultiple}
-          items={currentResponses}
-          stepValue={stepsResponses[currentStep]}
-          onSelect={value => handleValue(value)}
-        />
+        {(() => {
+          switch (currentStep) {
+            case 0:
+              return (
+                <Controller
+                  control={control}
+                  name={'knowledge'}
+                  rules={{required: true}}
+                  render={({field}) => (
+                    <Select
+                      multiple={isMultiple}
+                      items={currentResponses}
+                      stepValue={field.value}
+                      onSelect={value => {
+                        field.onChange(value);
+                      }}
+                    />
+                  )}
+                />
+              );
+            case 1:
+              return (
+                <Controller
+                  control={control}
+                  name={'programmingLanguages'}
+                  rules={{required: true}}
+                  render={({field}) => (
+                    <Select
+                      multiple={true}
+                      items={currentResponses}
+                      stepValue={field.value}
+                      onSelect={value => {
+                        append(value);
+                      }}
+                    />
+                  )}
+                />
+              );
+            case 2:
+              return (
+                <Controller
+                  control={control}
+                  name={'interests'}
+                  rules={{required: true}}
+                  render={({field}) => (
+                    <Select
+                      multiple={isMultiple}
+                      items={currentResponses}
+                      stepValue={field.value}
+                      onSelect={value => {
+                        field.onChange(value);
+                      }}
+                    />
+                  )}
+                />
+              );
+            case 3:
+              return (
+                <Controller
+                  control={control}
+                  name={'destination'}
+                  rules={{required: true}}
+                  render={({field}) => (
+                    <Select
+                      multiple={isMultiple}
+                      items={currentResponses}
+                      stepValue={field.value}
+                      onSelect={value => {
+                        field.onChange(value);
+                      }}
+                    />
+                  )}
+                />
+              );
+            default:
+              return <></>;
+          }
+        })()}
       </InterviewWrapper>
 
       <ButtonWrapper>

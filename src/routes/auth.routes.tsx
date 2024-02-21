@@ -62,7 +62,6 @@ export function AuthRoutes() {
         options={{headerShown: false}}
       />
       <Screen name="Login" component={Login} options={{headerShown: false}} />
-      <Screen name="Chat" component={Chat} options={{headerShown: false}} />
     </Navigator>
   );
 }

@@ -4,9 +4,11 @@ import React, {
   useContext,
   ReactNode,
   useEffect,
+  useCallback,
 } from 'react';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
-
+import Toast from 'react-native-toast-message';
+import jwtDecode from 'jwt-decode';
 import {API_KEY} from 'react-native-dotenv';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {FieldErrors, Control, useForm} from 'react-hook-form';
@@ -15,6 +17,11 @@ import * as yup from 'yup';
 
 import {api} from '../../../services/api';
 import {ILogin} from '../../Profile/models/login-form';
+import {authService} from '../service/auth-service';
+import {ConnectionError} from '../../../models/connection-error';
+import {BaseFormError} from '../../../models/base-form-error';
+import {JwtDecodedToken} from '../models/jwt-token';
+import {ILoginForm} from '../models/login-form';
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -23,7 +30,7 @@ interface AuthProviderProps {
 interface AuthContextData {
   user: any | null;
   token: string | null;
-  onPressLogin: (values: any) => void;
+  onPressLogin: () => void;
   setToken: (value: string) => void;
   setUser: (user: any | null) => void;
   logout: () => void;
@@ -40,8 +47,12 @@ export const AuthContext = createContext<AuthContextData>(
 
 const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
   const [user, setUser] = useState<any | null>(null);
+  const [profile, setProfile] = useState<any>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [saveProfile, setSaveProfile] = useState(false);
+  const [savedProfile, setSavedProfile] = useState<boolean>(false);
   const [refreshToken, setRefreshToken] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const schema = yup.object().shape({
     email: yup
@@ -55,12 +66,39 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       .required('Esse campo é obrigatório'),
   });
 
+  const saveCredentials = async (email: string, password: string) => {
+    await AsyncStorage.setItem('@codeX:userEmail', email);
+    await AsyncStorage.setItem('@codeX:userPassword', password);
+    await AsyncStorage.setItem('@codeX:saveLogin', 'true');
+  };
+
+  const loadCredentials = async () => {
+    const saveLogin = await AsyncStorage.getItem('@apolo:saveLogin');
+    console.log('LOAD CREDENTIALS', saveLogin);
+    if (saveLogin === 'true') {
+      setSaveProfile(true);
+      reset({
+        email: (await AsyncStorage.getItem('@apolo:userEmail')) as string,
+        password: (await AsyncStorage.getItem('@apolo:userPassword')) as string,
+      });
+      setSavedProfile(true);
+    }
+  };
+
+  const flushCredentials = async () => {
+    await AsyncStorage.removeItem('@apolo:userEmail');
+    await AsyncStorage.removeItem('@apolo:userPassword');
+    await AsyncStorage.removeItem('@apolo:saveLogin');
+    reset({});
+  };
+
   const {
     control,
     setError,
     clearErrors,
     handleSubmit,
     reset,
+    getValues,
     formState: {errors, isValid},
   } = useForm<ILogin>({
     resolver: yupResolver(schema),
@@ -87,43 +125,75 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     }
   };
 
-  const onPressLogin = (values: any) => {
-    // const user = new CognitoUser({
-    //   Username: values.username,
-    //   Pool: cognitoPool,
-    // });
-    // setUser(user);
-    // const authDetails = new AuthenticationDetails({
-    //   Username: values.username,
-    //   Password: values.password,
-    // });
-    // user.authenticateUser(authDetails, {
-    //   onSuccess: async (res: any) => {
-    //     console.log('RESPONSE', JSON.stringify(res));
-    //     const apiRefreshToken = res?.refreshToken?.token;
-    //     setRefreshToken(apiRefreshToken);
-    //     const idToken = res?.getIdToken().getJwtToken();
-    //     console.log('ID TOKEN ==>', idToken);
-    //     setToken(idToken);
-    //     api.defaults.headers.common.Authorization = `Bearer ${idToken}`;
-    //     api.defaults.headers.common['x-api-key'] = API_KEY;
-    //     await AsyncStorage.setItem('ID_TOKEN', idToken);
-    //     await AsyncStorage.setItem('REFRESH_TOKEN', apiRefreshToken);
-    //     await AsyncStorage.setItem('USERNAME', user.getUsername());
-    //   },
-    //   onFailure: err => {
-    //     console.log('ERROR', err);
-    //     switch (err.name) {
-    //       case 'UserNotConfirmedException':
-    //         return Alert.alert('General.Error', 'Auth.UserNotConfirmed');
-    //       case 'NotAuthorizedException':
-    //         return Alert.alert('General.Error', 'Auth.IncorrectCredentials');
-    //       default:
-    //         return Alert.alert('General.Error', 'General.SomethingWentWrong');
-    //     }
-    //   },
+  const onPressLogin = async () => {
+    try {
+      setLoading(true);
+      const {token: apiToken} = await authService(getValues());
+      api.defaults.headers.Authorization = `Bearer ${apiToken}`;
+
+      console.log('TOKEN', JSON.stringify(apiToken));
+      decodeToken(apiToken);
+      await updateToken(apiToken);
+      console.log('SAVE PROFILE', saveProfile);
+      if (saveProfile) {
+        await saveCredentials(getValues().email, getValues().password);
+      } else {
+        reset({});
+        await flushCredentials();
+      }
+    } catch (err) {
+      let message = '';
+      let code = '';
+      if (err instanceof BaseFormError) {
+        const httpError = err.code;
+        console.log('Code', err.code);
+        if (httpError === 422 || httpError === 400) {
+          message = err.message;
+          code = err.name;
+
+          console.log('CREDENTIALS', message, code);
+          err.fields.forEach(key => {
+            setError(key.field as keyof ILoginForm, {
+              message: key.message,
+              type: 'custom',
+            });
+          });
+        }
+      } else if (err instanceof ConnectionError) {
+        console.log('Connection Error', err);
+        message = err.message;
+        code = err.name;
+      }
+      Toast.show({
+        type: 'customError',
+        visibilityTime: 3500,
+        text1: code,
+        text2: message,
+        autoHide: true,
+      });
+    } finally {
+      setLoading(false);
+    }
     // });
   };
+
+  const updateToken = useCallback(async (updatedToken: string) => {
+    console.log('Update Token', updatedToken);
+    setToken(updatedToken?.toString());
+    await AsyncStorage.setItem('@apolo:token', updatedToken);
+  }, []);
+
+  const decodeToken = useCallback(async (encodedToken: string) => {
+    const decodedToken = jwtDecode<JwtDecodedToken>(encodedToken);
+    setProfile({
+      userId: decodedToken?.payload?.id,
+      email: decodedToken?.payload?.email,
+      name: decodedToken?.payload?.name,
+      lastName: decodedToken?.payload?.lastName,
+      workStage: decodedToken?.payload?.workStage,
+    });
+    console.log(decodedToken.payload);
+  }, []);
 
   const logout = () => {
     // Aqui você limpa os dados do usuário e faz o logout

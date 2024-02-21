@@ -64,13 +64,11 @@ const LoadingBotResponse = ({item, currentUser}: LoadingMessageProps) => {
   const currentUserStatus = item.author.id === currentUser;
 
   return (
-    <MessageWrapper isAuthor={currentUserStatus}>
-      <MessageBubbleWrapper isAuthor={currentUserStatus}>
-        <Dot isAuthor={currentUserStatus} delay={0} />
-        <Dot isAuthor={currentUserStatus} delay={350} />
-        <Dot isAuthor={currentUserStatus} delay={500} />
-      </MessageBubbleWrapper>
-    </MessageWrapper>
+    <MessageBubbleWrapper isAuthor={currentUserStatus}>
+      <Dot isAuthor={currentUserStatus} delay={0} />
+      <Dot isAuthor={currentUserStatus} delay={350} />
+      <Dot isAuthor={currentUserStatus} delay={500} />
+    </MessageBubbleWrapper>
   );
 };
 
