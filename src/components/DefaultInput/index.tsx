@@ -3,8 +3,6 @@ import {TextInput, TextInputProps} from 'react-native-paper';
 import {LabelWrapper, MessageHelper} from './styles';
 import {View} from 'react-native-animatable';
 
-// import { Container } from './styles';
-
 interface DefaultInputProps extends TextInputProps {
   customLabel?: string;
   leftIconName?: string;

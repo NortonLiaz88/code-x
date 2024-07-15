@@ -22,6 +22,7 @@ import {BaseFormError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
 import {ILoginForm} from '../../Auth/models/login-form';
 import * as RootNavigation from '../../../utils/rootNavigation';
+import {DayOfWeek, Language, TimeSlot} from '../../../enums';
 
 interface ProfileContextData {
   currentStep: any;
@@ -46,13 +47,6 @@ interface ProfileContextData {
   control: Control<IRegisterUser, any>;
   isValid: boolean;
 
-  fields: FieldArrayWithId<IRegisterUser, 'programmingLanguages', 'id'>[];
-  append: UseFieldArrayAppend<IRegisterUser, 'programmingLanguages'>;
-  prepend: UseFieldArrayAppend<IRegisterUser, 'programmingLanguages'>;
-  remove: UseFieldArrayRemove;
-  swap: UseFieldArraySwap;
-  move: UseFieldArrayMove;
-  insert: UseFieldArrayInsert<IRegisterUser, 'programmingLanguages'>;
 }
 
 interface ProfileProviderProps {
@@ -108,40 +102,65 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
       .min(6, 'A senha deve ter pelo menos 6 caracteres')
       .max(32, 'A senha deve ter até trinta e dois caracteres')
       .required('Esse campo é obrigatório'),
-    knowledge: yup
-      .string()
-      .oneOf(['NOVICE', 'BEGINNER', 'MIDDLE', 'PROFICIENT'])
-      .required(),
-    programmingLanguages: yup.array().of(yup.string()).min(1).required(),
-    interests: yup
-      .string()
-      .oneOf(['ALGORITHMS', 'CONDITIONAL', 'LOOPS', 'VARIABLES'])
-      .required(),
-    destination: yup
-      .string()
-      .oneOf(['ACADEMIC', 'WEB', 'DATASCIENCE'])
-      .required(),
+    profile: yup.object({
+      knowledge: yup
+        .string()
+        .oneOf(['NOVICE', 'BEGINNER', 'MIDDLE', 'PROFICIENT'])
+        .required(),
+      programmingLanguage: yup
+        .string()
+        .oneOf([
+          'JAVASCRIPT',
+          'PYTHON',
+          'JAVA',
+          'CSHARP',
+          'CPLUSPLUS',
+          'RUBY',
+          'SWIFT',
+          'GO',
+          'KOTLIN',
+          'PHP',
+          'TYPESCRIPT',
+          'RUST',
+          'DART',
+          'SCALA',
+          'R',
+        ])
+        .required(),
+      interests: yup
+        .string()
+        .oneOf(['ALGORITHMS', 'CONDITIONAL', 'LOOPS', 'VARIABLES'])
+        .required(),
+      destination: yup
+        .string()
+        .oneOf(['ACADEMIC', 'WEB', 'DATASCIENCE', 'MOBILE'])
+        .required(),
+    }),
+    schedule: yup.object({
+      name: yup.string().optional(),
+      icon: yup.string().optional(),
+      color: yup.string().optional(),
+      goalCount: yup.number().required(),
+      goalFrequency: yup.number().required(),
+      days: yup
+        .array()
+        .of(yup.mixed().oneOf(Object.values(DayOfWeek)))
+        .required(),
+      timeSlot: yup.mixed().oneOf(Object.values(TimeSlot)).required(),
+      remind: yup.boolean().default(true).required(),
+    }),
   });
 
   const {
     control,
-    setValue,
     setError,
     getValues,
-    clearErrors,
-    handleSubmit,
-    reset,
     formState: {errors, isValid},
   } = useForm<IRegisterUser>({
     resolver: yupResolver(schema),
     mode: 'onChange',
     reValidateMode: 'onChange',
     criteriaMode: 'all',
-  });
-
-  const {fields, append, prepend, remove, swap, move, insert} = useFieldArray({
-    control,
-    name: 'programmingLanguages',
   });
 
   const flushProvider = () => {
@@ -195,6 +214,7 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
     try {
       setLoading(true);
       const values = getValues();
+      console.log('FORM VALUES', values);
       delete values?.passwordConfirmation;
       const response = await profileService(values);
       RootNavigation.push('Login');
@@ -256,13 +276,13 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
         isValid,
         errors,
 
-        fields,
-        append,
-        prepend,
-        remove,
-        swap,
-        move,
-        insert,
+        // fields,
+        // append,
+        // prepend,
+        // remove,
+        // swap,
+        // move,
+        // insert,
       }}>
       {children}
     </ProfileContext.Provider>

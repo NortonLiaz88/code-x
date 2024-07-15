@@ -12,6 +12,7 @@ export const profileService = async (
     const {data} = await api.post('/auth/register', {...userCredentials});
     return data;
   } catch (err) {
+    console.log('ERROR', err);
     const fields: FieldError[] = [];
     let name = 'Form error';
     let code = 400;

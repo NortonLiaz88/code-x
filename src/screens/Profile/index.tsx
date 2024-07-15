@@ -10,6 +10,7 @@ import {useProfile} from '../../modules/Profile/hooks/use-profile';
 
 import {ButtonWrapper, InterviewWrapper, Wrapper} from './styles';
 import {Controller} from 'react-hook-form';
+import ScheduleForm from '../../modules/Schedule/components/ScheduleForm';
 
 export default function Profile() {
   const {navigate, goBack} = useNavigation();
@@ -21,10 +22,8 @@ export default function Profile() {
     currentStep,
     currentQuestion,
     currentResponses,
-    stepsResponses,
     isMultiple,
     flushProvider,
-    handleValue,
     handleNextQuestion,
     append,
     handlePreviousQuestion,
@@ -60,7 +59,7 @@ export default function Profile() {
               return (
                 <Controller
                   control={control}
-                  name={'knowledge'}
+                  name={'profile.knowledge'}
                   rules={{required: true}}
                   render={({field}) => (
                     <Select
@@ -78,15 +77,15 @@ export default function Profile() {
               return (
                 <Controller
                   control={control}
-                  name={'programmingLanguages'}
+                  name={'profile.programmingLanguage'}
                   rules={{required: true}}
                   render={({field}) => (
                     <Select
-                      multiple={true}
+                      multiple={isMultiple}
                       items={currentResponses}
                       stepValue={field.value}
                       onSelect={value => {
-                        append(value);
+                        field.onChange(value);
                       }}
                     />
                   )}
@@ -96,7 +95,7 @@ export default function Profile() {
               return (
                 <Controller
                   control={control}
-                  name={'interests'}
+                  name={'profile.interests'}
                   rules={{required: true}}
                   render={({field}) => (
                     <Select
@@ -114,7 +113,7 @@ export default function Profile() {
               return (
                 <Controller
                   control={control}
-                  name={'destination'}
+                  name={'profile.destination'}
                   rules={{required: true}}
                   render={({field}) => (
                     <Select
@@ -128,6 +127,8 @@ export default function Profile() {
                   )}
                 />
               );
+            case 4:
+              return <ScheduleForm />;
             default:
               return <></>;
           }

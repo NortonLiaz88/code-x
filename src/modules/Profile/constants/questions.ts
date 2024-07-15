@@ -15,10 +15,6 @@ export const questions = [
         label: 'Fiz alguns progromas simples',
         value: 'MIDDLE',
       },
-      {
-        label: 'Fiz alguns programas complexos',
-        value: 'PROFICIENT',
-      },
     ],
   },
 
@@ -28,19 +24,19 @@ export const questions = [
     responses: [
       {
         label: 'Java',
-        value: 'java',
+        value: 'JAVA',
       },
       {
         label: 'Python',
-        value: 'python',
+        value: 'PYTHON',
       },
       {
         label: 'Javascript',
-        value: 'javascript',
+        value: 'JAVASCRIPT',
       },
       {
         label: 'C++',
-        value: 'c++',
+        value: 'CPLUSPLUS',
       },
     ],
   },
@@ -81,9 +77,36 @@ export const questions = [
         value: 'WEB',
       },
       {
+        label: 'Desenvolvimento Mobile',
+        value: 'MOBILE',
+      },
+      {
         label: 'Ciência de Dados',
         value: 'DATASCIENCE',
       },
     ],
   },
+
+  {
+    label: 'Selecione o melhor momento para você estudar',
+    isMultiple: false,
+    responses: [
+      {
+        label: 'Acadêmicas',
+        value: 'ACADEMIC',
+      },
+      {
+        label: 'Desenvolvimento Web',
+        value: 'WEB',
+      },
+      {
+        label: 'Desenvolvimento Mobile',
+        value: 'MOBILE',
+      },
+      {
+        label: 'Ciência de Dados',
+        value: 'DATASCIENCE',
+      },
+    ],
+  }
 ];

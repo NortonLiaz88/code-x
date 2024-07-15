@@ -11,23 +11,23 @@ const NavBottom: React.FC = () => {
     <Container>
       <NavIcon
         icon={<MessageText size="32" color="#868690" variant="Bold" />}
+        name={'Home'}
+        selected={false}
+        onPress={() => navigation.navigate('Home' as never)}
+      />
+      <NavIcon
+        icon={<Weight size="32" color="#868690" variant="Bold" />}
         name={'Chat'}
         selected={false}
         onPress={() => navigation.navigate('Chat' as never)}
       />
       <NavIcon
-        icon={<Weight size="32" color="#868690" variant="Bold" />}
-        name={'Review'}
-        selected={false}
-        onPress={() => navigation.navigate('Review' as never)}
-      />
-      <NavIcon
         icon={
           <TextalignJustifyright size="32" color="#868690" variant="Bold" />
         }
-        name={'News'}
+        name={'Profile'}
         selected={false}
-        onPress={() => navigation.navigate('News' as never)}
+        onPress={() => navigation.navigate('Profile' as never)}
       />
     </Container>
   );

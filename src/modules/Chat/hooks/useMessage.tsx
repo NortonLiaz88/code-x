@@ -355,8 +355,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       setMessages([...updatedMessages, newMessage]);
 
       for await (const message of data?.messages) {
+        console.log('MESSAGE ==>', message);
         const botMessage: Message = {
-          text: message.message,
+          text: message,
           type: MessageType.Text,
           author: {
             id: '4c2307ba-3d40-442f-b1ff-b271f639011ca',
@@ -571,7 +572,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         threadId,
       );
 
-      const {data} = await api.post('chatbot/bot_reply', {
+      const {data} = await api.post('api/v1/bot_reply', {
         subject: pendingMessage.text.toUpperCase(),
         message: '',
         thread_id: threadId,
@@ -642,10 +643,8 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages(oldMessages => [...oldMessages, loadingMessage]);
 
-      const {data} = await api.post('chatbot/bot_reply', {
+      const {data} = await api.post('api/v1/messages', {
         message: pendingMessage.text,
-        subject: subject,
-        thread_id: threadId,
       });
 
       const filteredMessages = messages.filter(
