@@ -1,4 +1,4 @@
-package com.codex
+package com.river.codex
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -338,8 +338,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages(oldMessages => [...oldMessages, loadingMessage]);
 
-      const {data} = await api.post('/api/v1/messages', {
+      const {data} = await api.post('/chat/send-message', {
         message: currentMessage,
+        referenceId: 'f460df7b-15fc-4001-ac38-50af80bb6614',
         // subject: subject,
         // thread_id: threadId,
       });
@@ -357,7 +358,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       for await (const message of data?.messages) {
         console.log('MESSAGE ==>', message);
         const botMessage: Message = {
-          text: message,
+          text: message.answer,
           type: MessageType.Text,
           author: {
             id: '4c2307ba-3d40-442f-b1ff-b271f639011ca',
@@ -643,8 +644,10 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       setMessages(oldMessages => [...oldMessages, loadingMessage]);
 
-      const {data} = await api.post('api/v1/messages', {
+      const {data} = await api.post('/chat/send-message', {
         message: pendingMessage.text,
+        referenceId: 'f460df7b-15fc-4001-ac38-50af80bb6614',
+
       });
 
       const filteredMessages = messages.filter(
@@ -667,7 +670,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
       for await (const message of data?.messages) {
         const botMessage: Message = {
-          text: message.text,
+          text: message.answer,
           type: MessageType.Text,
           author: {
             id: '4c2307ba-3d40-442f-b1ff-b271f639011ca',

@@ -1,4 +1,4 @@
-package com.codex
+package com.river.codex
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
