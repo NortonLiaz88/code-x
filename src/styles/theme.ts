@@ -20,7 +20,6 @@ export default {
 
     mainLight: '#FDEDEF',
 
-    shape: '#E1E1E8',
     shapeDark: '#29292E',
 
     success: '#4daa67',
@@ -61,6 +60,7 @@ export default {
     radioActive: 'rgba(69, 145, 64, 0.2)',
 
     main: '#60B761',
+    shape: '#fff',
   },
   fonts: {
     regular: 'Poppins-Regular',

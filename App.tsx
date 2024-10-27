@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import {SafeAreaView} from 'react-native';
+import {SafeAreaView, StatusBar} from 'react-native';
 
 import {AppProvider} from './src/context';
 import {RoutesSystem} from './src/routes';
@@ -30,6 +30,11 @@ const theme = {
 function App(): React.JSX.Element {
   return (
     <PaperProvider theme={theme}>
+      <StatusBar
+        animated={true}
+        backgroundColor="#60B761"
+        barStyle="light-content"
+      />
       <AppProvider>
         <SafeAreaView style={{flex: 1}}>
           <RoutesSystem />
