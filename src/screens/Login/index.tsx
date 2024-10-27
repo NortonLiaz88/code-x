@@ -10,8 +10,8 @@ import {useAuthProvider} from '../../modules/Auth/hooks/use-auth';
 import {Container, Footer, Form, Title} from './styles';
 
 export default function Login() {
-  const {navigate, goBack} = useNavigation();
-  const {control, errors, onPressLogin} = useAuthProvider();
+  const {goBack} = useNavigation();
+  const {control, errors, loading, onPressLogin} = useAuthProvider();
 
   return (
     <KeyboardAvoidingView style={{flex: 1}} behavior="position" enabled>
@@ -58,6 +58,7 @@ export default function Login() {
             type={'PRIMARY'}
             style={{marginBottom: 16}}
             onPress={() => onPressLogin()}
+            loading={loading}
           />
         </Footer>
       </Container>

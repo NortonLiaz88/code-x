@@ -1,7 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
 import {View} from 'react-native';
-import NavBottom from '../components/NavBottom';
+import CurvedList from '../../modules/Home/components/Path';
 
 export default function Home() {
   return (
@@ -12,7 +12,7 @@ export default function Home() {
         justifyContent: 'flex-end',
         padding: 8,
       }}>
-      <NavBottom />
+      <CurvedList />
     </View>
   );
 }

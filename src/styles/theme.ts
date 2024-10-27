@@ -59,6 +59,8 @@ export default {
     activeEnergyUnfilled: 'rgba(51, 111, 197, 0.2)',
 
     radioActive: 'rgba(69, 145, 64, 0.2)',
+
+    main: '#60B761',
   },
   fonts: {
     regular: 'Poppins-Regular',

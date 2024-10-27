@@ -1,12 +1,17 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacityProps} from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacityProps,
+  ActivityIndicator,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-
 import {Container} from './styles';
 
 interface Props extends TouchableOpacityProps {
   title: string;
   type: 'PRIMARY' | 'SECONDARY';
+  loading?: boolean;
 }
 
 const styles = StyleSheet.create({
@@ -31,7 +36,12 @@ const styles = StyleSheet.create({
   },
 });
 
-const DefaultButton: React.FC<Props> = ({title, type, ...rest}: Props) => {
+const DefaultButton: React.FC<Props> = ({
+  title,
+  type,
+  loading,
+  ...rest
+}: Props) => {
   const primaryColors = ['#60B761', '#60B761'];
   const secondaryColors = ['#EDFFF3', '#EDFFF3'];
 
@@ -49,14 +59,18 @@ const DefaultButton: React.FC<Props> = ({title, type, ...rest}: Props) => {
         colors={type === 'PRIMARY' ? primaryColors : secondaryColors}
         locations={type === 'PRIMARY' ? primaryLocation : secondaryLocation}
         style={styles.linearGradient}>
-        <Text
-          style={
-            type === 'PRIMARY'
-              ? styles.buttonTextPrimary
-              : styles.buttonTextSecondary
-          }>
-          {title}
-        </Text>
+        {loading ? (
+          <ActivityIndicator size="large" color="#ffffff" />
+        ) : (
+          <Text
+            style={
+              type === 'PRIMARY'
+                ? styles.buttonTextPrimary
+                : styles.buttonTextSecondary
+            }>
+            {title}
+          </Text>
+        )}
       </LinearGradient>
     </Container>
   );
