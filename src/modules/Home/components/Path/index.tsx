@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useMemo} from 'react';
 import {FlatList, StyleSheet, Dimensions} from 'react-native';
 import Animated, {
   useSharedValue,
@@ -7,6 +7,26 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import CheckButton, {LockButton, TodoButton} from '../Activity';
+import {Activity} from '../../../../models/course';
+import {ActivityType} from '../../../../enums';
+import {useNavigation} from '@react-navigation/native';
+import {AppTabNavigationProp} from '../../../../routes/app.tab.routes';
+
+export interface CurvedListProps {
+  activities: Activity[];
+}
+
+export interface ItemProps {
+  item: Activity;
+  index: number;
+}
+
+// Defina o tipo de parâmetros das suas rotas
+type RootStackParamList = {
+  CodeCompletionExercise: {activity: Activity};
+  MultipleChoiceExercise: {activity: Activity};
+  CodeOrderingExercise: {activity: Activity};
+};
 
 const {width} = Dimensions.get('window');
 const itemWidth = width * 0.6;
@@ -15,15 +35,12 @@ const itemWidth = width * 0.6;
 const maxOffset = width * 0.15; // Limite para a esquerda e direita
 const increment = maxOffset / 5; // Incremento progressivo de deslocamento
 
-const data = Array.from({length: 20}, (_, index) => ({
-  id: index.toString(),
-  title: `Item ${index + 1}`,
-}));
+const ZigZagItem: React.FC<ItemProps> = ({item, index}) => {
+  const navigation = useNavigation<any>();
 
-const ZigZagItem = ({item, index}) => {
   // Define o deslocamento inicial em X com base no índice para criar um zigzag simétrico
   const offsetX = useSharedValue(
-    (index % 10 < 5 ? 1 : -1) * increment * (index % 5), // Alterna progressivamente entre esquerda e direita
+    (index % 10 < 5 ? 1 : -1) * increment * (index % 5),
   );
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -39,28 +56,47 @@ const ZigZagItem = ({item, index}) => {
 
   useEffect(() => {
     offsetX.value = offsetX.value; // Manter o valor inicial como destino da animação
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // No seu arquivo onde está a função handleExercise
+  const handleExercise = (activity: Activity) => {
+    if (activity.type === ActivityType.code_completion_exercise) {
+      navigation.navigate('CodeCompletionExercise', {activity});
+    } else if (activity.type === ActivityType.multiple_choice) {
+      navigation.navigate('MultipleChoiceExercise', {activity});
+    } else {
+      navigation.navigate('CodeOrderingExercise', {activity});
+    }
+  };
+  const renderNode = useMemo(() => {
+    if (item.enabled) {
+      return <TodoButton onPress={() => handleExercise(item)} />;
+    } else if (item.finished) {
+      return <CheckButton onPress={() => null} />;
+    } else {
+      return <LockButton />;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.enabled, item.finished]);
 
   return (
     <Animated.View style={[styles.itemContainer, animatedStyle]}>
-      {/* <CheckButton /> */}
-      {/* <TodoButton /> */}
-      <LockButton />
-      {/* <Text style={styles.itemText}>{item.title}</Text> */}
+      {renderNode}
     </Animated.View>
   );
 };
 
-const ZigZagList = () => {
-  const renderItem = ({item, index}) => (
+const ZigZagList: React.FC<CurvedListProps> = ({activities}) => {
+  const renderItem = ({item, index}: {item: Activity; index: number}) => (
     <ZigZagItem item={item} index={index} />
   );
 
   return (
     <FlatList
-      data={data}
+      data={activities}
       renderItem={renderItem}
-      keyExtractor={item => item.id}
+      keyExtractor={item => item.id.toString()}
       contentContainerStyle={styles.listContainer}
       showsVerticalScrollIndicator={false}
     />
@@ -70,14 +106,12 @@ const ZigZagList = () => {
 const styles = StyleSheet.create({
   listContainer: {
     paddingVertical: 20,
-    alignItems: 'center', // Centraliza a lista horizontalmente
+    alignItems: 'center',
   },
   itemContainer: {
     width: itemWidth,
-    // padding: 20,
     borderRadius: 10,
     marginVertical: 10,
-    // backgroundColor: '#4A90E2',
     alignItems: 'center',
     justifyContent: 'center',
   },

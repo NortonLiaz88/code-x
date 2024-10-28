@@ -17,8 +17,16 @@ import {heightPercentageToDP} from 'react-native-responsive-screen';
 import {Schedule} from '../screens/Schedule';
 import {Account} from '../screens/Account';
 import {Store} from '../screens/Store';
+import { HomeStackScreen } from './home.stack.routes';
 
-const Tab = createBottomTabNavigator();
+// Definindo os tipos para o TabNavigator
+type AppTabParamList = {
+  HomeStack: undefined;
+  Chat: undefined;
+  Profile: undefined;
+};
+
+const Tab = createBottomTabNavigator<AppTabParamList>();
 
 export const AppStackRoutes = () => {
   return (
@@ -46,8 +54,8 @@ export const AppStackRoutes = () => {
       })}
       initialRouteName="Splash">
       <Tab.Screen
-        name="Home"
-        component={Home}
+        name="HomeStack"
+        component={HomeStackScreen}
         options={{
           tabBarIcon: ({focused}) => (
             <HomeIcon
@@ -56,6 +64,7 @@ export const AppStackRoutes = () => {
               color={focused ? theme.colors.main : theme.colors.text}
             />
           ),
+          tabBarLabel: 'Home',
         }}
       />
       <Tab.Screen

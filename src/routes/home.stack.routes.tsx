@@ -1,0 +1,25 @@
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {Account} from '../screens/Account';
+import Home from '../screens/Home';
+import {Activity} from '../models/course';
+
+// Definindo os tipos para o StackNavigator de Home
+type HomeStackParamList = {
+  Home: undefined;
+  CodeCompletionExercise: {activity: Activity};
+  MultipleChoiceExercise: {activity: Activity};
+  CodeOrderingExercise: {activity: Activity};
+};
+
+const HomeStack = createNativeStackNavigator<HomeStackParamList>();
+// Define o StackNavigator para a tela Home
+export function HomeStackScreen() {
+  return (
+    <HomeStack.Navigator screenOptions={{headerShown: false}}>
+      <HomeStack.Screen name="Home" component={Home} />
+      <HomeStack.Screen name="CodeCompletionExercise" component={Account} />
+      <HomeStack.Screen name="MultipleChoiceExercise" component={Account} />
+      <HomeStack.Screen name="CodeOrderingExercise" component={Account} />
+    </HomeStack.Navigator>
+  );
+}

@@ -5,7 +5,6 @@ import Onboarding from '../screens/Onboarding';
 import Profile from '../screens/Profile';
 import Register from '../screens/Register';
 import Login from '../screens/Login';
-import Chat from '../screens/Chat';
 // import {SignIn} from '../screens/SignIn';
 // import {SignUp} from '../screens/SignUp';
 // import {Welcome} from '../screens/Welcome';

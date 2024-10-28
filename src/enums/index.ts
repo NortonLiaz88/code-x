@@ -28,3 +28,15 @@ export enum Language {
   Rust = 'Rust',
   Perl = 'Perl',
 }
+
+export enum CourseLevel {
+  beginner = 'beginner',
+  intermediate = 'intermediate',
+  advanced = 'advanced',
+}
+
+export enum ActivityType {
+  code_organization = 'code_organization',
+  multiple_choice = 'multiple_choice',
+  code_completion_exercise = 'code_completion_exercise',
+}

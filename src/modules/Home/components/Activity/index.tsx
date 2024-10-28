@@ -9,9 +9,12 @@ import TodoIcon from '../../../../assets/vectors/buttons/todo.svg';
 import SvgLockBackground from '../../../../assets/vectors/buttons/disabled.svg';
 import LockIcon from '../../../../assets/vectors/buttons/lock.svg';
 
-export const CheckButton = () => {
+interface HomeButtonProps {
+  onPress: () => void;
+}
+export const CheckButton: React.FC<HomeButtonProps> = ({onPress}) => {
   return (
-    <TouchableOpacity style={styles.buttonContainer}>
+    <TouchableOpacity style={styles.buttonContainer} onPress={onPress}>
       <View style={styles.svgBackground}>
         <SvgBackground width="100%" height="100%" />
       </View>
@@ -20,9 +23,9 @@ export const CheckButton = () => {
   );
 };
 
-export const TodoButton = () => {
+export const TodoButton: React.FC<HomeButtonProps> = ({onPress}) => {
   return (
-    <TouchableOpacity style={styles.buttonContainer}>
+    <TouchableOpacity style={styles.buttonContainer} onPress={onPress}>
       <View style={styles.svgBackground}>
         <SvgTodoBackground width="100%" height="100%" />
       </View>
@@ -31,9 +34,9 @@ export const TodoButton = () => {
   );
 };
 
-export const LockButton = () => {
+export const LockButton: React.FC = () => {
   return (
-    <TouchableOpacity style={styles.buttonContainer}>
+    <TouchableOpacity style={styles.buttonContainer} disabled>
       <View style={styles.svgBackground}>
         <SvgLockBackground width="100%" height="100%" />
       </View>
