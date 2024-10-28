@@ -21,3 +21,17 @@ export interface Course {
   level: CourseLevel;
   activities?: Activity[];
 }
+
+export type AlternativeKey = 'a' | 'b' | 'c' | 'd';
+
+export interface ActivityResponseDTO {
+  _id: string;
+  question: string;
+  code: string;
+  answer: string;
+  alternatives: Record<AlternativeKey, string>;
+  id_: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  topic: string;
+  template_name: string;
+}
