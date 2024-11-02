@@ -3,6 +3,7 @@ import {Account} from '../screens/Account';
 import Home from '../screens/Home';
 import {Activity} from '../models/course';
 import {MultipleChoiceWrapper} from '../screens/MultipleChoice';
+import {FinishActivity} from '../modules/FinishActivity/pages';
 
 // Definindo os tipos para o StackNavigator de Home
 export type HomeStackParamList = {
@@ -10,6 +11,7 @@ export type HomeStackParamList = {
   CodeCompletionExercise: {activity: Activity};
   MultipleChoiceExercise: {activity: Activity};
   CodeOrderingExercise: {activity: Activity};
+  Finish: {activity: any};
 };
 
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
@@ -24,6 +26,7 @@ export function HomeStackScreen() {
         component={MultipleChoiceWrapper}
       />
       <HomeStack.Screen name="CodeOrderingExercise" component={Account} />
+      <HomeStack.Screen name="Finish" component={FinishActivity} />
     </HomeStack.Navigator>
   );
 }

@@ -12,6 +12,7 @@ import {
   Wrapper,
 } from './styles';
 import {Image} from 'react-native';
+// import image  from '../../assets/images/logo/logo.png'
 
 export default function Onboarding() {
   const {navigate} = useNavigation();

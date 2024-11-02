@@ -3,8 +3,8 @@ import React, {useEffect} from 'react';
 import {SelectButton, SelectText, SelectWrapper} from './styles';
 
 interface Props {
-  items: {value: string; label: string}[];
   onSelect: (value: any) => void;
+  items: {value: string; label: string}[];
   multiple?: boolean;
   stepValue?: any;
 }

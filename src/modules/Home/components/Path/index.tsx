@@ -70,10 +70,10 @@ const ZigZagItem: React.FC<ItemProps> = ({item, index}) => {
     }
   };
   const renderNode = useMemo(() => {
-    if (item.enabled) {
+    if (item.finished) {
+      return <CheckButton onPress={() => handleExercise(item)} />;
+    } else if (item.enabled) {
       return <TodoButton onPress={() => handleExercise(item)} />;
-    } else if (item.finished) {
-      return <CheckButton onPress={() => null} />;
     } else {
       return <LockButton />;
     }

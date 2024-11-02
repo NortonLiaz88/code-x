@@ -47,7 +47,7 @@ export default {
     endGradientColorSecondaryAlternative: '#DAE9D9',
 
     tickLabel: '#A3A3A3',
-    backdrop: 'rgba(0, 0, 0, 0.5)',
+
     unfiled: 'rgba(0, 0, 0, 0.2)',
     radio: 'rgba(0, 0, 0, 0.7)',
 
@@ -61,6 +61,8 @@ export default {
 
     main: '#60B761',
     shape: '#fff',
+    skeletonHighlight: '#ffffff1a',
+    backdrop: '#121320bb',
   },
   fonts: {
     regular: 'Poppins-Regular',
