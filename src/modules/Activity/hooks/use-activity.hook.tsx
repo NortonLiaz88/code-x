@@ -3,7 +3,10 @@ import React from 'react';
 import {ActivityResponseDTO, AlternativeKey} from '../../../models/course';
 import api from '../../../services/api';
 import {Select} from '../../../models/select';
-import {UserActivityResponseDto} from '../../../models/user-activity';
+import {
+  Alternatives,
+  UserActivityResponseDto,
+} from '../../../models/user-activity';
 interface ActivityProviderProps {
   children: React.ReactNode;
 }
@@ -14,6 +17,11 @@ interface ActivityContextData {
   sendingAnswer: boolean;
   userResponse: string | null;
   currentOption: any | null;
+  response: string;
+  currentResult: boolean;
+  alternatives: string[];
+  setAlternatives: React.Dispatch<React.SetStateAction<string[]>>;
+  extractAlternatives: (alternatives: Alternatives) => string[];
   setSendingAnswer: (sending: boolean) => void;
   setUserResponse: (response: string) => void;
   setCurrentOption: (option: any) => void;
@@ -22,6 +30,8 @@ interface ActivityContextData {
     activityId: string,
     answer: string,
   ) => Promise<void>;
+  setCurrentResult: React.Dispatch<React.SetStateAction<boolean>>;
+  setResponse: React.Dispatch<React.SetStateAction<string>>;
   fetchActivity: (course: string, activityId: string) => Promise<void>;
   reset: () => void;
   retry: () => void;
@@ -55,18 +65,40 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
     setOptions(currentOptions);
   };
 
+  const [response, setResponse] = React.useState('');
+  const [currentResult, setCurrentResult] = React.useState(false);
+  const [alternatives, setAlternatives] = React.useState<string[]>([]);
+
   const sendAnswer = async (
     courseName: string,
     activityId: string,
     answer: string,
+    findAlternatives: boolean = false,
   ) => {
-    const response = await api.post('/user-activities', {
+    let userOption = answer;
+    if (findAlternatives) {
+      userOption = options.find(option => option.value === answer)?.label || '';
+    }
+    const apiResponse = await api.post('/user-activities', {
       courseName,
       activityId,
-      answer,
+      response: userOption,
     });
-    console.log('RESPONSE  ==>', response);
-    setUserActivity(response.data);
+    console.log('RESPONSE  ==>', apiResponse.data);
+    setUserActivity(apiResponse.data);
+  };
+
+  const extractAlternatives = (alternatives: Alternatives) => {
+    // Extrair as palavras e expressões individuais para um array e eliminar itens repetidos
+    const alternativeStrings: string[] = Array.from(
+      new Set(
+        Object.values(alternatives).flatMap(alternative =>
+          alternative.split(/\s+/),
+        ),
+      ),
+    );
+
+    return alternativeStrings;
   };
 
   const retry = () => {
@@ -92,6 +124,10 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
         sendingAnswer,
         userActivity,
         currentOption,
+        currentResult,
+        response,
+        alternatives,
+        setAlternatives,
         setCurrentOption,
         setSendingAnswer,
         sendAnswer,
@@ -99,6 +135,9 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
         setUserResponse,
         reset,
         retry,
+        setCurrentResult,
+        setResponse,
+        extractAlternatives,
       }}>
       {children}
     </ActivityContext.Provider>
@@ -108,7 +147,7 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
 function useActivity(): ActivityContextData {
   const context = useContext(ActivityContext);
   if (!context) {
-    throw new Error('useActivity must be used within an AudioProvider');
+    throw new Error('useActivity must be used within an Activity');
   }
   return context;
 }

@@ -4,25 +4,44 @@ import {Header} from '../components/Header';
 import {Score, ScoreType} from '../components/Score';
 import {MultipleWrapper} from './styles';
 import DefaultButton from '../../../components/DefaultButton';
-import {useNavigation} from '@react-navigation/native';
+import {NativeStackScreenProps} from '@react-navigation/native-stack';
+import {HomeStackParamList} from '../../../routes/home.stack.routes';
 
-export const FinishActivity: React.FC = () => {
-  const {navigate} = useNavigation();
+type Props = NativeStackScreenProps<HomeStackParamList, 'Finish'>;
+
+export const FinishActivity: React.FC<Props> = ({route, navigation}) => {
+  const {params} = route;
 
   const handleNavigate = () => {
-    navigate('Home');
+    navigation.navigate('Home');
   };
 
   return (
     <Wrapper>
       <Header />
       <MultipleWrapper>
-        <Score type={ScoreType.GEM} text="Diamonds" score={12} />
+        <Score
+          type={ScoreType.GEM}
+          text="Diamonds"
+          score={params.activity.progress.accumulatedDiamonds}
+        />
       </MultipleWrapper>
       <MultipleWrapper style={{marginBottom: 22}}>
-        <Score type={ScoreType.XP} text="XP" score={100} />
-        <Score type={ScoreType.TIME} text="Time" score={100} />
-        <Score type={ScoreType.PRECISION} text="Precision" score={100} />
+        <Score
+          type={ScoreType.XP}
+          text="XP"
+          score={params.activity.progress.accumulatedExpirience}
+        />
+        <Score
+          type={ScoreType.TIME}
+          text="Time"
+          score={params.activity.progress.accumulatedTime}
+        />
+        <Score
+          type={ScoreType.PRECISION}
+          text="Precision"
+          score={params.activity.progress.consecutiveDays}
+        />
       </MultipleWrapper>
       <DefaultButton
         title="Finalizar"

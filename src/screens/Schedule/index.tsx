@@ -1,10 +1,11 @@
 import React from 'react';
-import {View, Text} from 'react-native';
+import {SchedulePage} from '../../modules/Schedule/pages/Schedule';
+import {ScheduleProvider} from '../../modules/Schedule/hooks/use-schedule';
 
 export const Schedule: React.FC = () => {
   return (
-    <View>
-      <Text>Schedule</Text>
-    </View>
+    <ScheduleProvider>
+      <SchedulePage />
+    </ScheduleProvider>
   );
 };

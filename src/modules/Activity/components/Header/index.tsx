@@ -45,12 +45,14 @@ export const Header: React.FC<Props> = ({activity}) => {
             activity.topic,
           )}`}></Bubble>
       </TopicWrapper>
-      <BubbleText>{activity.question}</BubbleText>
+      <BubbleText style={{fontSize: RFValue(14)}}>
+        {activity.question}
+      </BubbleText>
 
       <Markdown
         style={{
-          body: {fontSize: RFValue(16), color: '#333', marginTop: 24},
-          heading1: {fontSize: RFValue(20), fontWeight: 'bold'},
+          body: {fontSize: RFValue(14), color: '#333', marginTop: 24},
+          heading1: {fontSize: RFValue(14), fontWeight: 'bold'},
           code_inline: {
             backgroundColor: '#f4f4f4',
             padding: 4,

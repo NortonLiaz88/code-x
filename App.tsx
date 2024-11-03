@@ -11,6 +11,7 @@ import {SafeAreaView, StatusBar} from 'react-native';
 import {AppProvider} from './src/context';
 import {RoutesSystem} from './src/routes';
 import {DefaultTheme, PaperProvider} from 'react-native-paper';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 const theme = {
   ...DefaultTheme,
@@ -37,7 +38,9 @@ function App(): React.JSX.Element {
       />
       <AppProvider>
         <SafeAreaView style={{flex: 1}}>
-          <RoutesSystem />
+          <GestureHandlerRootView style={{flex: 1}}>
+            <RoutesSystem />
+          </GestureHandlerRootView>
         </SafeAreaView>
       </AppProvider>
     </PaperProvider>

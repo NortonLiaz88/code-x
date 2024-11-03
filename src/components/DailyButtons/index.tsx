@@ -2,28 +2,60 @@
 import React, {useEffect, useState} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 
-const days = [
-  {key: 'MONDAY', label: 'S'},
-  {key: 'TUESDAY', label: 'T'},
-  {key: 'WEDNESDAY', label: 'Q'},
-  {key: 'THURSDAY', label: 'Q'},
-  {key: 'FRIDAY', label: 'S'},
-  {key: 'SATURDAY', label: 'S'},
-  {key: 'SUNDAY', label: 'D'},
-];
-
-interface DayPickerProps {
-  selectAllDays: boolean;
+export enum Days {
+  MONDAY = 'MONDAY',
+  TUESDAY = 'TUESDAY',
+  WEDNESDAY = 'WEDNESDAY',
+  THURSDAY = 'THURSDAY',
+  FRIDAY = 'FRIDAY',
+  SATURDAY = 'SATURDAY',
+  SUNDAY = 'SUNDAY',
 }
 
-export const DayPicker = ({selectAllDays}: DayPickerProps) => {
-  const [selectedDays, setSelectedDays] = useState([]);
+export enum DaysLabel {
+  MONDAY = 'S',
+  TUESDAY = 'T',
+  WEDNESDAY = 'Q',
+  THURSDAY = 'Q',
+  FRIDAY = 'S',
+  SATURDAY = 'S',
+  SUNDAY = 'D',
+}
+
+export interface SelectedDay {
+  key: Days;
+  label: DaysLabel;
+}
+
+const days: SelectedDay[] = [
+  {key: Days.MONDAY, label: DaysLabel.MONDAY},
+  {key: Days.TUESDAY, label: DaysLabel.TUESDAY},
+  {key: Days.WEDNESDAY, label: DaysLabel.WEDNESDAY},
+  {key: Days.THURSDAY, label: DaysLabel.THURSDAY},
+  {key: Days.FRIDAY, label: DaysLabel.FRIDAY},
+  {key: Days.SATURDAY, label: DaysLabel.SATURDAY},
+  {key: Days.SUNDAY, label: DaysLabel.SUNDAY},
+];
+interface DayPickerProps {
+  selectAllDays: boolean;
+  previousDays?: SelectedDay[];
+  onDaysChange?: (days: SelectedDay[]) => void;
+}
+
+export const DayPicker = ({
+  selectAllDays,
+  previousDays,
+  onDaysChange,
+}: DayPickerProps) => {
+  const [selectedDays, setSelectedDays] = useState<Days[]>([]);
 
   const toggleDay = day => {
     if (selectedDays.includes(day)) {
       setSelectedDays(selectedDays.filter(d => d !== day));
+      onDaysChange && onDaysChange(selectedDays.filter(d => d !== day));
     } else {
       setSelectedDays([...selectedDays, day]);
+      onDaysChange && onDaysChange([...selectedDays, day]);
     }
   };
 
@@ -32,10 +64,15 @@ export const DayPicker = ({selectAllDays}: DayPickerProps) => {
       setSelectedDays(days.map(ele => ele.key));
     }
 
+    if (previousDays) {
+      console.log('previousDays', previousDays);
+      setSelectedDays(previousDays?.map(ele => ele?.key));
+    }
+
     return () => {
       setSelectedDays([]);
     };
-  }, [selectAllDays]);
+  }, [previousDays, selectAllDays]);
 
   return (
     <View style={styles.container}>

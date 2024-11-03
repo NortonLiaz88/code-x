@@ -1,6 +1,5 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
-import Home from '../screens/Home';
 import Chat from '../screens/Chat';
 
 import theme from '../styles/theme';
@@ -14,10 +13,10 @@ import {
 } from 'iconsax-react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {heightPercentageToDP} from 'react-native-responsive-screen';
-import {Schedule} from '../screens/Schedule';
 import {Account} from '../screens/Account';
 import {Store} from '../screens/Store';
-import { HomeStackScreen } from './home.stack.routes';
+import {HomeStackScreen} from './home.stack.routes';
+import {ScheduleStackScreen} from './schedule.stack.routes';
 
 // Definindo os tipos para o TabNavigator
 type AppTabParamList = {
@@ -83,7 +82,7 @@ export const AppStackRoutes = () => {
 
       <Tab.Screen
         name="Schedule"
-        component={Schedule}
+        component={ScheduleStackScreen}
         options={{
           tabBarIcon: ({focused}) => (
             <Calendar

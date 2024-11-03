@@ -9,9 +9,9 @@ export enum DayOfWeek {
 }
 
 export enum TimeSlot {
-  MORNING, // 07:00 - 11:00
-  AFTERNOON, // 12:00 - 18:00
-  EVENING, // 18:00 - 00:00
+  MORNING = 'MORNING', // 07:00 - 11:00
+  AFTERNOON = 'AFTERNOON', // 12:00 - 18:00
+  EVENING = 'EVENING', // 18:00 - 00:00
 }
 
 export enum Language {
