@@ -1,10 +1,11 @@
 import React from 'react';
-import {View, Text} from 'react-native';
+import {AccountHomePage} from '../../modules/Account/pages';
+import {AccountProvider} from '../../modules/Account/hooks/account';
 
 export const Account: React.FC = () => {
   return (
-    <View>
-      <Text>Account</Text>
-    </View>
+    <AccountProvider>
+      <AccountHomePage />
+    </AccountProvider>
   );
 };

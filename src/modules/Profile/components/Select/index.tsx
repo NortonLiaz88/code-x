@@ -15,8 +15,6 @@ export default function Select({items, multiple, stepValue, onSelect}: Props) {
 
   useEffect(() => {
     if (stepValue) {
-      console.log('Step Value ==>', stepValue);
-
       if (multiple) {
         setCurrentValues(oldValue => [...oldValue, stepValue]);
       } else {
