@@ -14,11 +14,11 @@ export const ProfileHeader: React.FC<Props> = ({title, hasEdit}) => {
   const {navigate} = useNavigation();
 
   const handleGoBack = () => {
-    navigate(hasEdit ? 'Home' : 'ProfileHome');
+    navigate(hasEdit ? 'Home' : 'AccountHome');
   };
 
   const handleEdit = () => {
-    navigate('ProfileEdit');
+    navigate('AccountEdit');
   };
   return (
     <HeaderWrapper>

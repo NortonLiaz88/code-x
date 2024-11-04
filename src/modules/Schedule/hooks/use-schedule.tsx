@@ -23,6 +23,7 @@ interface ScheduleContextData {
   timeSlot: TimeSlot | null;
   schedule: ScheduleApiResponse | null;
   selectedDays: SelectedDay[];
+
   errors: FieldErrors<ScheduleFormModel>;
   control: Control<ScheduleFormModel, any>;
   isValid: boolean;

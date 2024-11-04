@@ -13,16 +13,19 @@ import {
 } from 'iconsax-react-native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {heightPercentageToDP} from 'react-native-responsive-screen';
-import {Account} from '../screens/Account';
 import {Store} from '../screens/Store';
 import {HomeStackScreen} from './home.stack.routes';
 import {ScheduleStackScreen} from './schedule.stack.routes';
+import {AccountStackScreen} from './account.stack.routes';
 
 // Definindo os tipos para o TabNavigator
 type AppTabParamList = {
   HomeStack: undefined;
   Chat: undefined;
   Profile: undefined;
+  Schedule: undefined;
+  Account: undefined;
+  Store: undefined;
 };
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
@@ -96,7 +99,7 @@ export const AppStackRoutes = () => {
 
       <Tab.Screen
         name="Account"
-        component={Account}
+        component={AccountStackScreen}
         options={{
           tabBarIcon: ({focused}) => (
             <User
