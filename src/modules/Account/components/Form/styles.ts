@@ -1,0 +1,37 @@
+import {RFValue} from 'react-native-responsive-fontsize';
+import styled from 'styled-components/native';
+
+export const FormWrapper = styled.ScrollView``;
+
+export const Form = styled.View`
+  width: 100%;
+  margin-top: 64px;
+  margin-bottom: 16px;
+  padding: 0 24px;
+`;
+
+export const FormSectionTitle = styled.Text`
+  color: #212121;
+  font-family: 'Nunito-Medium';
+  font-size: ${RFValue(14)}px;
+  line-height: ${RFValue(16)}px;
+  margin-bottom: 18px;
+  margin-top: 18px;
+`;
+
+export const FormSection = styled.Text`
+  color: #212121;
+  font-family: 'Nunito-Bold';
+  font-size: 20px;
+  line-height: 22px;
+`;
+
+export const InputsWrapper = styled.View`
+  margin-top: 24px;
+`;
+
+export const Footer = styled.View`
+  padding: 0 24px;
+  /* background: tomato; */
+  justify-content: flex-end;
+`;

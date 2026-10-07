@@ -20,7 +20,6 @@ export default {
 
     mainLight: '#FDEDEF',
 
-    shape: '#E1E1E8',
     shapeDark: '#29292E',
 
     success: '#4daa67',
@@ -48,7 +47,7 @@ export default {
     endGradientColorSecondaryAlternative: '#DAE9D9',
 
     tickLabel: '#A3A3A3',
-    backdrop: 'rgba(0, 0, 0, 0.5)',
+
     unfiled: 'rgba(0, 0, 0, 0.2)',
     radio: 'rgba(0, 0, 0, 0.7)',
 
@@ -59,6 +58,11 @@ export default {
     activeEnergyUnfilled: 'rgba(51, 111, 197, 0.2)',
 
     radioActive: 'rgba(69, 145, 64, 0.2)',
+
+    main: '#60B761',
+    shape: '#fff',
+    skeletonHighlight: '#ffffff1a',
+    backdrop: '#121320bb',
   },
   fonts: {
     regular: 'Poppins-Regular',

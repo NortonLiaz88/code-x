@@ -39,6 +39,7 @@ interface AuthContextData {
   errors: FieldErrors<ILogin>;
   control: Control<ILogin, any>;
   isValid: boolean;
+  loading: boolean;
 }
 
 export const AuthContext = createContext<AuthContextData>(
@@ -73,22 +74,22 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
   };
 
   const loadCredentials = async () => {
-    const saveLogin = await AsyncStorage.getItem('@apolo:saveLogin');
+    const saveLogin = await AsyncStorage.getItem('@codex:saveLogin');
     console.log('LOAD CREDENTIALS', saveLogin);
     if (saveLogin === 'true') {
       setSaveProfile(true);
       reset({
-        email: (await AsyncStorage.getItem('@apolo:userEmail')) as string,
-        password: (await AsyncStorage.getItem('@apolo:userPassword')) as string,
+        email: (await AsyncStorage.getItem('@codex:userEmail')) as string,
+        password: (await AsyncStorage.getItem('@codex:userPassword')) as string,
       });
       setSavedProfile(true);
     }
   };
 
   const flushCredentials = async () => {
-    await AsyncStorage.removeItem('@apolo:userEmail');
-    await AsyncStorage.removeItem('@apolo:userPassword');
-    await AsyncStorage.removeItem('@apolo:saveLogin');
+    await AsyncStorage.removeItem('@codex:userEmail');
+    await AsyncStorage.removeItem('@codex:userPassword');
+    await AsyncStorage.removeItem('@codex:saveLogin');
     reset({});
   };
 
@@ -131,10 +132,8 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       const {token: apiToken} = await authService(getValues());
       api.defaults.headers.Authorization = `Bearer ${apiToken}`;
 
-      console.log('TOKEN', JSON.stringify(apiToken));
       decodeToken(apiToken);
       await updateToken(apiToken);
-      console.log('SAVE PROFILE', saveProfile);
       if (saveProfile) {
         await saveCredentials(getValues().email, getValues().password);
       } else {
@@ -174,13 +173,12 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     } finally {
       setLoading(false);
     }
-    // });
   };
 
   const updateToken = useCallback(async (updatedToken: string) => {
     console.log('Update Token', updatedToken);
     setToken(updatedToken?.toString());
-    await AsyncStorage.setItem('@apolo:token', updatedToken);
+    await AsyncStorage.setItem('@codex:token', updatedToken);
   }, []);
 
   const decodeToken = useCallback(async (encodedToken: string) => {
@@ -242,6 +240,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       value={{
         user,
         token,
+        loading,
         setUser,
         logout,
         setToken,

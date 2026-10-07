@@ -46,7 +46,6 @@ interface ProfileContextData {
   errors: FieldErrors<IRegisterUser>;
   control: Control<IRegisterUser, any>;
   isValid: boolean;
-
 }
 
 interface ProfileProviderProps {

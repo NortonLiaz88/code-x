@@ -7,6 +7,7 @@ export const BubbleWrapper = styled.View`
   padding: 8px 32px;
   border-radius: 16px;
   max-width: ${wp(55)}px;
+  background: #fafafa;
 `;
 
 export const BubbleText = styled.Text`

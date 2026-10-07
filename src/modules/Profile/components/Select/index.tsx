@@ -3,8 +3,8 @@ import React, {useEffect} from 'react';
 import {SelectButton, SelectText, SelectWrapper} from './styles';
 
 interface Props {
-  items: {value: string; label: string}[];
   onSelect: (value: any) => void;
+  items: {value: string; label: string}[];
   multiple?: boolean;
   stepValue?: any;
 }
@@ -15,8 +15,6 @@ export default function Select({items, multiple, stepValue, onSelect}: Props) {
 
   useEffect(() => {
     if (stepValue) {
-      console.log('Step Value ==>', stepValue);
-
       if (multiple) {
         setCurrentValues(oldValue => [...oldValue, stepValue]);
       } else {

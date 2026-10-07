@@ -9,25 +9,34 @@ export enum DayOfWeek {
 }
 
 export enum TimeSlot {
-  MORNING, // 07:00 - 11:00
-  AFTERNOON, // 12:00 - 18:00
-  EVENING, // 18:00 - 00:00
+  MORNING = 'MORNING', // 07:00 - 11:00
+  AFTERNOON = 'AFTERNOON', // 12:00 - 18:00
+  EVENING = 'EVENING', // 18:00 - 00:00
 }
 
 export enum Language {
-  JAVASCRIPT = 'JAVASCRIPT',
-  PYTHON = 'PYTHON',
-  JAVA = 'JAVA',
-  CSHARP = 'CSHARP',
-  CPLUSPLUS = 'CPLUSPLUS',
-  RUBY = 'RUBY',
-  SWIFT = 'SWIFT',
-  GO = 'GO',
-  KOTLIN = 'KOTLIN',
-  PHP = 'PHP',
-  TYPESCRIPT = 'TYPESCRIPT',
-  RUST = 'RUST',
-  DART = 'DART',
-  SCALA = 'SCALA',
+  Python = 'Python',
+  Java = 'Java',
+  CPlusPlus = 'C++',
+  JavaScript = 'JavaScript',
+  Ruby = 'Ruby',
   R = 'R',
+  CSharp = 'C#',
+  Kotlin = 'Kotlin',
+  PHP = 'PHP',
+  TypeScript = 'TypeScript',
+  Rust = 'Rust',
+  Perl = 'Perl',
+}
+
+export enum CourseLevel {
+  beginner = 'beginner',
+  intermediate = 'intermediate',
+  advanced = 'advanced',
+}
+
+export enum ActivityType {
+  code_organization = 'code_organization',
+  multiple_choice = 'multiple_choice',
+  code_completion_exercise = 'code_completion_exercise',
 }

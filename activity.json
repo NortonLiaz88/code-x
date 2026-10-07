@@ -1,0 +1,882 @@
+[{
+  "_id": {
+    "$oid": "67184d947555eb9485db5713"
+  },
+  "question": "Selecione o trecho de código correto para completar o código abaixo e imprimir a soma dos elementos da lista.",
+  "code": "```\nfrutas = [1, 2, 3, 4, 5]\nsoma = ----\nprint(soma)\n```",
+  "answer": "sum(frutas)",
+  "alternatives": {
+    "a": "frutas.sum()",
+    "b": "sum(frutas)",
+    "c": "frutas + frutas",
+    "d": "len(frutas)"
+  },
+  "id_": "771bbd7f-4273-406d-836c-65b0b630d298",
+  "level": "beginner",
+  "topic": "Arrays and Lists",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184d967555eb9485db5714"
+  },
+  "question": "Escreva um programa que imprima 'Bom dia!' se a hora for antes das 12 horas, 'Boa tarde!' se a hora for entre 12 e 18 horas e 'Boa noite!' se a hora for após 18 horas.",
+  "code": "```\nhora_atual = 15\nif ----:\n  print('Bom dia!')\nelif hora_atual < 18:\n  print('Boa tarde!')\nelse:\n  print('Boa noite!')\n```",
+  "answer": "hora_atual < 12",
+  "alternatives": {
+    "a": "hora_atual > 12",
+    "b": "hora_atual == 12",
+    "c": "hora_atual < 12",
+    "d": "hora_atual <= 0"
+  },
+  "id_": "607c8d59-3fb9-4b3c-b0ac-f0c1871228e5",
+  "level": "beginner",
+  "topic": "Control Structures",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184d977555eb9485db5715"
+  },
+  "question": "Complete o código para atribuir o valor 10 à variável x.",
+  "code": "x = ----",
+  "answer": "10",
+  "alternatives": {
+    "a": "5",
+    "b": "\"dez\"",
+    "c": "[10, 20, 30]",
+    "d": "10"
+  },
+  "id_": "05ae974d-869b-47cf-90b6-c6f18bdb41a2",
+  "level": "beginner",
+  "topic": "Variables and Data Types",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184d987555eb9485db5716"
+  },
+  "question": "Escreva uma função em Python que retorne a soma de dois números. Selecione a alternativa que completa corretamente o código.",
+  "code": "```\ndef soma(a, b):\n  ----\nreturn resultado\n```",
+  "answer": "return a + b",
+  "alternatives": {
+    "a": "return a * b",
+    "b": "return a - b",
+    "c": "return a + b",
+    "d": "resultado = a + b"
+  },
+  "id_": "7cae4e4d-3d77-46ce-8df5-3a730a853895",
+  "level": "beginner",
+  "topic": "Functions and Methods",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184d997555eb9485db5717"
+  },
+  "question": "Complete o código abaixo para tratar um erro de tipo ValueError quando o usuário inserir um valor inválido para a variável 'x'.",
+  "code": "```\ntry:\n  x = int(input('Insira um número inteiro: '))\n  ----\nprint('Você inseriu um número inteiro válido!')\n```",
+  "answer": "except ValueError:",
+  "alternatives": {
+    "a": "if x > 0:",
+    "b": "else:",
+    "c": "finally:",
+    "d": "except ValueError:"
+  },
+  "id_": "8d64058e-4b9d-4519-8db1-34eee0fc97be",
+  "level": "beginner",
+  "topic": "Error Handling",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184db77555eb9485db5718"
+  },
+  "question": "Complete o código para que a classe `Vehicle` possa ser instanciada com um título e uma velocidade máxima.",
+  "code": "```\nclass Vehicle:\n  def __init__(self, title, max_speed):\n    ----\n    self.max_speed = max_speed\n\nmy_car = Vehicle('Meu Carro', 200)\nprint(my_car.title)\n```\n",
+  "answer": "self.title = title",
+  "alternatives": {
+    "a": "title = self.title",
+    "b": "self.speed = max_speed",
+    "c": "self.title = title; self.max_speed = max_speed",
+    "d": "title = self.title; max_speed = self.max_speed"
+  },
+  "id_": "ae7c2601-96f2-464e-893e-140d3d8cde7b",
+  "level": "intermediate",
+  "topic": "Object-Oriented Programming (OOP)",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184dcc7555eb9485db5719"
+  },
+  "question": "Escreva uma função recursiva em Python que soma todos os elementos de uma lista.",
+  "code": "```\ndef soma_lista(lista):\n    if len(lista) == 1:\n        return lista[0]\n    else:\n        ----\n        return soma_lista(sublista)\n```",
+  "answer": "return lista[0] + soma_lista(lista[1:])",
+  "alternatives": {
+    "a": "return lista[0] - soma_lista(lista[1:])",
+    "b": "return lista[0] * soma_lista(lista[1:])",
+    "c": "return soma_lista(lista[1:])",
+    "d": "return lista[0] + soma_lista(lista[1:])"
+  },
+  "id_": "927d8a37-8fd9-40d4-bcdf-c420a77d751a",
+  "level": "intermediate",
+  "topic": "Recursion",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184dd67555eb9485db571a"
+  },
+  "question": "Escreva um programa que utilize uma lista para armazenar os nomes de alunos e outra lista para armazenar as notas correspondentes. Em seguida, utilize uma função para calcular a média das notas e imprimir os nomes dos alunos com notas acima da média.",
+  "code": "```\ndef calcular_media(notas):\n  ----\n  return media\n\nnomes = ['João', 'Maria', 'Pedro']\nnotas = [8, 9, 7]\n\nmedia = calcular_media(notas)\nfor i in range(len(nomes)):\n  if notas[i] > media:\n    print(nomes[i])\n```\n",
+  "answer": "return sum(notas) / len(notas)",
+  "alternatives": {
+    "a": "return notas[len(notas) - 1]",
+    "b": "return sum(notas) / (len(notas) - 1)",
+    "c": "return sum(notas) / len(notas)",
+    "d": "return notas[0]"
+  },
+  "id_": "cd4e657e-d736-4807-9fa2-6b875662c810",
+  "level": "intermediate",
+  "topic": "Data Structures",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184de17555eb9485db571b"
+  },
+  "question": "Escreva um programa em Python que realize uma conexão TCP com um servidor e envie uma mensagem para o servidor. Selecione o trecho de código correto para completar o código abaixo.",
+  "code": "```\nimport socket\n\n# Criar um socket\nsock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n\n# Conectar ao servidor\nserver_address = ('localhost', 8080)\nsock.connect(server_address)\n\n# Enviar mensagem para o servidor\nmessage = 'Olá, servidor!'\n----\n\nprint('Mensagem enviada com sucesso!')\n```",
+  "answer": "sock.send(message.encode())",
+  "alternatives": {
+    "a": "sock.send(message)",
+    "b": "sock.sendto(message, server_address)",
+    "c": "sock.write(message)",
+    "d": "sock.send(message.encode('utf-8'))"
+  },
+  "id_": "f7eea60d-9eac-4b2d-a13c-7d5dfc981db9",
+  "level": "intermediate",
+  "topic": "Networking Basics",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184dea7555eb9485db571c"
+  },
+  "question": "Complete o código para que os dois threads sejam executados concorrentemente.",
+  "code": "```\nimport threading\nimport time\n\ndef thread_function():\n    print('Thread é executado')\n    time.sleep(2)\n\nt1 = threading.Thread(target=----\nt2 = threading.Thread(target=----\n\nt1.start()\nt2.start()\n\nt1.join()\nt2.join()\n```\n",
+  "answer": "thread_function",
+  "alternatives": {
+    "a": "thread_function()",
+    "b": "t1",
+    "c": "thread_function",
+    "d": "target=thread_function()"
+  },
+  "id_": "a562d5af-3dc2-4147-a8b6-0cb064f1c695",
+  "level": "intermediate",
+  "topic": "Concurrency and Multithreading",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184df47555eb9485db571d"
+  },
+  "question": "Qual é o efeito de utilizar o método `del` em uma variável em Python?",
+  "code": "```\na = [1, 2, 3]\ndel a\nprint(a)\n```",
+  "answer": "A variável é removida da memória",
+  "alternatives": {
+    "a": "A variável é redefinida como None",
+    "b": "A variável é removida da memória",
+    "c": "A variável é copiada para uma nova variável",
+    "d": "A variável é convertida em uma string"
+  },
+  "id_": "c5920dfc-7d72-451a-8688-516f0ca63c35",
+  "level": "intermediate",
+  "topic": "Memory Management",
+  "template_name": "multiple_choice"
+},
+{
+  "_id": {
+    "$oid": "67184dff7555eb9485db571e"
+  },
+  "question": "Complete o código abaixo para calcular a soma de todos os elementos em uma lista utilizando o módulo concurrent.futures em Python.",
+  "code": "```\nimport concurrent.futures\n\ndef soma_elementos(lista):\n    with concurrent.futures.---- as executor:\n        resultados = list(executor.map(sum, [sublista for sublista in lista]))\n    return sum(resultados)\n\nlista = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]\nprint(soma_elementos(lista))\n```\n",
+  "answer": "ThreadPoolExecutor()",
+  "alternatives": {
+    "a": "ProcessPoolExecutor()",
+    "b": "ThreadPoolExecutor()",
+    "c": "FutureExecutor()",
+    "d": "ExecutorPool()"
+  },
+  "id_": "7888182a-0832-466e-be05-5ffd41bc8bc5",
+  "level": "advanced",
+  "topic": "Parallel Computing",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184e097555eb9485db571f"
+  },
+  "question": "Complete o código abaixo para implementar uma análise léxica em Python. O objetivo é dividir a entrada em tokens.",
+  "code": "```\nimport re\n\ndef lexer(input_string):\n    tokens = []\n    ----\n    return tokens\n```",
+  "answer": "for match in re.finditer(r'[a-zA-Z]+|[0-9]+|[+*/()-]', input_string): tokens.append(match.group())",
+  "alternatives": {
+    "a": " tokens = re.split(r'[a-zA-Z]+|[0-9]+|[+*/()-]', input_string)",
+    "b": " tokens = [char for char in input_string]",
+    "c": " tokens = re.findall(r'[a-zA-Z]+|[0-9]+|[+*/()-]', input_string)",
+    "d": " for char in input_string: tokens.append(char)"
+  },
+  "id_": "2287fdb5-9a70-4e5d-a24e-ba53f0bbd3e6",
+  "level": "advanced",
+  "topic": "Compiler Theory",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184e137555eb9485db5720"
+  },
+  "question": "Selecione o trecho de código que completa o algoritmo de ordenação de uma lista de números inteiros utilizando o método de ordenação por inserção, garantindo uma complexidade de tempo de O(n) no melhor caso.",
+  "code": "```\ndef insertion_sort(arr):\n  for i in range(1, len(arr)):\n    key = arr[i]\n    j = i-1\n    while j >=0 and key < arr[j] :\n      arr[j+1] = arr[j]\n      j -= 1\n    ----\n  return arr\n```",
+  "answer": "arr[j+1] = key",
+  "alternatives": {
+    "a": "arr[j] = key",
+    "b": "arr.append(key)",
+    "c": "arr.insert(j, key)",
+    "d": "arr[j+1] = arr[j-1]"
+  },
+  "id_": "7f92215a-e1cd-444d-8d6e-3e0b74ded54e",
+  "level": "advanced",
+  "topic": "Algorithm Complexity and Big O Notation",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184e1e7555eb9485db5721"
+  },
+  "question": "Escreva uma função que utilize o conceito de programação funcional para filtrar uma lista de números e retornar apenas os números pares.",
+  "code": "```\ndef filtrar_pares(lst):\n    return list(----(x for x in lst if x % 2 == 0))\n```",
+  "answer": "filter",
+  "alternatives": {
+    "a": "map",
+    "b": "reduce",
+    "c": "filter",
+    "d": "lambda"
+  },
+  "id_": "5817b871-b660-4b7b-a1f1-67e66cb8f074",
+  "level": "advanced",
+  "topic": "Functional Programming",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67184e277555eb9485db5722"
+  },
+  "question": "Implemente o padrão de design Singleton em Python. Complete o código abaixo para garantir que apenas uma instância da classe seja criada.",
+  "code": "```\nclass Singleton:\n    __instance = None\n    def __init__(self):\n        if ----:\n            raise Exception(\"Você não pode criar várias instâncias de Singleton\")\n        else:\n            Singleton.__instance = self\n    @classmethod\n    def get_instance(cls):\n        return cls.__instance\n```\n",
+  "answer": "not cls.__instance",
+  "alternatives": {
+    "a": "not self.__instance",
+    "b": "cls.__instance is None",
+    "c": "self.__instance is None",
+    "d": "not Singleton.__instance"
+  },
+  "id_": "ed2c0cf1-57da-4862-9a94-0a814d0f72af",
+  "level": "advanced",
+  "topic": "Design Patterns",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671852d4afaf890707297962"
+  },
+  "question": "Escreva uma função que retorne a soma de dois números. A função deve ser chamada `add_numbers` e deve ter dois parâmetros: `a` e `b`. Complete o código abaixo:",
+  "code": "```\ndef add_numbers(a, b):\n  ----\nreturn result\n```",
+  "answer": "return a + b",
+  "alternatives": {
+    "a": "print(a + b)",
+    "b": "result = a + b",
+    "c": "return a - b",
+    "d": "a + b"
+  },
+  "id_": "afd7b35b-5403-4eec-bc62-cbf93a0d231c",
+  "level": "beginner",
+  "topic": "Functions and Methods",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671852dcafaf890707297963"
+  },
+  "question": "Declare uma variável do tipo string e atribua o valor 'Olá, Mundo!' a ela.",
+  "code": "```\nvar ---- = \nprint(var)\n```",
+  "answer": "var = 'Olá, Mundo!'",
+  "alternatives": {
+    "a": "var = 10",
+    "b": "var = 'Olá, Mundo!'",
+    "c": "var = True",
+    "d": "var = [1, 2, 3]"
+  },
+  "id_": "c107b36c-56ce-4d37-8d6f-b1ee59213335",
+  "level": "beginner",
+  "topic": "Variables and Data Types",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671852e5afaf890707297964"
+  },
+  "question": "Escreva um programa que crie uma lista com os números de 1 a 5 e imprima a lista.",
+  "code": "```\nlista = ----\nprint(lista)\n```",
+  "answer": "list(range(1, 6))",
+  "alternatives": {
+    "a": "[1, 2, 3, 4, 5]",
+    "b": "range(1, 6)",
+    "c": "(1, 2, 3, 4, 5)",
+    "d": "list(range(1, 6))"
+  },
+  "id_": "f3619b1c-37ea-4efb-a8f9-172785a34e4d",
+  "level": "beginner",
+  "topic": "Arrays and Lists",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671852f0afaf890707297965"
+  },
+  "question": "Complete o código para lidar com erros ao dividir dois números.",
+  "code": "```\ndef divide_numbers(a, b):\n  try:\n    ----\n  except ZeroDivisionError:\n    print(\"Erro: Não é possível dividir por zero!\")\n  ```",
+  "answer": "return a / b",
+  "alternatives": {
+    "a": "print(\"Erro: Não foi possível dividir os números\")",
+    "b": "raise ValueError(\"Erro: Não é possível dividir por zero!\")",
+    "c": "return a / b",
+    "d": "pass"
+  },
+  "id_": "3b64cb36-298d-46f1-830a-e95d6d656118",
+  "level": "beginner",
+  "topic": "Error Handling",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671852fbafaf890707297966"
+  },
+  "question": "Escreva um programa que imprima 'Bom dia!' se a hora for antes das 12 horas, 'Boa tarde!' se a hora for entre 12 horas e 18 horas, e 'Boa noite!' se a hora for após 18 horas.",
+  "code": "```\nhora = 10\nif ----:\n  print('Bom dia!')\nelif hora >= 12 and hora < 18:\n  print('Boa tarde!')\nelse:\n  print('Boa noite!')\n```",
+  "answer": "hora < 12",
+  "alternatives": {
+    "a": "hora > 12",
+    "b": "hora < 12",
+    "c": "hora == 12",
+    "d": "hora != 12"
+  },
+  "id_": "c4f67fe1-29a4-4870-a186-d29023668fd7",
+  "level": "beginner",
+  "topic": "Control Structures",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718532aafaf890707297967"
+  },
+  "question": "Complete o código para evitar o problema de memória em Python.",
+  "code": "```\nimport gc\ngc.disable()\nmy_list = [i for i in range(1000000)]\n---- \ndel my_list\ngc.collect()\n```",
+  "answer": "gc.enable()",
+  "alternatives": {
+    "a": "gc.disable()",
+    "b": "gc.enable()",
+    "c": "del gc",
+    "d": "my_list = None"
+  },
+  "id_": "1cd07a9a-c2ff-4872-8220-39741a5ae7a6",
+  "level": "intermediate",
+  "topic": "Memory Management",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185335afaf890707297968"
+  },
+  "question": "Complete o código para que dois threads sejam executados simultaneamente em Python.",
+  "code": "```\nimport threading\n\ndef print_numbers():\n    for i in range(10):\n        print(i)\n\ndef print_letters():\n    for letter in 'abcdefghij':\n        print(letter)\n\nt1 = threading.Thread(target=----)\nt2 = threading.Thread(target=----)\n\nt1.start()\nt2.start()\n```",
+  "answer": "print_numbers, print_letters",
+  "alternatives": {
+    "a": "threading.print_numbers(), threading.print_letters()",
+    "b": "print_numbers(), print_letters()",
+    "c": "threading.Thread(print_numbers), threading.Thread(print_letters)",
+    "d": "print_numbers, print_letters"
+  },
+  "id_": "5f45fc00-8d32-4ab9-8f5e-b4961e1f1163",
+  "level": "intermediate",
+  "topic": "Concurrency and Multithreading",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718533eafaf890707297969"
+  },
+  "question": "Escreva um programa que utilize uma fila (queue) para armazenar os elementos de uma lista e, em seguida, imprima os elementos da fila.",
+  "code": "```\nfrom collections import deque\n\nlista = [1, 2, 3, 4, 5]\nfila = deque()\n\nfor elemento in lista:\n  fila.----\n\nwhile fila:\n  print(fila.popleft())\n```",
+  "answer": "append(elemento)",
+  "alternatives": {
+    "a": "add(elemento)",
+    "b": "push(elemento)",
+    "c": "append(elemento)",
+    "d": "insert(elemento)"
+  },
+  "id_": "61a8c6ff-776c-4ebd-b482-709caf4567b4",
+  "level": "intermediate",
+  "topic": "Data Structures",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185349afaf89070729796a"
+  },
+  "question": "Complete o código para criar uma classe que herda de outra classe em Python.",
+  "code": "```\nclass Animal:\n  def __init__(self, nome):\n    self.nome = nome\n\nclass ---:\n  def __init__(self, nome, idade):\n    super().__init__(nome)\n    self.idade = idade\n```",
+  "answer": "Mamifero",
+  "alternatives": {
+    "a": "Animal",
+    "b": "Mamifero",
+    "c": "Dog",
+    "d": "Pet"
+  },
+  "id_": "a0bef1a8-97bf-4d9c-a122-e51ab515d56b",
+  "level": "intermediate",
+  "topic": "Object-Oriented Programming (OOP)",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185352afaf89070729796b"
+  },
+  "question": "Complete o código para criar um socket TCP em Python.",
+  "code": "```\nimport socket\n\nsock = socket.----\nprint(sock)\n```",
+  "answer": "socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
+  "alternatives": {
+    "a": "socket.create_connection()",
+    "b": "socket.socket(socket.AF_INET, socket.SOCK_DGRAM)",
+    "c": "socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
+    "d": "socket.connect()"
+  },
+  "id_": "73a13bd9-6a2e-42c2-b011-28ec76fcf647",
+  "level": "intermediate",
+  "topic": "Networking Basics",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718535bafaf89070729796c"
+  },
+  "question": "Escreva uma função recursiva em Python que calcule o fatorial de um número inteiro.",
+  "code": "```\ndef factorial(n):\n    # complete this function\n    pass\n```",
+  "answer": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n-1)",
+  "alternatives": {
+    "a": "def factorial(n):\n    return n * (n-1)",
+    "b": "def factorial(n):\n    if n == 0:\n        return 0\n    else:\n        return n * factorial(n-1)",
+    "c": "def factorial(n):\n    result = 1\n    for i in range(1, n+1):\n        result *= i\n    return result",
+    "d": "def factorial(n):\n    if n == 0:\n        return 1\n    else:\n        return n * factorial(n+1)"
+  },
+  "id_": "f9db46e7-c822-4c3b-8eca-7f177c3b5f4f",
+  "level": "intermediate",
+  "topic": "Recursion",
+  "template_name": "multiple_choice"
+},
+{
+  "_id": {
+    "$oid": "67185366afaf89070729796d"
+  },
+  "question": "Complete o código para calcular a soma de todos os elementos em uma lista utilizando processamento paralelo com a biblioteca `concurrent.futures` em Python.",
+  "code": "```\nimport concurrent.futures\n\ndef soma_elementos(lista):\n    with concurrent.futures.ProcessPoolExecutor() as executor:\n        ----\n    return resultado\n\nlista = [1, 2, 3, 4, 5]\nprint(soma_elementos(lista))\n```\n",
+  "answer": "futures = [executor.submit(sum, lista[i:i+1]) for i in range(len(lista))]; resultado = sum(f.result() for f in futures)",
+  "alternatives": {
+    "a": "threads = [Thread(target=sum, args=(lista[i],)) for i in range(len(lista))]; for t in threads: t.start(); resultado = sum(t.result for t in threads)",
+    "b": "resultado = sum(lista)",
+    "c": "with concurrent.futures.ThreadPoolExecutor() as executor: resultado = executor.submit(sum, lista).result()",
+    "d": "futures = [executor.submit(lambda x: x, lista[i]) for i in range(len(lista))]; resultado = sum(f.result() for f in futures)"
+  },
+  "id_": "ac20a5da-1d8f-44b7-aa34-7216680c44d2",
+  "level": "advanced",
+  "topic": "Parallel Computing",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185371afaf89070729796e"
+  },
+  "question": "Selecione o trecho de código correto para completar o código abaixo, que implementa um analisador léxico para uma linguagem de programação simples.",
+  "code": "```\ndef tokenize(code):\n    tokens = []\n    for char in code:\n        if char.isspace():\n            continue\n        elif char == '+':\n            tokens.append({'type': 'PLUS'})\n        elif char == '*':\n            tokens.append({'type': 'STAR'})\n        else:\n            ----\n    return tokens\n```",
+  "answer": "tokens.append({'type': 'IDENTIFIER'})",
+  "alternatives": {
+    "a": "tokens.append({'type': 'NUMBER'})",
+    "b": "tokens.append({'type': 'STRING'})",
+    "c": "tokens.append({'type': 'IDENTIFIER'})",
+    "d": "tokens.append({'type': 'KEYWORD'})"
+  },
+  "id_": "a76f7cc2-474a-4be5-8982-18c939a2b5b1",
+  "level": "advanced",
+  "topic": "Compiler Theory",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718537cafaf89070729796f"
+  },
+  "question": "Selecione a alternativa que completa o código para calcular a complexidade de tempo de execução de um algoritmo que itera sobre uma lista de elementos.",
+  "code": "```\ndef calculate_complexity(n):\n  ----\n  return complexity\n```",
+  "answer": "for i in range(n):",
+  "alternatives": {
+    "a": "while n > 0:",
+    "b": "for i in range(n):",
+    "c": "if n > 0:",
+    "d": "return n * n"
+  },
+  "id_": "9381ba57-e5fe-4c7b-aac3-c3e2817fad9f",
+  "level": "advanced",
+  "topic": "Algorithm Complexity and Big O Notation",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185386afaf890707297970"
+  },
+  "question": "Escreva uma função que utilize o conceito de programação funcional para filtrar uma lista de números e retornar apenas os números pares.",
+  "code": "```\ndef filter_even_numbers(numbers):\n    ----\n    return list(result)\n```",
+  "answer": "filter(lambda x: x % 2 == 0, numbers)",
+  "alternatives": {
+    "a": "map(lambda x: x * 2, numbers)",
+    "b": "reduce(lambda x, y: x + y, numbers)",
+    "c": "filter(lambda x: x % 2 == 0, numbers)",
+    "d": "zip(numbers, numbers)"
+  },
+  "id_": "cc13d164-a547-4dc0-9b51-dc001bfe98a0",
+  "level": "advanced",
+  "topic": "Functional Programming",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185391afaf890707297971"
+  },
+  "question": "Implemente o padrão de design Singleton em Python para garantir que apenas uma instância da classe seja criada.",
+  "code": "```\nclass Singleton:\n    __instance = None\n\n    def __new__(cls, *args, **kwargs):\n        if not cls.__instance:\n            cls.__instance = super(Singleton, cls).__new__(cls, *args, **kwargs)\n        ----\n        return cls.__instance\n```",
+  "answer": "cls.__instance = super(Singleton, cls).__new__(cls, *args, **kwargs)",
+  "alternatives": {
+    "a": "cls.__instance = cls(*args, **kwargs)",
+    "b": "return super(Singleton, cls).__new__(cls, *args, **kwargs)",
+    "c": "cls.__instance = Singleton(*args, **kwargs)",
+    "d": "cls.__instance = cls.__new__(cls, *args, **kwargs)"
+  },
+  "id_": "457231ed-b3e1-4d44-9aa3-169faa0d53e8",
+  "level": "advanced",
+  "topic": "Design Patterns",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671853c6e1c58da99cb975ee"
+  },
+  "question": "Escreva um programa que imprima 'Bom dia!' se a hora for entre 6 e 12 horas, 'Boa tarde!' se a hora for entre 12 e 18 horas, e 'Boa noite!' se a hora for entre 18 e 24 horas.",
+  "code": "```\nhora = 10\nif ----:\n  print('Bom dia!')\nelif hora >= 12 and hora < 18:\n  print('Boa tarde!')\nelse:\n  print('Boa noite!')\n```",
+  "answer": "hora >= 6 and hora < 12",
+  "alternatives": {
+    "a": "hora > 6 and hora <= 12",
+    "b": "hora >= 6 and hora < 12",
+    "c": "hora == 6 or hora == 12",
+    "d": "hora < 6 or hora > 12"
+  },
+  "id_": "b5505f9e-78da-409d-bcd9-ecc70e86b5d5",
+  "level": "beginner",
+  "topic": "Control Structures",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671853d0e1c58da99cb975ef"
+  },
+  "question": "Complete o código para lidar com erros de divisão por zero em Python.",
+  "code": "```\ndef dividir(a, b):\n  try:\n    resultado = a / b\n    print(f'O resultado da divisão é {resultado}')\n  ----\nprint(dividir(10, 0))\n```",
+  "answer": "except ZeroDivisionError:",
+  "alternatives": {
+    "a": "if b != 0:",
+    "b": "while b != 0:",
+    "c": "except ZeroDivisionError:",
+    "d": "raise ValueError('Não é possível dividir por zero')"
+  },
+  "id_": "0c540474-cdfe-4660-a2d9-95405fcbafb2",
+  "level": "beginner",
+  "topic": "Error Handling",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671853dae1c58da99cb975f0"
+  },
+  "question": "Escreva um programa que pergunte ao usuário seu nome e imprima uma mensagem de boas-vindas.",
+  "code": "```\nnome = ----\nprint('Olá, ' + nome + '!')\n```",
+  "answer": "input('Digite seu nome: ')",
+  "alternatives": {
+    "a": "raw_input('Digite seu nome: ')",
+    "b": "input.get('Digite seu nome: ')",
+    "c": "print('Digite seu nome: ')",
+    "d": "input('Digite seu nome: ')  # note the missing parentheses"
+  },
+  "id_": "dfd494dd-8204-4c1c-a1a6-d0c5f0930e66",
+  "level": "beginner",
+  "topic": "Basic Input/Output",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671853e4e1c58da99cb975f1"
+  },
+  "question": "Selecione o trecho de código correto para atribuir o valor 10 à variável x.",
+  "code": "```\nx = ----\nprint(x)  # Deve imprimir 10\n```",
+  "answer": "10",
+  "alternatives": {
+    "a": "x = '10'",
+    "b": "x = 10",
+    "c": "x = 'dez'",
+    "d": "x = 5 * 2"
+  },
+  "id_": "1c699462-5508-4144-9d66-28c1a930e4e1",
+  "level": "beginner",
+  "topic": "Variables and Data Types",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671853efe1c58da99cb975f2"
+  },
+  "question": "Complete o código para criar uma lista em Python que contenha os números de 1 a 5.",
+  "code": "```\nmy_list = ----\nprint(my_list)\n```",
+  "answer": "range(1, 6)",
+  "alternatives": {
+    "a": "[1, 2, 3, 4, 5]",
+    "b": "list(range(1, 5))",
+    "c": "range(1, 6)",
+    "d": "list(1, 2, 3, 4, 5)"
+  },
+  "id_": "e1c91862-6198-43cb-be8a-257cd06b6737",
+  "level": "beginner",
+  "topic": "Arrays and Lists",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "671853f7e1c58da99cb975f3"
+  },
+  "question": "Qual é o resultado da chamada da função `somar` com os argumentos 2 e 3?",
+  "code": "```\ndef somar(a, b):\n    return a + b\n\nresultado = somar(2, 3)\nprint(resultado)\n```",
+  "answer": "5",
+  "alternatives": {
+    "a": "4",
+    "b": "5",
+    "c": "6",
+    "d": "Error"
+  },
+  "id_": "024831a1-fbe0-4647-a505-6ff2ed7b8b77",
+  "level": "beginner",
+  "topic": "Functions and Methods",
+  "template_name": "multiple_choice"
+},
+{
+  "_id": {
+    "$oid": "67185402e1c58da99cb975f4"
+  },
+  "question": "Complete o código para liberar a memória utilizada pelo objeto `my_list`.",
+  "code": "```\nmy_list = [i for i in range(1000000)]\n# ----\nprint('Memória liberada!')\n```",
+  "answer": "del my_list",
+  "alternatives": {
+    "a": "my_list = None",
+    "b": "gc.collect()",
+    "c": "del my_list",
+    "d": "my_list.clear()"
+  },
+  "id_": "b8882f13-9297-480c-bbaf-cdbc461b2b56",
+  "level": "intermediate",
+  "topic": "Memory Management",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718540de1c58da99cb975f5"
+  },
+  "question": "Escreva um programa em Python que utilize uma lista para armazenar os nomes de alunos e outra lista para armazenar as respectivas notas. Em seguida, utilize uma função para calcular a média das notas e imprimir os nomes dos alunos com nota acima da média.",
+  "code": "```\n alunos = ['João', 'Maria', 'Pedro', 'Ana']\n notas = [8, 9, 7, 6]\n\n def calcular_media(notas):\n  return sum(notas) / len(notas)\n\n media = calcular_media(notas)\n\n for i in range(len(alunos)):\n  if notas[i] > ----:\n   print(alunos[i])\n```\n",
+  "answer": "media",
+  "alternatives": {
+    "a": "sum(notas)",
+    "b": "len(notas)",
+    "c": "media",
+    "d": "notas[i]"
+  },
+  "id_": "c41d71c4-9b29-45fc-927d-c203379d03d8",
+  "level": "intermediate",
+  "topic": "Data Structures",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185417e1c58da99cb975f6"
+  },
+  "question": "Escreva um programa em Python que estabeleça uma conexão TCP com um servidor e envie uma mensagem para ele. Selecione o trecho de código correto para completar o código.",
+  "code": "```\nimport socket\n\n# Criar um socket\nsock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\n\n# Conectar ao servidor\nserver_address = ('localhost', 8080)\nsock.connect(server_address)\n\n# Enviar mensagem para o servidor\nmessage = 'Olá, servidor!'\n----\n\n# Fechar a conexão\nsock.close()\n```",
+  "answer": "sock.sendall(message.encode())",
+  "alternatives": {
+    "a": "sock.send(message)",
+    "b": "sock.write(message)",
+    "c": "sock.sendall(message.encode())",
+    "d": "sock.send_message(message)"
+  },
+  "id_": "e5f6b95a-061a-4990-a88b-0763ec213fba",
+  "level": "intermediate",
+  "topic": "Networking Basics",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185422e1c58da99cb975f7"
+  },
+  "question": "Escreva um programa que utilize concorrência e multithreading para realizar a soma de dois números grandes em paralelo. Selecione o trecho de código correto para completar o código.",
+  "code": "```\nimport threading\n\ndef soma_paralela(a, b):\n  ----\n  return result\n\na = 1000000\nb = 2000000\n\nt1 = threading.Thread(target=soma_paralela, args=(a, b))\nt1.start()\nt1.join()\n\nprint('Resultado:', result)\n```",
+  "answer": "result = a + b",
+  "alternatives": {
+    "a": "result = a - b",
+    "b": "result = threading.Thread(target=lambda: a + b).start()",
+    "c": "result = a + b; print('Resultado:', result)",
+    "d": "result = a + b; return result"
+  },
+  "id_": "475a2529-d3da-47bf-bf7f-b44fccebc84d",
+  "level": "intermediate",
+  "topic": "Concurrency and Multithreading",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718542ce1c58da99cb975f8"
+  },
+  "question": "Escreva uma função recursiva que calcule o fatorial de um número inteiro.",
+  "code": "```\ndef factorial(n):\n  if n == 0:\n    return 1\n  else:\n    ----\n    return factorial(n-1)\n```",
+  "answer": "return n * factorial(n-1)",
+  "alternatives": {
+    "a": "return n / factorial(n-1)",
+    "b": "return n + factorial(n-1)",
+    "c": "return n - factorial(n-1)",
+    "d": "return n * factorial(n+1)"
+  },
+  "id_": "67959965-2ef7-4cab-9729-1e5b48cab5e5",
+  "level": "intermediate",
+  "topic": "Recursion",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185435e1c58da99cb975f9"
+  },
+  "question": "Considere a classe `Veiculo` com os atributos `marca` e `modelo`. Crie uma classe `Carro` que herde da classe `Veiculo` e adicione o atributo `ano`. Qual é a forma correta de definir a classe `Carro`?",
+  "code": "```\n# Classe Veiculo\nclass Veiculo:\n  def __init__(self, marca, modelo):\n    self.marca = marca\n    self.modelo = modelo\n\n# Classe Carro\n???```\n",
+  "answer": "class Carro(Veiculo):\n  def __init__(self, marca, modelo, ano):\n    super().__init__(marca, modelo)\n    self.ano = ano",
+  "alternatives": {
+    "a": "class Carro(Veiculo):\n  def __init__(self, marca, modelo, ano):\n    self.marca = marca\n    self.modelo = modelo\n    self.ano = ano",
+    "b": "class Carro:\n  def __init__(self, marca, modelo, ano):\n    self.marca = marca\n    self.modelo = modelo\n    self.ano = ano",
+    "c": "class Carro(Veiculo):\n  def __init__(self, marca, modelo):\n    super().__init__(marca, modelo)\n    self.ano = ano",
+    "d": "class Carro(Veiculo):\n  def __init__(self, marca, modelo, ano):\n    Veiculo.__init__(self, marca, modelo)\n    self.ano = ano"
+  },
+  "id_": "35e8e577-3d38-4d82-ae17-5a294cad9628",
+  "level": "intermediate",
+  "topic": "Object-Oriented Programming (OOP)",
+  "template_name": "multiple_choice"
+},
+{
+  "_id": {
+    "$oid": "67185440e1c58da99cb975fa"
+  },
+  "question": "Selecione o trecho de código correto para completar o código abaixo, que calcula a complexidade de tempo de uma função que verifica se um elemento está presente em uma lista.",
+  "code": "```\ndef search_element(lst, target):\n    for i in range(len(lst)):\n        if lst[i] == target:\n            return True\n    return False\ncomplexity = ----\nprint(f'A complexidade de tempo da função é {complexity}')\n```",
+  "answer": "O(n)",
+  "alternatives": {
+    "a": "O(1)",
+    "b": "O(n^2)",
+    "c": "O(log n)",
+    "d": "O(n)"
+  },
+  "id_": "3c3d2420-f6ec-4aa5-a207-2feaaa0a8e7b",
+  "level": "advanced",
+  "topic": "Algorithm Complexity and Big O Notation",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718544be1c58da99cb975fb"
+  },
+  "question": "Escreva uma função que receba uma lista de números e retorne a soma dos quadrados dos números pares.",
+  "code": "```\ndef soma_quadrados_pares(numbers):\n    ----\n    return soma\n```",
+  "answer": "return sum(n ** 2 for n in numbers if n % 2 == 0)",
+  "alternatives": {
+    "a": "return sum(n * n for n in numbers if n % 2 == 0)",
+    "b": "return sum(map(lambda x: x ** 2, filter(lambda x: x % 2 == 0, numbers)))",
+    "c": "soma = 0; for n in numbers: if n % 2 == 0: soma += n ** 2; return soma",
+    "d": "return sum(n ** 2 for n in numbers)"
+  },
+  "id_": "4e8fef8b-e19b-4462-b5f1-33e4ab8bb649",
+  "level": "advanced",
+  "topic": "Functional Programming",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185455e1c58da99cb975fc"
+  },
+  "question": "Escreva um analisador léxico que reconheça tokens de um determinado conjunto de símbolos. O analisador deve ser capaz de distinguir entre tokens de palavra-chave, identificadores e símbolos especiais.",
+  "code": "```\nimport re\n\nclass Lexer:\n    def __init__(self, input_string):\n        self.input_string = input_string\n        self.tokens = []\n\n    def tokenize(self):\n        ----\n        return self.tokens\n\nlexer = Lexer('int x = 5;')\nprint(lexer.tokenize())\n```",
+  "answer": "```\npattern = re.compile(r'\\s*|\\w+|\\W')\nfor match in pattern.finditer(self.input_string):\n    self.tokens.append(match.group())\n```",
+  "alternatives": {
+    "a": "```\nfor char in self.input_string:\n    if char.isalpha():\n        self.tokens.append(char)\n    elif char.isspace():\n        continue\n    else:\n        self.tokens.append(char)\n```",
+    "b": "```\nself.tokens = self.input_string.split()\n```",
+    "c": "```\npattern = re.compile(r'\\w+|\\W')\nfor match in pattern.finditer(self.input_string):\n    self.tokens.append(match.group())\n```",
+    "d": "```\nself.tokens = list(self.input_string)\n```"
+  },
+  "id_": "f79ab354-5b9e-4f88-a65c-4fdad858e549",
+  "level": "advanced",
+  "topic": "Compiler Theory",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "67185460e1c58da99cb975fd"
+  },
+  "question": "Implemente o padrão de design Singleton em Python para garantir que apenas uma instância da classe seja criada.",
+  "code": "```\nclass Singleton:\n    __instance = None\n\n    def __init__(self):\n        if Singleton.__instance is not None:\n            raise Exception('Esta classe já foi instanciada')\n\n    @classmethod\n    def get_instance(cls):\n        if cls.__instance is None:\n            cls.__instance = cls()\n        return cls.__instance\n\n    def some_method(self):\n        ----\n\nsingleton = Singleton.get_instance()\nsingleton.some_method()\n```",
+  "answer": "return self",
+  "alternatives": {
+    "a": "return cls.__instance",
+    "b": "return self.__instance",
+    "c": "return Singleton.__instance",
+    "d": "raise NotImplementedError"
+  },
+  "id_": "d489b086-60c5-4f90-9daa-7db5059e506c",
+  "level": "advanced",
+  "topic": "Design Patterns",
+  "template_name": "code_completion_exercise"
+},
+{
+  "_id": {
+    "$oid": "6718546be1c58da99cb975fe"
+  },
+  "question": "Escreva um programa em Python que utilize o módulo `concurrent.futures` para realizar cálculos em paralelo. O objetivo é calcular a soma dos quadrados de todos os números de 1 a 10.",
+  "code": "```\nimport concurrent.futures\n\ndef calculate_square(n):\n    return n ** 2\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]\n\nwith concurrent.futures._____(_____) as executor:\n    futures = [executor.submit(calculate_square, num) for num in numbers]\n    results = [future.result() for future in futures]\n\nprint(sum(results))\n```\n",
+  "answer": "ThreadPoolExecutor(max_workers=5)",
+  "alternatives": {
+    "a": "ProcessPoolExecutor(max_workers=5)",
+    "b": "ThreadPoolExecutor()",
+    "c": "ProcessPoolExecutor()",
+    "d": "ThreadPoolExecutor(max_workers=10)"
+  },
+  "id_": "376e33d2-e3b0-4573-a93b-25f820c092f5",
+  "level": "advanced",
+  "topic": "Parallel Computing",
+  "template_name": "code_completion_exercise"
+}]

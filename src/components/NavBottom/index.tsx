@@ -12,7 +12,7 @@ const NavBottom: React.FC = () => {
       <NavIcon
         icon={<MessageText size="32" color="#868690" variant="Bold" />}
         name={'Home'}
-        selected={false}
+        selected={true}
         onPress={() => navigation.navigate('Home' as never)}
       />
       <NavIcon
