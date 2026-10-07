@@ -1,7 +1,8 @@
 import axios from 'axios';
+import {API_URL} from 'react-native-dotenv';
 
 export const api = axios.create({
-  baseURL: 'http://195.200.7.68:8888',
+  baseURL: API_URL,
 });
 
 api.defaults.timeout = 30000;
