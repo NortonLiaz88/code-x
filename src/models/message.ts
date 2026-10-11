@@ -7,6 +7,8 @@ export enum MessageType {
 export enum MessageStatus {
   Sended = 'sended',
   Pending = 'pending',
+  // Saved on the phone until the connection returns.
+  Waiting = 'waiting',
   Failed = 'failed',
 }
 

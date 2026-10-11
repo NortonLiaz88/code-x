@@ -18,6 +18,7 @@ import {
   HeaderActions,
   HeaderTitle,
   HeaderWrapper,
+  OfflineNotice,
 } from './styles';
 
 export default function Chat() {
@@ -28,6 +29,7 @@ export default function Chat() {
     messages,
     quickReplies,
     currentMessage,
+    online,
     loadingResponse,
     waitingForTutor,
     setCurrentMessage,
@@ -65,6 +67,13 @@ export default function Chat() {
           </TouchableOpacity>
         </HeaderActions>
       </HeaderWrapper>
+
+      {!online && (
+        <OfflineNotice accessibilityLiveRegion="polite">
+          Sem conexão. Pode continuar perguntando: as perguntas são enviadas
+          quando a conexão voltar.
+        </OfflineNotice>
+      )}
 
       <KeyboardAwareFlatList
         style={{flexBasis: 2, flexGrow: 2}}

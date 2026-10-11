@@ -66,3 +66,14 @@ export const HeaderActions = styled.View`
   flex-direction: row;
   gap: 16px;
 `;
+
+// A calm, steady notice: no colour alarm, no animation.
+export const OfflineNotice = styled.Text`
+  margin: 8px 16px 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background-color: #f2f2f7;
+  color: #2c2c2e;
+  font-size: 14px;
+  font-family: 'Nunito-Regular';
+`;

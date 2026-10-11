@@ -6,6 +6,7 @@ import {
   MessageBubbleWrapper,
   MessageText,
   ResendButton,
+  StatusText,
 } from './styles';
 import {Message, MessageStatus} from '../../../../models/message';
 import {STUDENT_ID, useChatProvider} from '../../hooks/useMessage';
@@ -39,6 +40,9 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
           <MessageText>{item.text}</MessageText>
         ) : (
           <RichText text={item.text} />
+        )}
+        {item?.status === MessageStatus.Waiting && (
+          <StatusText>Aguardando conexão para enviar</StatusText>
         )}
       </MessageBubbleWrapper>
     </MessageWrapper>
