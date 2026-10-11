@@ -9,13 +9,15 @@ import {
 } from './styles';
 import {Message, MessageStatus} from '../../../../models/message';
 import {STUDENT_ID, useChatProvider} from '../../hooks/useMessage';
+import {RichText} from '../RichText';
 
 export interface TextMessageProps {
   item: Message;
 }
 
 // Text appears whole, never typed out letter by letter: the testers asked
-// for no typing animation.
+// for no typing animation. The tutor writes Markdown; the student's own
+// text stays plain.
 export const TextMessageComponent: React.FC<TextMessageProps> = ({
   item,
 }: TextMessageProps) => {
@@ -33,7 +35,11 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
       )}
 
       <MessageBubbleWrapper isAuthor={isStudent}>
-        <MessageText>{item.text}</MessageText>
+        {isStudent ? (
+          <MessageText>{item.text}</MessageText>
+        ) : (
+          <RichText text={item.text} />
+        )}
       </MessageBubbleWrapper>
     </MessageWrapper>
   );
