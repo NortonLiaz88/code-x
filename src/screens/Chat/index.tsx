@@ -29,6 +29,7 @@ export default function Chat() {
     quickReplies,
     currentMessage,
     loadingResponse,
+    waitingForTutor,
     setCurrentMessage,
     sendMessage,
     startNewConversation,
@@ -73,7 +74,7 @@ export default function Chat() {
         data={messages}
         renderItem={({item}) => <MessageHandler item={item} />}
         keyExtractor={message => message.id}
-        ListFooterComponent={loadingResponse ? <LoadingBotResponse /> : null}
+        ListFooterComponent={waitingForTutor ? <LoadingBotResponse /> : null}
       />
 
       <View style={{justifyContent: 'flex-end', marginTop: 8}}>

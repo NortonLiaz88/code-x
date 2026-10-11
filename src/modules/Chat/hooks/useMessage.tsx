@@ -3,6 +3,7 @@ import React, {
   ReactNode,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import uuid from 'react-native-uuid';
@@ -14,7 +15,9 @@ import {
   getConversationMessages,
   sendChatMessage,
   startChatSession,
+  streamChatMessage,
 } from '../service/chat-service';
+import {SentenceBuffer} from '../utils/sentence-buffer';
 
 export const STUDENT_ID = 'student';
 export const TUTOR_ID = 'tutor';
@@ -64,6 +67,7 @@ interface ChatContextData {
   quickReplies: string[];
   currentMessage: string;
   loadingResponse: boolean;
+  waitingForTutor: boolean;
   loadingConversation: boolean;
   setCurrentMessage: (value: string) => void;
   sendMessage: (text?: string) => Promise<void>;
@@ -83,6 +87,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
   const [loadingResponse, setLoadingResponse] = useState(false);
+  // True until the first piece of the tutor's answer is on screen.
+  const [waitingForTutor, setWaitingForTutor] = useState(false);
+  const stream = useRef<AbortController | null>(null);
   const [loadingConversation, setLoadingConversation] = useState(false);
   const {token} = useAuthProvider();
 
@@ -116,9 +123,8 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         setReferenceId(id);
       }
 
-      const reply = await sendChatMessage(id, content);
+      const reply = await askTutor(id, content);
       setStatus(studentMessage.id, MessageStatus.Sended);
-      setMessages(old => [...old, textMessage(reply.answer, TUTOR_ID)]);
       setQuickReplies(reply.quickReplies);
       if (reply.topic) {
         setTopic(current => current || reply.topic);
@@ -126,7 +132,57 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     } catch (err) {
       setStatus(studentMessage.id, MessageStatus.Failed);
     } finally {
+      stream.current = null;
+      setWaitingForTutor(false);
       setLoadingResponse(false);
+    }
+  };
+
+  /**
+   * Streams the answer, showing it one whole sentence at a time. If the
+   * stream breaks, the partial answer is dropped and the question is sent
+   * again the plain way.
+   */
+  const askTutor = async (id: string, content: string) => {
+    const tutorMessage = textMessage('', TUTOR_ID);
+    const buffer = new SentenceBuffer();
+    const showText = (text: string, replace = false) => {
+      if (!text) {
+        return;
+      }
+      setWaitingForTutor(false);
+      setMessages(old =>
+        old.some(item => item.id === tutorMessage.id)
+          ? old.map(item =>
+              item.id === tutorMessage.id
+                ? {...item, text: replace ? text : item.text + text}
+                : item,
+            )
+          : [...old, {...tutorMessage, text}],
+      );
+    };
+
+    const controller = new AbortController();
+    stream.current = controller;
+    setWaitingForTutor(true);
+    try {
+      const reply = await streamChatMessage(
+        id,
+        content,
+        text => showText(buffer.push(text)),
+        controller.signal,
+      );
+      showText(reply.answer, true);
+      return reply;
+    } catch (err) {
+      if (controller.signal.aborted) {
+        throw err;
+      }
+      setMessages(old => old.filter(item => item.id !== tutorMessage.id));
+      setWaitingForTutor(true);
+      const reply = await sendChatMessage(id, content);
+      showText(reply.answer, true);
+      return reply;
     }
   };
 
@@ -136,6 +192,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   };
 
   const startNewConversation = () => {
+    stream.current?.abort();
     setReferenceId(null);
     setTopic('');
     setMessages(greeting());
@@ -171,6 +228,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         quickReplies,
         currentMessage,
         loadingResponse,
+        waitingForTutor,
         loadingConversation,
         setCurrentMessage,
         sendMessage,
