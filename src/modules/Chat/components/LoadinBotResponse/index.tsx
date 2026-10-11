@@ -9,12 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import OctaviaLogo from '../../../../assets/vectors/octavia-logo.svg';
-import {
-  MessageBubbleWrapper,
-  MessageLogoWrapper,
-  MessageWrapper,
-} from './styles';
+import {MessageBubbleWrapper} from './styles';
 import {Message} from '../../../../models/message';
 
 interface Props {

@@ -17,5 +17,4 @@ export function AccountStackScreen() {
       <AccountStack.Screen name="AccountEdit" component={AccountForm} />
     </AccountStack.Navigator>
   );
-  x;
 }

@@ -1,5 +1,4 @@
 import styled from 'styled-components/native';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export const ChatWrapper = styled.View`
   /* flex: 1; */

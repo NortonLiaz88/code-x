@@ -1,9 +1,5 @@
 import styled from 'styled-components/native';
-import {Dimensions} from 'react-native';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export interface WaverBarProps {
   barHeight: number;

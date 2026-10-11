@@ -1,11 +1,9 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {Account} from '../screens/Account';
 import Home from '../screens/Home';
 import {Activity} from '../models/course';
 import {MultipleChoiceWrapper} from '../screens/MultipleChoice';
 import {FinishActivity} from '../modules/FinishActivity/pages';
-import {CodeCompletionChoice} from '../modules/Activity/pages/CodeCompletionPage';
-import { CodeCompletionChoiceWrapper } from '../screens/CodeCompletionChoice';
+import {CodeCompletionChoiceWrapper} from '../screens/CodeCompletionChoice';
 
 // Definindo os tipos para o StackNavigator de Home
 export type HomeStackParamList = {

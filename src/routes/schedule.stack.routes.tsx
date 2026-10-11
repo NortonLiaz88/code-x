@@ -17,5 +17,4 @@ export function ScheduleStackScreen() {
       <ScheduleStack.Screen name="ScheduleEdit" component={ScheduleForm} />
     </ScheduleStack.Navigator>
   );
-  x;
 }

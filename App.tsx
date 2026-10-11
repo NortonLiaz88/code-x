@@ -11,7 +11,7 @@ import {SafeAreaView, StatusBar} from 'react-native';
 import {AppProvider} from './src/context';
 import {RoutesSystem} from './src/routes';
 import {DefaultTheme, PaperProvider} from 'react-native-paper';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
 
 const theme = {
   ...DefaultTheme,
