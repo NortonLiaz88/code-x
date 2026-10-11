@@ -60,8 +60,11 @@ jobs:
           bundler-cache: true
       - run: yarn install --frozen-lockfile
       - run: echo "API_URL=$API_URL" > .env
+      # Flipper doesn't compile with current Xcode; it's a debug-only tool.
       - run: bundle exec pod install
         working-directory: ios
+        env:
+          NO_FLIPPER: 1
       - name: Build for the simulator
         working-directory: ios
         run: >
