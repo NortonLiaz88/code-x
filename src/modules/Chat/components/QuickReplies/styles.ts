@@ -1,0 +1,21 @@
+import styled from 'styled-components/native';
+
+export const QuickRepliesWrapper = styled.View`
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+`;
+
+export const Chip = styled.TouchableOpacity`
+  border: 1px solid #60b761;
+  border-radius: 100px;
+  padding: 8px 16px;
+  background-color: #ffffff;
+`;
+
+export const ChipText = styled.Text`
+  font-family: 'Nunito-Bold';
+  font-size: 14px;
+  color: #2e7d32;
+`;

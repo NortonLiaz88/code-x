@@ -13,15 +13,6 @@ export const InputMessageWrapper = styled.View`
   justify-content: space-between;
 `;
 
-export const CloseButtonWrapper = styled.View`
-  justify-content: center;
-  align-items: center;
-
-  border: 1px solid #60b761;
-  border-radius: 100px;
-  padding: 8px;
-`;
-
 export const InputTextMessage = styled.TextInput`
   padding: 14px 24px;
   margin: 0 8px;

@@ -33,6 +33,8 @@ export const SizedBox = styled.View`
 `;
 
 export const HeaderTitle = styled.Text`
+  flex: 1;
+  margin: 0 12px;
   color: #fff;
   font-family: 'Nunito-Bold';
 
@@ -47,19 +49,6 @@ export const MessageList = styled.FlatList`
   padding-bottom: 16px;
 `;
 
-export const SubjectListWrapper = styled.View`
-  justify-content: center;
-  align-items: center;
-  flex: 3;
-  flex-direction: row;
-  flex-wrap: wrap;
-
-  gap: 16px;
-
-  margin-top: 16px;
-  margin-bottom: 40px;
-`;
-
 export const KeyboardAvoidingViewContainer = styled.KeyboardAvoidingView`
   flex: 1;
 `;
@@ -71,4 +60,9 @@ export const AvatarWrapper = styled.View`
   justify-content: center;
   align-items: center;
   border-radius: 32px;
+`;
+
+export const HeaderActions = styled.View`
+  flex-direction: row;
+  gap: 16px;
 `;
