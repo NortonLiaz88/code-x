@@ -39,6 +39,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: yarn install --frozen-lockfile
       - run: echo "API_URL=$API_URL" > .env
+      # Optional test login for testers' debug builds: set the
+      # TEST_LOGIN_EMAIL variable and TEST_LOGIN_PASSWORD secret to enable it.
+      - name: Add the test login
+        if: ${{ vars.TEST_LOGIN_EMAIL != '' }}
+        env:
+          TEST_LOGIN_EMAIL: ${{ vars.TEST_LOGIN_EMAIL }}
+          TEST_LOGIN_PASSWORD: ${{ secrets.TEST_LOGIN_PASSWORD }}
+        run: |
+          echo "TEST_LOGIN_EMAIL=$TEST_LOGIN_EMAIL" >> .env
+          echo "TEST_LOGIN_PASSWORD=$TEST_LOGIN_PASSWORD" >> .env
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: android
       - uses: actions/upload-artifact@v4

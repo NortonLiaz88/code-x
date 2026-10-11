@@ -9,7 +9,11 @@ import React, {
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 import Toast from 'react-native-toast-message';
 import jwtDecode from 'jwt-decode';
-import {API_KEY} from 'react-native-dotenv';
+import {
+  API_KEY,
+  TEST_LOGIN_EMAIL,
+  TEST_LOGIN_PASSWORD,
+} from 'react-native-dotenv';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
@@ -23,6 +27,11 @@ import {BaseFormError} from '../../../models/base-form-error';
 import {JwtDecodedToken} from '../models/jwt-token';
 import {ILoginForm} from '../models/login-form';
 
+// A test account for dev and test builds, so testers can open the app
+// without typing a login. Set both in .env.development or .env.staging only;
+// a build without them has no test login.
+export const TEST_LOGIN_AVAILABLE = !!TEST_LOGIN_EMAIL && !!TEST_LOGIN_PASSWORD;
+
 interface AuthProviderProps {
   children: ReactNode;
 }
@@ -31,6 +40,7 @@ interface AuthContextData {
   user: any | null;
   token: string | null;
   onPressLogin: () => void;
+  loginAsTestUser: () => void;
   setToken: (value: string) => void;
   setUser: (user: any | null) => void;
   logout: () => void;
@@ -126,17 +136,17 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     }
   };
 
-  const onPressLogin = async () => {
+  const signIn = async (credentials: ILogin, fromForm: boolean) => {
     try {
       setLoading(true);
-      const {token: apiToken} = await authService(getValues());
+      const {token: apiToken} = await authService(credentials);
       api.defaults.headers.Authorization = `Bearer ${apiToken}`;
 
       decodeToken(apiToken);
       await updateToken(apiToken);
-      if (saveProfile) {
-        await saveCredentials(getValues().email, getValues().password);
-      } else {
+      if (fromForm && saveProfile) {
+        await saveCredentials(credentials.email, credentials.password);
+      } else if (fromForm) {
         reset({});
         await flushCredentials();
       }
@@ -172,6 +182,14 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const onPressLogin = () => signIn(getValues(), true);
+
+  const loginAsTestUser = () => {
+    if (TEST_LOGIN_EMAIL && TEST_LOGIN_PASSWORD) {
+      signIn({email: TEST_LOGIN_EMAIL, password: TEST_LOGIN_PASSWORD}, false);
     }
   };
 
@@ -245,6 +263,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         logout,
         setToken,
         onPressLogin,
+        loginAsTestUser,
         //Form
         control,
         errors,

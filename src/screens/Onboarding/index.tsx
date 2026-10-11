@@ -4,6 +4,10 @@ import {useNavigation} from '@react-navigation/native';
 import Bubble from '../../components/Bubble';
 import DefaultButton from '../../components/DefaultButton';
 import {
+  TEST_LOGIN_AVAILABLE,
+  useAuthProvider,
+} from '../../modules/Auth/hooks/use-auth';
+import {
   ButtonWrapper,
   LogoImageWrapper,
   SubTitle,
@@ -16,6 +20,7 @@ import {Image} from 'react-native';
 
 export default function Onboarding() {
   const {navigate} = useNavigation();
+  const {loginAsTestUser, loading} = useAuthProvider();
 
   return (
     <Wrapper>
@@ -42,6 +47,15 @@ export default function Onboarding() {
           type={'SECONDARY'}
           onPress={() => navigate('Login')}
         />
+        {TEST_LOGIN_AVAILABLE && (
+          <DefaultButton
+            title={'Entrar como aluno de teste'}
+            type={'SECONDARY'}
+            style={{marginTop: 16}}
+            loading={loading}
+            onPress={loginAsTestUser}
+          />
+        )}
       </ButtonWrapper>
     </Wrapper>
   );
