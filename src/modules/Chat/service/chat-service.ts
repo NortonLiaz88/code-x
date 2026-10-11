@@ -10,10 +10,12 @@ export const startChatSession = async (): Promise<string> => {
 export const sendChatMessage = async (
   referenceId: string,
   message: string,
+  clientMessageId?: string,
 ): Promise<ChatReply> => {
   const {data} = await api.post<ChatReply>('/chat/send-message', {
     referenceId,
     message,
+    clientMessageId,
   });
   return {
     answer: data?.answer ?? '',
@@ -52,13 +54,14 @@ export const streamChatMessage = async (
   message: string,
   onText: (text: string) => void,
   signal?: AbortSignal,
+  clientMessageId?: string,
 ): Promise<ChatReply> => {
   let reply: ChatReply | null = null;
   let failed = false;
 
   await postEventStream(
     `${api.defaults.baseURL}/chat/send-message/stream`,
-    {referenceId, message},
+    {referenceId, message, clientMessageId},
     authHeaders(),
     ({event, data}) => {
       const payload = JSON.parse(data);

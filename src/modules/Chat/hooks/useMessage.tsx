@@ -6,17 +6,29 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import NetInfo from '@react-native-community/netinfo';
+import jwtDecode from 'jwt-decode';
 import uuid from 'react-native-uuid';
 
 import {Message, MessageStatus, MessageType} from '../../../models/message';
 import {useAuthProvider} from '../../Auth/hooks/use-auth';
-import {ChatConversation, ChatHistoryMessage} from '../models/chat';
+import {ChatConversation, ChatHistoryMessage, ChatReply} from '../models/chat';
 import {
   getConversationMessages,
   sendChatMessage,
   startChatSession,
   streamChatMessage,
 } from '../service/chat-service';
+import {
+  assignConversation,
+  classifySendError,
+  isDraftConversation,
+  loadQueue,
+  newDraftConversation,
+  QueuedQuestion,
+  saveQueue,
+  SendAborted,
+} from '../utils/question-queue';
 import {SentenceBuffer} from '../utils/sentence-buffer';
 
 export const STUDENT_ID = 'student';
@@ -25,12 +37,17 @@ export const TUTOR_ID = 'tutor';
 const GREETING =
   'Olá! Eu sou o seu tutor de programação. Escreva a sua dúvida.';
 
+// How long to wait before asking again about a question the API is still
+// answering from an earlier attempt.
+const BUSY_RETRY_MS = 3000;
+
 const textMessage = (
   text: string,
   authorId: string,
   status?: MessageStatus,
+  id: string = uuid.v4().toString(),
 ): Message => ({
-  id: uuid.v4().toString(),
+  id,
   text,
   type: MessageType.Text,
   author: {id: authorId},
@@ -56,6 +73,33 @@ export const lastQuickReplies = (history: ChatHistoryMessage[]): string[] => {
   return last?.role === 'assistant' ? last.quickReplies ?? [] : [];
 };
 
+/** Questions of one conversation still waiting, as the chat shows them. */
+export const waitingMessages = (
+  queue: QueuedQuestion[],
+  conversation: string,
+): Message[] =>
+  queue
+    .filter(item => item.conversation === conversation)
+    .map(item => ({
+      ...textMessage(item.text, STUDENT_ID, MessageStatus.Waiting, item.id),
+      createdAt: item.createdAt,
+    }));
+
+// The queue is kept per account, so a shared phone never mixes them up.
+const queueOwner = (token: string | null): string | null => {
+  if (!token) {
+    return null;
+  }
+  try {
+    const id = jwtDecode<{payload?: {id?: number}}>(token)?.payload?.id;
+    return id ? String(id) : null;
+  } catch {
+    return null;
+  }
+};
+
+const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
 interface ChatProviderProps {
   children: ReactNode;
 }
@@ -66,6 +110,7 @@ interface ChatContextData {
   messages: Message[];
   quickReplies: string[];
   currentMessage: string;
+  online: boolean;
   loadingResponse: boolean;
   waitingForTutor: boolean;
   loadingConversation: boolean;
@@ -86,64 +131,48 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   const [messages, setMessages] = useState<Message[]>(greeting);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
+  const [online, setOnline] = useState(true);
   const [loadingResponse, setLoadingResponse] = useState(false);
   // True until the first piece of the tutor's answer is on screen.
   const [waitingForTutor, setWaitingForTutor] = useState(false);
-  const stream = useRef<AbortController | null>(null);
   const [loadingConversation, setLoadingConversation] = useState(false);
   const {token} = useAuthProvider();
+
+  // The conversation on screen: its referenceId, or a draft key until the
+  // first question creates its session.
+  const conversation = useRef(newDraftConversation());
+  const queue = useRef<QueuedQuestion[]>([]);
+  const owner = useRef<string | null>(null);
+  const flushing = useRef(false);
+  const stream = useRef<AbortController | null>(null);
 
   const setStatus = (id: string, status: MessageStatus) =>
     setMessages(old =>
       old.map(item => (item.id === id ? {...item, status} : item)),
     );
 
-  const sendMessage = async (text?: string) => {
-    const content = (text ?? currentMessage).trim();
-    if (!content || loadingResponse) {
-      return;
+  const updateQueue = (next: QueuedQuestion[]) => {
+    queue.current = next;
+    if (owner.current) {
+      saveQueue(owner.current, next);
     }
+  };
 
-    const studentMessage = textMessage(
-      content,
-      STUDENT_ID,
-      MessageStatus.Pending,
-    );
-    setMessages(old => [...old, studentMessage]);
-    setCurrentMessage('');
-    setQuickReplies([]);
-    setLoadingResponse(true);
-
-    try {
-      // The session is created with the first question, so empty chats
-      // never show up in the history.
-      let id = referenceId;
-      if (!id) {
-        id = await startChatSession();
-        setReferenceId(id);
-      }
-
-      const reply = await askTutor(id, content);
-      setStatus(studentMessage.id, MessageStatus.Sended);
-      setQuickReplies(reply.quickReplies);
-      if (reply.topic) {
-        setTopic(current => current || reply.topic);
-      }
-    } catch (err) {
-      setStatus(studentMessage.id, MessageStatus.Failed);
-    } finally {
-      stream.current = null;
-      setWaitingForTutor(false);
-      setLoadingResponse(false);
-    }
+  const showConversation = (key: string) => {
+    conversation.current = key;
+    setReferenceId(isDraftConversation(key) ? null : key);
   };
 
   /**
    * Streams the answer, showing it one whole sentence at a time. If the
    * stream breaks, the partial answer is dropped and the question is sent
-   * again the plain way.
+   * again the plain way; its clientMessageId keeps it from being answered
+   * twice.
    */
-  const askTutor = async (id: string, content: string) => {
+  const askTutor = async (
+    id: string,
+    question: QueuedQuestion,
+  ): Promise<ChatReply> => {
     const tutorMessage = textMessage('', TUTOR_ID);
     const buffer = new SentenceBuffer();
     const showText = (text: string, replace = false) => {
@@ -168,21 +197,126 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     try {
       const reply = await streamChatMessage(
         id,
-        content,
+        question.text,
         text => showText(buffer.push(text)),
         controller.signal,
+        question.id,
       );
       showText(reply.answer, true);
       return reply;
     } catch (err) {
       if (controller.signal.aborted) {
-        throw err;
+        throw new SendAborted();
       }
       setMessages(old => old.filter(item => item.id !== tutorMessage.id));
       setWaitingForTutor(true);
-      const reply = await sendChatMessage(id, content);
+      const reply = await sendChatMessage(id, question.text, question.id);
+      if (controller.signal.aborted) {
+        throw new SendAborted();
+      }
       showText(reply.answer, true);
       return reply;
+    } finally {
+      stream.current = null;
+      setWaitingForTutor(false);
+    }
+  };
+
+  /**
+   * Sends the waiting questions in the order they were asked. Stops when the
+   * connection is gone; the next reconnect starts it again. A question from
+   * a conversation that is no longer on screen is answered in the
+   * background and shows up when that conversation is opened.
+   */
+  const flush = async () => {
+    if (flushing.current) {
+      return;
+    }
+    flushing.current = true;
+    try {
+      while (queue.current.length) {
+        const question = queue.current[0];
+        const onScreen = question.conversation === conversation.current;
+
+        if (onScreen) {
+          setStatus(question.id, MessageStatus.Pending);
+          setLoadingResponse(true);
+        }
+        try {
+          let id = question.conversation;
+          if (isDraftConversation(id)) {
+            // The session is created with the first question, so empty
+            // chats never show up in the history.
+            const draft = id;
+            id = await startChatSession();
+            updateQueue(assignConversation(queue.current, draft, id));
+            if (conversation.current === draft) {
+              showConversation(id);
+            }
+          }
+
+          const reply = onScreen
+            ? await askTutor(id, question)
+            : await sendChatMessage(id, question.text, question.id);
+
+          updateQueue(queue.current.filter(item => item.id !== question.id));
+          if (conversation.current === id) {
+            setStatus(question.id, MessageStatus.Sended);
+            setQuickReplies(reply.quickReplies);
+            if (reply.topic) {
+              setTopic(current => current || reply.topic);
+            }
+          }
+        } catch (err) {
+          const outcome = classifySendError(err);
+          if (outcome === 'offline') {
+            setStatus(question.id, MessageStatus.Waiting);
+            break;
+          }
+          if (outcome === 'busy') {
+            await wait(BUSY_RETRY_MS);
+          } else if (outcome === 'failed') {
+            updateQueue(queue.current.filter(item => item.id !== question.id));
+            setStatus(question.id, MessageStatus.Failed);
+          }
+        } finally {
+          if (onScreen) {
+            setLoadingResponse(false);
+          }
+        }
+      }
+    } finally {
+      flushing.current = false;
+    }
+  };
+
+  const sendMessage = async (text?: string) => {
+    const content = (text ?? currentMessage).trim();
+    if (!content || loadingResponse) {
+      return;
+    }
+
+    const question: QueuedQuestion = {
+      id: uuid.v4().toString(),
+      text: content,
+      conversation: conversation.current,
+      createdAt: Date.now(),
+    };
+    setMessages(old => [
+      ...old,
+      textMessage(
+        content,
+        STUDENT_ID,
+        online ? MessageStatus.Pending : MessageStatus.Waiting,
+        question.id,
+      ),
+    ]);
+    setCurrentMessage('');
+    setQuickReplies([]);
+    updateQueue([...queue.current, question]);
+
+    if (online) {
+      await flush();
     }
   };
 
@@ -193,31 +327,85 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
   const startNewConversation = () => {
     stream.current?.abort();
-    setReferenceId(null);
+    showConversation(newDraftConversation());
     setTopic('');
     setMessages(greeting());
     setQuickReplies([]);
     setCurrentMessage('');
   };
 
-  // A new login never sees the previous account's conversation.
-  useEffect(() => {
-    startNewConversation();
-  }, [token]);
-
-  const openConversation = async (conversation: ChatConversation) => {
+  const openConversation = async (selected: ChatConversation) => {
     setLoadingConversation(true);
     try {
-      const history = await getConversationMessages(conversation.referenceId);
-      setReferenceId(conversation.referenceId);
-      setTopic(conversation.topic);
-      setMessages(toChatMessages(history));
+      const history = await getConversationMessages(selected.referenceId);
+      stream.current?.abort();
+      showConversation(selected.referenceId);
+      setTopic(selected.topic);
+      setMessages([
+        ...toChatMessages(history),
+        ...waitingMessages(queue.current, selected.referenceId),
+      ]);
       setQuickReplies(lastQuickReplies(history));
       setCurrentMessage('');
     } finally {
       setLoadingConversation(false);
     }
   };
+
+  // A new login never sees the previous account's conversation, but gets
+  // back the questions it left waiting, on the conversation they belong to.
+  useEffect(() => {
+    let cancelled = false;
+    startNewConversation();
+    owner.current = queueOwner(token);
+    queue.current = [];
+
+    const restore = async () => {
+      if (!owner.current) {
+        return;
+      }
+      const saved = await loadQueue(owner.current);
+      if (cancelled || !saved.length) {
+        return;
+      }
+      queue.current = saved;
+      const last = saved[saved.length - 1].conversation;
+      let history: ChatHistoryMessage[] = [];
+      if (!isDraftConversation(last)) {
+        history = await getConversationMessages(last).catch(() => []);
+      }
+      if (cancelled) {
+        return;
+      }
+      showConversation(last);
+      setMessages([
+        ...(history.length ? toChatMessages(history) : greeting()),
+        ...waitingMessages(saved, last),
+      ]);
+      flush();
+    };
+    restore();
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  // Waiting questions go out as soon as the connection is back.
+  useEffect(
+    () =>
+      NetInfo.addEventListener(state => {
+        const connected =
+          state.isConnected !== false && state.isInternetReachable !== false;
+        setOnline(connected);
+        if (connected) {
+          flush();
+        }
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   return (
     <ChatContext.Provider
@@ -227,6 +415,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         messages,
         quickReplies,
         currentMessage,
+        online,
         loadingResponse,
         waitingForTutor,
         loadingConversation,

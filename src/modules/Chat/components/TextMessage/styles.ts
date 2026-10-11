@@ -68,3 +68,10 @@ export const MessageText = styled.Text`
   font-family: 'Nunito-Regular';
   line-height: 24px; /* 150% */
 `;
+
+export const StatusText = styled.Text`
+  margin-top: 4px;
+  color: #48484a;
+  font-size: 13px;
+  font-family: 'Nunito-Regular';
+`;
