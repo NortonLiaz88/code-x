@@ -1,3 +1,4 @@
+import {expect, it} from '@jest/globals';
 import {concepts, translateConcepts} from '../src/utils/programming';
 
 it('translates every concept shown to the student', () => {

@@ -1,3 +1,4 @@
+import {expect, it} from '@jest/globals';
 import {API_URL} from 'react-native-dotenv';
 import api from '../src/services/api';
 
