@@ -1,48 +1,43 @@
 import React from 'react';
 import {Pressable} from 'react-native';
-import {Send, Add} from 'iconsax-react-native';
+import {Send} from 'iconsax-react-native';
 
-import {
-  CloseButtonWrapper,
-  InputMessageWrapper,
-  InputTextMessage,
-} from './styles';
+import {InputMessageWrapper, InputTextMessage} from './styles';
 
 interface Props {
-  handleCancel: () => void;
   handleAddNewMessage: () => void;
   handleMessageChange: (value: string) => void;
   handleFocus: () => void;
   currentMessage: string;
+  disabled?: boolean;
 }
 
 export const InputMessage: React.FC<Props> = ({
-  handleCancel,
   handleFocus,
   handleAddNewMessage,
   handleMessageChange,
   currentMessage,
+  disabled = false,
 }: Props) => {
+  const canSend = !disabled && currentMessage?.trim().length > 0;
+
   return (
     <InputMessageWrapper>
-      <Pressable onPress={handleCancel}>
-        <CloseButtonWrapper>
-          <Add color={'#60B761'} />
-        </CloseButtonWrapper>
-      </Pressable>
-
       <InputTextMessage
         value={currentMessage}
         onFocus={handleFocus}
         onChangeText={value => handleMessageChange(value)}
-        placeholder="Adicione uma mensagem"
-        placeholderTextColor={'#BDBDBD'}
+        onSubmitEditing={() => canSend && handleAddNewMessage()}
+        placeholder="Escreva sua dúvida"
+        placeholderTextColor={'#757575'}
       />
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Enviar"
         onPress={handleAddNewMessage}
-        disabled={currentMessage?.trim().length === 0}>
-        <Send color={'#60B761'} width={32} height={32} />
+        disabled={!canSend}>
+        <Send color={canSend ? '#60B761' : '#BDBDBD'} width={32} height={32} />
       </Pressable>
     </InputMessageWrapper>
   );

@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
-import Chat from '../screens/Chat';
+import {ChatStackScreen} from './chat.stack.routes';
 
 import theme from '../styles/theme';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
@@ -71,7 +71,7 @@ export const AppStackRoutes = () => {
       />
       <Tab.Screen
         name="Chat"
-        component={Chat}
+        component={ChatStackScreen}
         options={{
           tabBarIcon: ({focused}) => (
             <Message

@@ -1,111 +1,92 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {AvatarWrapper, ChatWrapper, HeaderTitle, HeaderWrapper} from './styles';
-import {Image, View} from 'react-native';
+import {Image, TouchableOpacity, View} from 'react-native';
 import {KeyboardAwareFlatList} from 'react-native-keyboard-aware-scroll-view';
+import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {Clock, MessageAdd} from 'iconsax-react-native';
 
-import DefaultButton from '../../components/DefaultButton';
 import {useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {MessageHandler} from '../../modules/Chat/components/MessageHandler';
 import {InputMessage} from '../../modules/Chat/components/InputMessage';
+import {QuickReplies} from '../../modules/Chat/components/QuickReplies';
+import LoadingBotResponse from '../../modules/Chat/components/LoadinBotResponse';
+import {ChatStackParamList} from '../../routes/chat.stack.routes';
+import {
+  AvatarWrapper,
+  ChatWrapper,
+  HeaderActions,
+  HeaderTitle,
+  HeaderWrapper,
+} from './styles';
 
 export default function Chat() {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<ChatStackParamList>>();
   const {
-    enableFinishButton,
-    enableActions,
+    topic,
     messages,
+    quickReplies,
     currentMessage,
-    showInputBar,
-    showHints,
-    showSubjects,
-    closeHints,
-    handleHints,
-    handleHideInputBar,
-    handleAddNewMessage,
-    handleLoadMessages,
-    handleShowInputBar,
+    loadingResponse,
     setCurrentMessage,
-    flushChat,
-    handleFinish,
-    loadingHints,
+    sendMessage,
+    startNewConversation,
   } = useChatProvider();
 
-  React.useEffect(() => {
-    const initChat = async () => {
-      handleLoadMessages();
-    };
-    initChat();
-    return () => {
-      flushChat();
-    };
-  }, []);
-
-  const flatList = React.useRef(null);
+  const flatList = React.useRef<any>(null);
+  // Jump to the newest message without an animated scroll.
+  const scrollToEnd = () => flatList?.current?.scrollToEnd({animated: false});
 
   return (
     <ChatWrapper>
       <HeaderWrapper>
         <AvatarWrapper>
           <Image
-            style={{
-              flex: 1,
-              resizeMode: 'center',
-              borderRadius: 32,
-            }}
+            style={{flex: 1, resizeMode: 'center', borderRadius: 32}}
             source={require('../../assets/images/chat/avatar.png')}
           />
         </AvatarWrapper>
-        <HeaderTitle>online</HeaderTitle>
+        <HeaderTitle numberOfLines={1}>{topic || 'Tutor'}</HeaderTitle>
+        <HeaderActions>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Conversas anteriores"
+            onPress={() => navigation.navigate('ChatHistory')}>
+            <Clock color="#fff" size={28} />
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Nova conversa"
+            disabled={loadingResponse}
+            onPress={startNewConversation}>
+            <MessageAdd color="#fff" size={28} />
+          </TouchableOpacity>
+        </HeaderActions>
       </HeaderWrapper>
+
       <KeyboardAwareFlatList
-        enableAutomaticScroll
         style={{flexBasis: 2, flexGrow: 2}}
         ref={flatList}
         contentContainerStyle={{paddingVertical: 16}}
-        onContentSizeChange={() =>
-          flatList?.current?.scrollToEnd({animated: true})
-        }
+        onContentSizeChange={scrollToEnd}
         data={messages}
-        renderItem={message => (
-          <MessageHandler
-            item={message.item}
-            key={message?.item.id}
-            currentUser={'4c2307ba-3d40-442f-b1ff-b271f63904ca'}
-          />
-        )}
+        renderItem={({item}) => <MessageHandler item={item} />}
         keyExtractor={message => message.id}
+        ListFooterComponent={loadingResponse ? <LoadingBotResponse /> : null}
       />
 
-      <View
-        style={{
-          justifyContent: 'flex-end',
-          marginTop: 8,
-        }}>
-        <View>
-          <>
-            {!enableFinishButton ? (
-              <InputMessage
-                currentMessage={currentMessage}
-                handleFocus={() =>
-                  flatList?.current?.scrollToEnd({animated: true})
-                }
-                handleCancel={() => handleHideInputBar()}
-                handleAddNewMessage={() => handleAddNewMessage()}
-                handleMessageChange={value => setCurrentMessage(value)}
-              />
-            ) : (
-              <>
-                {enableFinishButton && (
-                  <DefaultButton
-                    onPress={handleFinish}
-                    title={'FINISH'}
-                    type={'PRIMARY'}
-                  />
-                )}
-              </>
-            )}
-          </>
-        </View>
+      <View style={{justifyContent: 'flex-end', marginTop: 8}}>
+        {!loadingResponse && (
+          <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+        )}
+        <InputMessage
+          currentMessage={currentMessage}
+          disabled={loadingResponse}
+          handleFocus={scrollToEnd}
+          handleAddNewMessage={() => sendMessage()}
+          handleMessageChange={setCurrentMessage}
+        />
       </View>
     </ChatWrapper>
   );

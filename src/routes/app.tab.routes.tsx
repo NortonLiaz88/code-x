@@ -5,7 +5,7 @@ import {
 } from '@react-navigation/bottom-tabs';
 import {RFValue} from 'react-native-responsive-fontsize';
 import theme from '../styles/theme';
-import Chat from '../screens/Chat';
+import {ChatStackScreen} from './chat.stack.routes';
 import Profile from '../screens/Profile';
 import {RouteProp} from '@react-navigation/native';
 import {HomeStackScreen} from './home.stack.routes';
@@ -39,7 +39,7 @@ export function AppTabRoutes() {
       }}
       initialRouteName="HomeStack">
       <Tab.Screen name="HomeStack" component={HomeStackScreen} />
-      <Tab.Screen name="Chat" component={Chat} />
+      <Tab.Screen name="Chat" component={ChatStackScreen} />
       <Tab.Screen name="Profile" component={Profile} />
     </Tab.Navigator>
   );
