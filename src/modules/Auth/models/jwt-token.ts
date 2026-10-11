@@ -1,4 +1,4 @@
-import { WorkStage } from './WorkStage';
+import {WorkStage} from './WorkStage';
 
 export interface JwtDecodedToken {
   iat: number;

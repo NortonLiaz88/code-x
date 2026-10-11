@@ -14,8 +14,6 @@ import Consecutive from '../../../../assets/vectors/account/consecutive.svg';
 import Fire from '../../../../assets/vectors/account/fire.svg';
 import Calendar from '../../../../assets/vectors/account/calendar.svg';
 
-import XpTotal from '../../../../assets/vectors/account/xp-total.svg';
-
 import Gem from '../../../../assets/vectors/account/gem.svg';
 import Acuracy from '../../../../assets/vectors/account/accuracy.svg';
 

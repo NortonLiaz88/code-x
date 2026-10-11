@@ -6,7 +6,7 @@ export const DetailsWrapper = styled.View`
   background-color: #fff;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid #EEEEEE;
+  border-bottom: 1px solid #eeeeee;
 `;
 
 export const ProfileImageWrapper = styled.View`

@@ -1,79 +1,49 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# CodeX app
 
-# Getting Started
+React Native app (Android and iOS) for CodeX, a mobile learning environment that helps autistic university students learn programming ([SBIE 2024 paper](https://doi.org/10.5753/sbie.2024.242533)). It talks to [code-x-node-api](https://github.com/NortonLiaz88/code-x-node-api), which runs the whole backend locally with `docker compose up` (see its README).
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+## Setup
 
-## Step 1: Start the Metro Server
-
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
-
-To start Metro, run the following command from the _root_ of your React Native project:
+Follow the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) for Android and/or iOS, then:
 
 ```bash
-# using npm
-npm start
-
-# OR using Yarn
-yarn start
+yarn install
+cp .env.example .env          # set API_URL, see below
+cd ios && bundle install && bundle exec pod install && cd ..   # iOS only
 ```
 
-## Step 2: Start your Application
+## Pointing the app at an API
 
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
+The app reads `API_URL` at build time through `react-native-dotenv`. For the local stack:
 
-### For Android
+| Where the app runs | `API_URL` |
+| --- | --- |
+| Android emulator | `http://10.0.2.2:8000` |
+| iOS simulator | `http://localhost:8000` |
+| A phone on your Wi-Fi | `http://<your computer's LAN IP>:8000` |
+
+### Build profiles
+
+| Profile | File | How it's picked |
+| --- | --- | --- |
+| development | `.env.development` | debug builds (`yarn android`, `yarn ios`) |
+| staging | `.env.staging` | `APP_ENV=staging yarn start --reset-cache`, then build |
+| production | `.env.production` | release builds |
+
+Each profile falls back to `.env`. Values are inlined into the bundle, so restart Metro with `yarn start --reset-cache` after changing them. None of these files are committed.
+
+## Run
 
 ```bash
-# using npm
-npm run android
-
-# OR using Yarn
-yarn android
+yarn start      # Metro, in its own terminal
+yarn android    # or: yarn ios
 ```
 
-### For iOS
+## Checks
 
 ```bash
-# using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+yarn lint
+yarn test
 ```
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
-
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
-
-## Step 3: Modifying your App
-
-Now that you have successfully run the app, let's modify it.
-
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
-
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+CI (`.github/workflows/ci.yml`) runs lint and tests, builds an Android debug APK and an iOS simulator build on every pull request, and uploads both as workflow artifacts. Set the `API_URL` repository variable to change the URL baked into those builds.

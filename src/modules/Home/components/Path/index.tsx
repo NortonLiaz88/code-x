@@ -10,7 +10,6 @@ import CheckButton, {LockButton, TodoButton} from '../Activity';
 import {Activity} from '../../../../models/course';
 import {ActivityType} from '../../../../enums';
 import {useNavigation} from '@react-navigation/native';
-import {AppTabNavigationProp} from '../../../../routes/app.tab.routes';
 
 export interface CurvedListProps {
   activities: Activity[];

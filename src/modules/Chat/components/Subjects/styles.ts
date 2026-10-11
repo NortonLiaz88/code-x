@@ -1,4 +1,4 @@
-import {heightPercentageToDP as hp, widthPercentageToDP} from 'react-native-responsive-screen';
+import {heightPercentageToDP as hp} from 'react-native-responsive-screen';
 import styled from 'styled-components/native';
 
 interface Props {
@@ -44,5 +44,4 @@ export const CardSubtile = styled.Text<TextProps>`
   line-height: 28px; /* 155.556% */
   text-transform: capitalize;
   color: ${props => (props.color ? props.color : '#050616')};
-
 `;

@@ -1,4 +1,4 @@
-import {heightPercentageToDP, widthPercentageToDP} from 'react-native-responsive-screen';
+import {widthPercentageToDP} from 'react-native-responsive-screen';
 import styled from 'styled-components/native';
 
 interface Props {

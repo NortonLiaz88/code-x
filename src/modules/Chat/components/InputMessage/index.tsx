@@ -6,7 +6,6 @@ import {
   CloseButtonWrapper,
   InputMessageWrapper,
   InputTextMessage,
-  SendButtonWrapper,
 } from './styles';
 
 interface Props {

@@ -20,7 +20,6 @@ export default function LocaleSelector({
     <View style={styles.localeContainer}>
       <Text
         style={{
-          // eslint-disable-next-line react-native/no-inline-styles
           marginRight: 8,
         }}>
         Locale:

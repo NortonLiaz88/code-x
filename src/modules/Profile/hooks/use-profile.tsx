@@ -1,16 +1,5 @@
 import React, {createContext, useContext, useMemo} from 'react';
-import {
-  FieldErrors,
-  Control,
-  useForm,
-  useFieldArray,
-  FieldArrayWithId,
-  UseFieldArrayAppend,
-  UseFieldArrayInsert,
-  UseFieldArrayMove,
-  UseFieldArrayRemove,
-  UseFieldArraySwap,
-} from 'react-hook-form';
+import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
@@ -22,7 +11,7 @@ import {BaseFormError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
 import {ILoginForm} from '../../Auth/models/login-form';
 import * as RootNavigation from '../../../utils/rootNavigation';
-import {DayOfWeek, Language, TimeSlot} from '../../../enums';
+import {DayOfWeek, TimeSlot} from '../../../enums';
 
 interface ProfileContextData {
   currentStep: any;

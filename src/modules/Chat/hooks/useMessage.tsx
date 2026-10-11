@@ -647,7 +647,6 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       const {data} = await api.post('/chat/send-message', {
         message: pendingMessage.text,
         referenceId: 'f460df7b-15fc-4001-ac38-50af80bb6614',
-
       });
 
       const filteredMessages = messages.filter(

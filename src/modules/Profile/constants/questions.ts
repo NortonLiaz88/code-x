@@ -108,5 +108,5 @@ export const questions = [
         value: 'DATASCIENCE',
       },
     ],
-  }
+  },
 ];

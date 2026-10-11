@@ -1,9 +1,4 @@
 import styled from 'styled-components/native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-
 
 export const InterviewWrapper = styled.View`
   flex-direction: row;

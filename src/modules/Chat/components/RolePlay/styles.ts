@@ -35,5 +35,4 @@ export const RolePlayMessage = styled.Text`
   opacity: 0.8;
 
   width: 50%;
-
 `;

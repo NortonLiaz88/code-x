@@ -1,6 +1,6 @@
 import React = require('react');
 import {useCallback, useEffect, useState} from 'react';
-import {Platform, Pressable, StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View} from 'react-native';
 import IonIcon from 'react-native-vector-icons/Ionicons';
 import AudioRecorderPlayer from 'react-native-audio-recorder-player';
 import MaskedView from '@react-native-masked-view/masked-view';
@@ -177,7 +177,7 @@ export const AudioMessageComponent: React.FC<AudioMessageProps> = ({
                 {backgroundColor: '#009feb'},
                 {
                   borderBottomRightRadius: 0,
-                  marginLeft: 8
+                  marginLeft: 8,
                 },
               ]
         }>
