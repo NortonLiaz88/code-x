@@ -46,4 +46,4 @@ yarn lint
 yarn test
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint and tests, builds an Android debug APK and an iOS simulator build on every pull request, and uploads both as workflow artifacts. Set the `API_URL` repository variable to change the URL baked into those builds.
+CI (`.github/workflows/ci.yml`) runs lint and tests, builds an Android debug APK on every pull request, and uploads it as a workflow artifact. iOS is not built in CI for now. Set the `API_URL` repository variable to change the URL baked into those builds.

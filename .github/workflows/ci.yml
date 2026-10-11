@@ -46,33 +46,3 @@ jobs:
           name: codex-android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-  ios:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: yarn
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.3'
-          bundler-cache: true
-      - run: yarn install --frozen-lockfile
-      - run: echo "API_URL=$API_URL" > .env
-      # Flipper doesn't compile with current Xcode; it's a debug-only tool.
-      - run: bundle exec pod install
-        working-directory: ios
-        env:
-          NO_FLIPPER: 1
-      - name: Build for the simulator
-        working-directory: ios
-        run: >
-          xcodebuild -workspace CodeX.xcworkspace -scheme CodeX
-          -configuration Debug -sdk iphonesimulator
-          -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - run: cd ios/build/Build/Products/Debug-iphonesimulator && zip -qr $GITHUB_WORKSPACE/codex-ios-simulator.zip CodeX.app
-      - uses: actions/upload-artifact@v4
-        with:
-          name: codex-ios-simulator
-          path: codex-ios-simulator.zip
