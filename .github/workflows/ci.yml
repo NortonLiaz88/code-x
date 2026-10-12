@@ -35,6 +35,14 @@ jobs:
   android:
     runs-on: ubuntu-latest
     steps:
+      # The RN 0.81 build (NDK 27, Gradle caches) outgrows the runner's free
+      # disk; drop preinstalled toolchains this job never uses.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
+            /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force > /dev/null
+          df -h /
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -79,7 +87,8 @@ jobs:
             echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
       # The beta (testers) build bundles the JS, so it runs without Metro.
-      - run: ./gradlew assembleBeta --no-daemon
+      # Phone ABIs only: x86 builds are for emulators and double the native work.
+      - run: ./gradlew assembleBeta --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
         working-directory: android
       - uses: actions/upload-artifact@v4
         with:
