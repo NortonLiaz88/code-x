@@ -52,6 +52,10 @@ yarn test
 
 CI (`.github/workflows/ci.yml`) runs lint and tests, builds the Android beta APK for testers (below) on every pull request and push to `main`, and uploads it as the `codex-android-beta` workflow artifact. iOS is not built in CI for now.
 
+## Bug reports from testers
+
+Ask testers for a screen recording of the bug, then run [tools/bug-frames](tools/bug-frames/README.md) on it to get the key frames and a timeline that flags blank, stuck and frozen screens.
+
 ## Testers build (Android)
 
 The `beta` build type is what testers install. Unlike a debug build it bundles the JS, so it runs without Metro. It allows plain HTTP so it can reach the local stack, installs next to a dev build as "CodeX Testes" (`com.river.codex.beta`), and points at whatever `API_URL` it was built with.

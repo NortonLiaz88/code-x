@@ -70,3 +70,6 @@ yarn-error.log
 .env.*
 !.env.example
 ios/build/
+
+# tools/bug-frames output
+bug-frames-out/
