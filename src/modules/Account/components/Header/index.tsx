@@ -4,6 +4,7 @@ import Icon from 'react-native-vector-icons/Feather';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {useNavigation} from '@react-navigation/native';
 import {View} from 'react-native';
+import {HOME_TAB} from '../../../../config/sections';
 
 interface Props {
   title: string;
@@ -14,7 +15,7 @@ export const ProfileHeader: React.FC<Props> = ({title, hasEdit}) => {
   const {navigate} = useNavigation();
 
   const handleGoBack = () => {
-    navigate(hasEdit ? 'Home' : 'AccountHome');
+    navigate(hasEdit ? HOME_TAB : 'AccountHome');
   };
 
   const handleEdit = () => {

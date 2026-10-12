@@ -7,6 +7,7 @@ import {heightPercentageToDP} from 'react-native-responsive-screen';
 import {useAccount} from '../../hooks/account';
 import {CourseDetails} from '../../components/Course';
 import {Statistics} from '../../components/Statistics';
+import {isSectionEnabled} from '../../../../config/sections';
 
 export const AccountHomePage: React.FC = () => {
   const {fetchProfile} = useAccount();
@@ -20,8 +21,12 @@ export const AccountHomePage: React.FC = () => {
       <View style={{height: heightPercentageToDP(2.4)}} />
       <ProfileHeader title="Conta" hasEdit={true} />
       <DetailsComponent />
-      <CourseDetails />
-      <Statistics />
+      {isSectionEnabled('courseProgress') && (
+        <>
+          <CourseDetails />
+          <Statistics />
+        </>
+      )}
     </PageWrapper>
   );
 };
