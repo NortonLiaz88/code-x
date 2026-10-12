@@ -4,6 +4,8 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Onboarding from '../screens/Onboarding';
 import SignUp from '../screens/SignUp';
 import Login from '../screens/Login';
+import ForgotPassword from '../screens/ForgotPassword';
+import ResetPassword from '../screens/ResetPassword';
 // import {SignIn} from '../screens/SignIn';
 // import {SignUp} from '../screens/SignUp';
 // import {Welcome} from '../screens/Welcome';
@@ -14,6 +16,9 @@ export type StackParamList = {
   Onboarding: undefined;
   SignUp: undefined;
   Login: {username: string; password: string} | undefined;
+  ForgotPassword: undefined;
+  // From the reset email link; without a token the screen says the link is bad.
+  ResetPassword: {token?: string} | undefined;
   Home: undefined;
   Chat: undefined;
 
@@ -50,6 +55,8 @@ export function AuthRoutes() {
       />
       <Screen name="SignUp" component={SignUp} options={{headerShown: false}} />
       <Screen name="Login" component={Login} options={{headerShown: false}} />
+      <Screen name="ForgotPassword" component={ForgotPassword} />
+      <Screen name="ResetPassword" component={ResetPassword} />
     </Navigator>
   );
 }

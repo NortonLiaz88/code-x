@@ -10,7 +10,7 @@ import {useAuthProvider} from '../../modules/Auth/hooks/use-auth';
 import {Container, Footer, Form, Title} from './styles';
 
 export default function Login() {
-  const {goBack} = useNavigation();
+  const {goBack, navigate} = useNavigation();
   const {control, errors, loading, onPressLogin} = useAuthProvider();
 
   return (
@@ -59,6 +59,11 @@ export default function Login() {
             style={{marginBottom: 16}}
             onPress={() => onPressLogin()}
             loading={loading}
+          />
+          <DefaultButton
+            title={'Esqueci minha senha'}
+            type={'SECONDARY'}
+            onPress={() => navigate('ForgotPassword')}
           />
         </Footer>
       </Container>

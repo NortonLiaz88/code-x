@@ -1,6 +1,7 @@
 import * as yup from 'yup';
 
 import {FieldError} from '../../models/base-form-error';
+import {passwordRule} from '../Auth/password-rule';
 
 // Sign-up steps 1 to 5 (RF-16). Values are the API's enum values; step 6,
 // the study schedule, comes back with MVP 3.
@@ -112,12 +113,7 @@ export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
       message: 'Use só números, de 8 a 15 dígitos.',
       excludeEmptyString: true,
     }),
-  password: yup
-    .string()
-    .required(REQUIRED)
-    .min(6, 'A senha deve ter pelo menos 6 caracteres.')
-    .max(32, 'A senha deve ter até 32 caracteres.')
-    .matches(/[0-9]/, 'A senha deve ter pelo menos um número.'),
+  password: passwordRule(),
   programmingLanguage: yup.string().required(CHOOSE),
   knowledge: yup.string().required(CHOOSE),
   interests: yup.array(yup.string().required()).min(1, CHOOSE).required(CHOOSE),

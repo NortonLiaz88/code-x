@@ -7,6 +7,7 @@ import {useAuthProvider} from '../modules/Auth/hooks/use-auth';
 import theme from '../styles/theme';
 import {AppStackRoutes} from './app.routes';
 import {AuthRoutes} from './auth.routes';
+import {linking} from './linking';
 
 export const RoutesSystem: React.FC = () => {
   const {token, restoring} = useAuthProvider();
@@ -21,7 +22,7 @@ export const RoutesSystem: React.FC = () => {
   }
 
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} linking={linking}>
       {token ? <AppStackRoutes /> : <AuthRoutes />}
     </NavigationContainer>
   );
