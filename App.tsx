@@ -12,6 +12,7 @@ import {AppProvider} from './src/context';
 import {RoutesSystem} from './src/routes';
 import {DefaultTheme, PaperProvider} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import AppToast from './src/components/AppToast';
 
 const theme = {
   ...DefaultTheme,
@@ -42,6 +43,7 @@ function App(): React.JSX.Element {
             <RoutesSystem />
           </GestureHandlerRootView>
         </SafeAreaView>
+        <AppToast />
       </AppProvider>
     </PaperProvider>
   );
