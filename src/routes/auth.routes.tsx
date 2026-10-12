@@ -2,8 +2,7 @@ import React from 'react';
 
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Onboarding from '../screens/Onboarding';
-import Profile from '../screens/Profile';
-import Register from '../screens/Register';
+import SignUp from '../screens/SignUp';
 import Login from '../screens/Login';
 // import {SignIn} from '../screens/SignIn';
 // import {SignUp} from '../screens/SignUp';
@@ -13,10 +12,9 @@ import Login from '../screens/Login';
 
 export type StackParamList = {
   Onboarding: undefined;
-  Register: undefined;
+  SignUp: undefined;
   Login: {username: string; password: string} | undefined;
   Home: undefined;
-  Profile: undefined;
   Chat: undefined;
 
   // ConfirmCode:
@@ -50,16 +48,7 @@ export function AuthRoutes() {
         component={Onboarding}
         options={{headerShown: false}}
       />
-      <Screen
-        name="Profile"
-        component={Profile}
-        options={{headerShown: false}}
-      />
-      <Screen
-        name="Register"
-        component={Register}
-        options={{headerShown: false}}
-      />
+      <Screen name="SignUp" component={SignUp} options={{headerShown: false}} />
       <Screen name="Login" component={Login} options={{headerShown: false}} />
     </Navigator>
   );

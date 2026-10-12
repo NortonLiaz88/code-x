@@ -2,7 +2,7 @@
 import React from 'react';
 import {Image} from 'react-native';
 
-import Bubble from '../../../../components/Bubble';
+import Bubble from '../Bubble';
 import {InterviewImageWrapper, InterviewWrapper} from './styles';
 
 interface Props {
@@ -15,7 +15,7 @@ export default function Interview({text}: Props) {
       <InterviewImageWrapper>
         <Image
           style={{flex: 1, aspectRatio: 1.5, resizeMode: 'contain'}}
-          source={require('../../../../assets/images/logo/logo.png')}
+          source={require('../../assets/images/logo/logo.png')}
         />
       </InterviewImageWrapper>
 
