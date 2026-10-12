@@ -5,6 +5,7 @@ import React, {
   ReactNode,
   useEffect,
   useCallback,
+  useRef,
 } from 'react';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
 import Toast from 'react-native-toast-message';
@@ -14,7 +15,6 @@ import {
   TEST_LOGIN_EMAIL,
   TEST_LOGIN_PASSWORD,
 } from 'react-native-dotenv';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -22,6 +22,14 @@ import * as yup from 'yup';
 import {api} from '../../../services/api';
 import {ILogin} from '../../Profile/models/login-form';
 import {authService} from '../service/auth-service';
+import {refreshSession, SessionExpired} from '../service/refresh-service';
+import {
+  clearSession,
+  loadSession,
+  removeLegacyCredentials,
+  saveSession,
+  StoredSession,
+} from '../service/session-store';
 import {ConnectionError} from '../../../models/connection-error';
 import {BaseFormError} from '../../../models/base-form-error';
 import {JwtDecodedToken} from '../models/jwt-token';
@@ -43,7 +51,9 @@ interface AuthContextData {
   loginAsTestUser: () => void;
   setToken: (value: string) => void;
   setUser: (user: any | null) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
+  /** True while the saved session is being restored at launch. */
+  restoring: boolean;
 
   //Form
   errors: FieldErrors<ILogin>;
@@ -60,10 +70,10 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
   const [user, setUser] = useState<any | null>(null);
   const [profile, setProfile] = useState<any>(null);
   const [token, setToken] = useState<string | null>(null);
-  const [saveProfile, setSaveProfile] = useState(false);
-  const [savedProfile, setSavedProfile] = useState<boolean>(false);
-  const [refreshToken, setRefreshToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [restoring, setRestoring] = useState(true);
+  // The refresh token lives here and in secure storage, never in state.
+  const refreshToken = useRef<string | null>(null);
 
   const schema = yup.object().shape({
     email: yup
@@ -77,37 +87,9 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       .required('Esse campo é obrigatório'),
   });
 
-  const saveCredentials = async (email: string, password: string) => {
-    await AsyncStorage.setItem('@codeX:userEmail', email);
-    await AsyncStorage.setItem('@codeX:userPassword', password);
-    await AsyncStorage.setItem('@codeX:saveLogin', 'true');
-  };
-
-  const loadCredentials = async () => {
-    const saveLogin = await AsyncStorage.getItem('@codex:saveLogin');
-    console.log('LOAD CREDENTIALS', saveLogin);
-    if (saveLogin === 'true') {
-      setSaveProfile(true);
-      reset({
-        email: (await AsyncStorage.getItem('@codex:userEmail')) as string,
-        password: (await AsyncStorage.getItem('@codex:userPassword')) as string,
-      });
-      setSavedProfile(true);
-    }
-  };
-
-  const flushCredentials = async () => {
-    await AsyncStorage.removeItem('@codex:userEmail');
-    await AsyncStorage.removeItem('@codex:userPassword');
-    await AsyncStorage.removeItem('@codex:saveLogin');
-    reset({});
-  };
-
   const {
     control,
     setError,
-    clearErrors,
-    handleSubmit,
     reset,
     getValues,
     formState: {errors, isValid},
@@ -118,37 +100,31 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     criteriaMode: 'all',
   });
 
-  const getTokenData = async () => {
-    try {
-      const idToken = await AsyncStorage.getItem('ID_TOKEN');
-      const refresh = await AsyncStorage.getItem('REFRESH_TOKEN');
-      const username = await AsyncStorage.getItem('USERNAME');
+  /** Signs in with a token pair and keeps it for the next launch. */
+  const startSession = useCallback(async (session: StoredSession) => {
+    refreshToken.current = session.refreshToken;
+    api.defaults.headers.common.Authorization = `Bearer ${session.token}`;
+    api.defaults.headers.common['x-api-key'] = API_KEY;
+    setToken(session.token);
+    await saveSession(session);
+  }, []);
 
-      if (idToken !== null && refresh !== null && username !== null) {
-        setToken(idToken);
-        setRefreshToken(refresh);
-        api.defaults.headers.common.Authorization = `Bearer ${idToken}`;
-        api.defaults.headers.common['x-api-key'] = API_KEY;
-      }
-    } catch (e) {
-      console.log('LOADING TOKEN ERROR', e);
-      // error reading value
-    }
-  };
+  const endSession = useCallback(async () => {
+    refreshToken.current = null;
+    delete api.defaults.headers.common.Authorization;
+    setToken(null);
+    setUser(null);
+    await clearSession();
+  }, []);
 
   const signIn = async (credentials: ILogin, fromForm: boolean) => {
     try {
       setLoading(true);
-      const {token: apiToken} = await authService(credentials);
-      api.defaults.headers.Authorization = `Bearer ${apiToken}`;
-
-      decodeToken(apiToken);
-      await updateToken(apiToken);
-      if (fromForm && saveProfile) {
-        await saveCredentials(credentials.email, credentials.password);
-      } else if (fromForm) {
+      const session = await authService(credentials);
+      decodeToken(session.token);
+      await startSession(session);
+      if (fromForm) {
         reset({});
-        await flushCredentials();
       }
     } catch (err) {
       let message = '';
@@ -193,12 +169,6 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     }
   };
 
-  const updateToken = useCallback(async (updatedToken: string) => {
-    console.log('Update Token', updatedToken);
-    setToken(updatedToken?.toString());
-    await AsyncStorage.setItem('@codex:token', updatedToken);
-  }, []);
-
   const decodeToken = useCallback(async (encodedToken: string) => {
     const decodedToken = jwtDecode<JwtDecodedToken>(encodedToken);
     setProfile({
@@ -211,47 +181,50 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     console.log(decodedToken.payload);
   }, []);
 
-  const logout = () => {
-    // Aqui você limpa os dados do usuário e faz o logout
-    setUser(null);
-  };
+  const logout = endSession;
 
-  const handleRefreshToken = async (): Promise<any | undefined> => {
-    // try {
-    //   const newRefreshToken = new CognitoRefreshToken({
-    //     RefreshToken: refreshToken,
-    //   });
-    //   user?.refreshSession(newRefreshToken, async (err, session) => {
-    //     if (err) {
-    //       setToken('');
-    //       setRefreshToken('');
-    //       AsyncStorage.removeItem('ID_TOKEN');
-    //       AsyncStorage.removeItem('REFRESH_TOKEN');
-    //     } else {
-    //       const idToken = session.getIdToken().getJwtToken();
-    //       const sessionToken = session.getRefreshToken().getToken();
-    //       setToken(idToken);
-    //       setRefreshToken(sessionToken);
-    //       api.defaults.headers.common.Authorization = `Bearer ${idToken}`;
-    //       await AsyncStorage.setItem('ID_TOKEN', idToken);
-    //       await AsyncStorage.setItem('REFRESH_TOKEN', sessionToken);
-    //       console.log('ID Token', idToken);
-    //       console.log('New Refresh Token', sessionToken);
-    //     }
-    //   });
-    //   console.log('Token refreshed successfully.');
-    //   return newRefreshToken.getToken();
-    // } catch (e) {
-    //   console.error('An error occurred during token refresh:', e);
-    //   return undefined;
-    // }
-  };
-
+  // At launch: drop what older builds stored, then sign back in with the
+  // saved session. Offline, the saved token is used as is; the API refreshes
+  // it on the first 401 once the phone is back online.
   useEffect(() => {
-    getTokenData();
-  }, []);
+    const restore = async () => {
+      await removeLegacyCredentials().catch(() => undefined);
+      const saved = await loadSession();
+      if (!saved) {
+        return;
+      }
+      try {
+        await startSession(await refreshSession(saved.refreshToken));
+      } catch (err) {
+        if (err instanceof SessionExpired) {
+          await endSession();
+        } else {
+          await startSession(saved);
+        }
+      }
+    };
+    restore().finally(() => setRestoring(false));
+  }, [startSession, endSession]);
 
-  createAuthRefreshInterceptor(api, handleRefreshToken);
+  // An expired access token gets refreshed once and the request retried.
+  useEffect(() => {
+    const interceptor = createAuthRefreshInterceptor(api, async failed => {
+      if (!refreshToken.current) {
+        throw failed;
+      }
+      try {
+        const session = await refreshSession(refreshToken.current);
+        await startSession(session);
+        failed.response.config.headers.Authorization = `Bearer ${session.token}`;
+      } catch (err) {
+        if (err instanceof SessionExpired) {
+          await endSession();
+        }
+        throw err;
+      }
+    });
+    return () => api.interceptors.response.eject(interceptor);
+  }, [startSession, endSession]);
 
   return (
     <AuthContext.Provider
@@ -261,6 +234,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         loading,
         setUser,
         logout,
+        restoring,
         setToken,
         onPressLogin,
         loginAsTestUser,
