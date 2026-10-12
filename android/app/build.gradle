@@ -120,11 +120,12 @@ android {
         // plain HTTP allowed so it can reach the local stack, and installed
         // next to a dev build. Signed with the upload key when one is
         // configured, otherwise with the debug key.
-        testers {
+        // ("beta" because Android build type names can't start with "test".)
+        beta {
             initWith release
             matchingFallbacks = ['release']
-            applicationIdSuffix ".testers"
-            versionNameSuffix "-testers"
+            applicationIdSuffix ".beta"
+            versionNameSuffix "-beta"
             signingConfig hasUploadKey ? signingConfigs.release : signingConfigs.debug
         }
     }

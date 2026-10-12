@@ -47,7 +47,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: yarn install --frozen-lockfile
       - run: echo "API_URL=$API_URL" > .env
-      # Optional test login for the testers build: set the
+      # Optional test login for the beta build: set the
       # TEST_LOGIN_EMAIL variable and TEST_LOGIN_PASSWORD secret to enable it.
       - name: Add the test login
         if: ${{ vars.TEST_LOGIN_EMAIL != '' }}
@@ -78,11 +78,11 @@ jobs:
             echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
             echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-      # The testers build bundles the JS, so it runs without Metro.
-      - run: ./gradlew assembleTesters --no-daemon
+      # The beta (testers) build bundles the JS, so it runs without Metro.
+      - run: ./gradlew assembleBeta --no-daemon
         working-directory: android
       - uses: actions/upload-artifact@v4
         with:
-          name: codex-android-testers
-          path: android/app/build/outputs/apk/testers/app-testers.apk
+          name: codex-android-beta
+          path: android/app/build/outputs/apk/beta/app-beta.apk
 
