@@ -58,7 +58,7 @@ The `beta` build type is what testers install. Unlike a debug build it bundles t
 
 To hand out a build against the local stack:
 
-1. Start the backend on your computer with `docker compose up` in [code-x-node-api](https://github.com/NortonLiaz88/code-x-node-api), and keep the computer and the phones on the same Wi-Fi.
+1. In [code-x-node-api](https://github.com/NortonLiaz88/code-x-node-api), set `API_BIND=0.0.0.0` in `.env` (otherwise the API only answers on your computer) and start the backend with `docker compose up`. Keep the computer and the phones on the same Wi-Fi.
 2. Find your computer's LAN IP (for example `192.168.0.10`) and check `http://<LAN IP>:8000` opens in the phone's browser.
 3. In GitHub, open Actions > CI > Run workflow and set `api_url` to `http://<LAN IP>:8000`. Or set the `API_URL` repository variable to make it the default.
 4. Download the `codex-android-beta` artifact from the run, unzip it and share `app-beta.apk`. Testers allow installs from unknown sources when Android asks.
