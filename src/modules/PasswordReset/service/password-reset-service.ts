@@ -3,6 +3,7 @@ import {AxiosError} from 'axios';
 import api from '../../../services/api';
 import {BaseFormError, FieldError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
+import {t} from '../../../i18n';
 
 /** The reset link is unknown, already used or expired. */
 export class ExpiredResetLink extends Error {
@@ -12,19 +13,13 @@ export class ExpiredResetLink extends Error {
   }
 }
 
-export const EXPIRED_LINK_MESSAGE =
-  'Este link de redefinição é inválido ou expirou. Peça um novo.';
+export const EXPIRED_LINK_MESSAGE = t('passwordReset.expired');
 
 const connectionError = () =>
-  new ConnectionError('Network Error', 'Erro de conexão com servidor');
+  new ConnectionError('Network Error', t('common.connectionError'));
 
 const serverError = (status?: number) =>
-  new BaseFormError(
-    'Server Error',
-    'Erro interno no servidor',
-    status ?? 500,
-    [],
-  );
+  new BaseFormError('Server Error', t('common.serverError'), status ?? 500, []);
 
 /**
  * Asks for a reset link by email. The API answers the same whether or not
@@ -44,8 +39,9 @@ export const requestPasswordReset = async (email: string): Promise<string> => {
       throw connectionError();
     }
     if (err.response.status === 400) {
-      throw new BaseFormError('Confira o email', 'Email inválido.', 400, [
-        {field: 'email', message: 'Email inválido.'},
+      const message = t('validation.invalidEmail');
+      throw new BaseFormError(t('passwordReset.checkEmail'), message, 400, [
+        {field: 'email', message},
       ]);
     }
     throw serverError(err.response.status);
@@ -75,7 +71,7 @@ export const resetPassword = async (
       );
       if (fields.length) {
         throw new BaseFormError(
-          'Confira a senha',
+          t('passwordReset.checkPassword'),
           fields[0].message,
           400,
           fields,

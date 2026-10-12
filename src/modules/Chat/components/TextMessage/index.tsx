@@ -11,6 +11,7 @@ import {
 import {Message, MessageStatus} from '../../../../models/message';
 import {STUDENT_ID, useChatProvider} from '../../hooks/useMessage';
 import {RichText} from '../RichText';
+import {t} from '../../../../i18n';
 
 export interface TextMessageProps {
   item: Message;
@@ -29,7 +30,7 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
     <MessageWrapper isAuthor={isStudent}>
       {item?.status === MessageStatus.Failed && (
         <ResendButton
-          accessibilityLabel="Enviar de novo"
+          accessibilityLabel={t('chat.resend')}
           onPress={() => resendMessage(item)}>
           <ArrowRotateRight size="18" color="#fff" variant="Outline" />
         </ResendButton>
@@ -42,7 +43,7 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
           <RichText text={item.text} />
         )}
         {item?.status === MessageStatus.Waiting && (
-          <StatusText>Aguardando conexão para enviar</StatusText>
+          <StatusText>{t('chat.waiting')}</StatusText>
         )}
       </MessageBubbleWrapper>
     </MessageWrapper>

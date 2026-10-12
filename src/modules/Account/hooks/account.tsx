@@ -7,6 +7,7 @@ import {ProfileResponseDTO} from '../../../models/profile';
 import api from '../../../services/api';
 import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {IEditAccount} from '../../../models/account';
+import {t} from '../../../i18n';
 
 interface AccountProviderProps {
   children: React.ReactNode;
@@ -33,23 +34,23 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
   const schema = yup.object().shape({
     username: yup
       .string()
-      .required('Esse campo é obrigatório')
-      .min(6, 'O username deve ter pelo menos 6 caracteres')
-      .max(32, 'O username deve ter até 6 caracteres'),
+      .required(t('validation.required'))
+      .min(3, t('validation.usernameMin'))
+      .max(32, t('validation.usernameMax')),
     email: yup
       .string()
-      .email('Email inválido.')
-      .required('Esse campo é obrigatório'),
+      .email(t('validation.invalidEmail'))
+      .required(t('validation.required')),
     password: yup
       .string()
-      .min(6, 'A senha deve ter pelo menos 6 caracteres')
-      .max(32, 'A senha deve ter até trinta e dois caracteres')
-      .required('Esse campo é obrigatório'),
+      .min(6, t('validation.passwordMin'))
+      .max(32, t('validation.passwordMax'))
+      .required(t('validation.required')),
     passwordConfirmation: yup
       .string()
-      .min(6, 'A senha deve ter pelo menos 6 caracteres')
-      .max(32, 'A senha deve ter até trinta e dois caracteres')
-      .required('Esse campo é obrigatório'),
+      .min(6, t('validation.passwordMin'))
+      .max(32, t('validation.passwordMax'))
+      .required(t('validation.required')),
 
     soundEffects: yup.boolean().default(true).required(),
     hapticFeedback: yup.boolean().default(true).required(),

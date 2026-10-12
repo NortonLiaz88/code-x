@@ -16,6 +16,7 @@ import {
   Wrapper,
 } from './styles';
 import {Image} from 'react-native';
+import {t} from '../../i18n';
 // import image  from '../../assets/images/logo/logo.png'
 
 export default function Onboarding() {
@@ -24,7 +25,7 @@ export default function Onboarding() {
 
   return (
     <Wrapper>
-      <Bubble text="Olá! Me chamo X! " />
+      <Bubble text={t('onboarding.greeting')} />
       <LogoImageWrapper>
         <Image
           style={{flex: 1, aspectRatio: 1.5, resizeMode: 'contain'}}
@@ -32,24 +33,24 @@ export default function Onboarding() {
         />
       </LogoImageWrapper>
       <TitleWrapper>
-        <Title>CodeX</Title>
-        <SubTitle>Aprenda a programar, no seu ritmo e aonde quiser.</SubTitle>
+        <Title>{t('onboarding.title')}</Title>
+        <SubTitle>{t('onboarding.subtitle')}</SubTitle>
       </TitleWrapper>
       <ButtonWrapper>
         <DefaultButton
-          title={'Começar'}
+          title={t('onboarding.start')}
           type={'PRIMARY'}
           style={{marginBottom: 16}}
           onPress={() => navigate('SignUp')}
         />
         <DefaultButton
-          title={'Já tenho uma conta'}
+          title={t('onboarding.haveAccount')}
           type={'SECONDARY'}
           onPress={() => navigate('Login')}
         />
         {TEST_LOGIN_AVAILABLE && (
           <DefaultButton
-            title={'Entrar como aluno de teste'}
+            title={t('onboarding.testLogin')}
             type={'SECONDARY'}
             style={{marginTop: 16}}
             loading={loading}

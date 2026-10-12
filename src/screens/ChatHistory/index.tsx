@@ -23,6 +23,7 @@ import {
   ScreenWrapper,
   SectionTitle,
 } from './styles';
+import {t} from '../../i18n';
 
 type State = 'loading' | 'ready' | 'error';
 
@@ -70,20 +71,20 @@ export function ChatHistory() {
       <HeaderWrapper>
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel="Voltar"
+          accessibilityLabel={t('common.back')}
           onPress={() => navigation.goBack()}>
           <ArrowLeft2 color="#fff" size={28} />
         </TouchableOpacity>
-        <HeaderTitle>Conversas</HeaderTitle>
+        <HeaderTitle>{t('chatHistory.title')}</HeaderTitle>
       </HeaderWrapper>
 
-      {state === 'loading' && <EmptyText>Carregando conversas…</EmptyText>}
+      {state === 'loading' && <EmptyText>{t('chatHistory.loading')}</EmptyText>}
 
       {state === 'error' && (
         <>
-          <EmptyText>Não foi possível carregar as conversas.</EmptyText>
+          <EmptyText>{t('chatHistory.loadFailed')}</EmptyText>
           <RetryButton accessibilityRole="button" onPress={load}>
-            <RetryText>Tentar de novo</RetryText>
+            <RetryText>{t('common.tryAgain')}</RetryText>
           </RetryButton>
         </>
       )}
@@ -100,18 +101,16 @@ export function ChatHistory() {
           renderItem={({item}) => (
             <ConversationItem
               accessibilityRole="button"
-              accessibilityLabel={`Abrir conversa de ${formatDate(
-                item.lastMessageAt,
-              )}`}
+              accessibilityLabel={t('chatHistory.open', {
+                date: formatDate(item.lastMessageAt),
+              })}
               onPress={() => open(item)}>
               <ConversationDate>
                 {formatDate(item.lastMessageAt)}
               </ConversationDate>
             </ConversationItem>
           )}
-          ListEmptyComponent={
-            <EmptyText>Você ainda não conversou com o tutor.</EmptyText>
-          }
+          ListEmptyComponent={<EmptyText>{t('chatHistory.empty')}</EmptyText>}
         />
       )}
     </ScreenWrapper>

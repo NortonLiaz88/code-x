@@ -30,12 +30,12 @@ import {
   SendAborted,
 } from '../utils/question-queue';
 import {SentenceBuffer} from '../utils/sentence-buffer';
+import {t} from '../../../i18n';
 
 export const STUDENT_ID = 'student';
 export const TUTOR_ID = 'tutor';
 
-const GREETING =
-  'Olá! Eu sou o seu tutor de programação. Escreva a sua dúvida.';
+const GREETING = t('chat.greeting');
 
 // How long to wait before asking again about a question the API is still
 // answering from an earlier attempt.

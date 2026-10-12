@@ -39,6 +39,10 @@ yarn start      # Metro, in its own terminal
 yarn android    # or: yarn ios
 ```
 
+## Text and translations
+
+Every text the MVP 1 screens show lives in `src/i18n/pt-BR.ts`. Components call `t('group.key')` (from `react-i18next`'s `useTranslation()` or from `src/i18n`), and an unknown key fails `yarn typecheck`. `yarn lint` flags text written straight into the JSX of MVP 1 screens. Adding English means adding an `en` file with the same keys and picking it from the device language in `src/i18n/index.ts`.
+
 ## Checks
 
 ```bash

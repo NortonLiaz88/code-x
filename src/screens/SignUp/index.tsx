@@ -22,6 +22,7 @@ import {
   Options,
   Wrapper,
 } from './styles';
+import {t} from '../../i18n';
 
 const ACCOUNT_INPUTS: {
   name: SignUpField;
@@ -29,14 +30,14 @@ const ACCOUNT_INPUTS: {
   keyboardType?: 'email-address' | 'phone-pad';
   secure?: boolean;
 }[] = [
-  {name: 'username', label: 'Nome de usuário'},
-  {name: 'email', label: 'Email', keyboardType: 'email-address'},
+  {name: 'username', label: t('signUp.username')},
+  {name: 'email', label: t('common.email'), keyboardType: 'email-address'},
   {
     name: 'phoneNumber',
-    label: 'Celular (opcional)',
+    label: t('signUp.phone'),
     keyboardType: 'phone-pad',
   },
-  {name: 'password', label: 'Senha', secure: true},
+  {name: 'password', label: t('common.password'), secure: true},
 ];
 
 export default function SignUp() {
@@ -92,7 +93,7 @@ export default function SignUp() {
               render={({field}) => (
                 <Consent>
                   <Checkbox.Item
-                    label={'Li e aceito a política de privacidade'}
+                    label={t('signUp.consent')}
                     status={field.value ? 'checked' : 'unchecked'}
                     onPress={() => field.onChange(!field.value)}
                     color={'#60B761'}
@@ -101,7 +102,7 @@ export default function SignUp() {
                     labelStyle={styles.consentLabel}
                   />
                   <ConsentLink onPress={() => navigate('PrivacyPolicy')}>
-                    Ler a política de privacidade
+                    {t('signUp.readPolicy')}
                   </ConsentLink>
                 </Consent>
               )}
@@ -169,7 +170,7 @@ export default function SignUp() {
               name={name}
               render={({field}) => (
                 <DefaultInput
-                  label={'Sua motivação'}
+                  label={t('signUp.motivation')}
                   value={field.value}
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
@@ -183,7 +184,7 @@ export default function SignUp() {
                 />
               )}
             />
-            <Hint>Até {MOTIVATION_MAX} caracteres.</Hint>
+            <Hint>{t('signUp.motivationHint', {max: MOTIVATION_MAX})}</Hint>
           </Fields>
         );
       }
@@ -200,7 +201,7 @@ export default function SignUp() {
       <ButtonWrapper>
         <DefaultButton
           onPress={next}
-          title={isLast ? 'Criar conta' : 'Continuar'}
+          title={isLast ? t('signUp.create') : t('common.continue')}
           type={'PRIMARY'}
           loading={sending}
           disabled={sending}

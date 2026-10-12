@@ -1,6 +1,7 @@
 import * as yup from 'yup';
 
 import {passwordRule} from '../Auth/password-rule';
+import {t} from '../../i18n';
 
 export interface ForgotPasswordForm {
   email: string;
@@ -16,8 +17,8 @@ export const forgotPasswordSchema: yup.ObjectSchema<ForgotPasswordForm> =
     email: yup
       .string()
       .trim()
-      .required('Esse campo é obrigatório.')
-      .email('Email inválido.'),
+      .required(t('validation.required'))
+      .email(t('validation.invalidEmail')),
   });
 
 export const resetPasswordSchema: yup.ObjectSchema<ResetPasswordForm> =
@@ -25,6 +26,6 @@ export const resetPasswordSchema: yup.ObjectSchema<ResetPasswordForm> =
     password: passwordRule(),
     confirmation: yup
       .string()
-      .required('Repita a nova senha.')
-      .oneOf([yup.ref('password')], 'As senhas não são iguais.'),
+      .required(t('validation.repeatPassword'))
+      .oneOf([yup.ref('password')], t('validation.passwordsDiffer')),
   });

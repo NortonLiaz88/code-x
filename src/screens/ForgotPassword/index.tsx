@@ -17,9 +17,11 @@ import {
 import {requestPasswordReset} from '../../modules/PasswordReset/service/password-reset-service';
 import {Container, Footer, Form, Title} from '../Login/styles';
 import {Message} from './styles';
+import {useTranslation} from 'react-i18next';
 
 export default function ForgotPassword() {
   const {goBack, navigate} = useNavigation();
+  const {t} = useTranslation();
   const [sending, setSending] = useState(false);
   // The API's answer, shown once the link is on its way.
   const [sent, setSent] = useState<string | null>(null);
@@ -38,10 +40,7 @@ export default function ForgotPassword() {
   const onSubmit = async ({email}: ForgotPasswordForm) => {
     setSending(true);
     try {
-      setSent(
-        (await requestPasswordReset(email)) ??
-          'Se este email tiver uma conta, enviamos um link para redefinir a senha.',
-      );
+      setSent((await requestPasswordReset(email)) ?? t('passwordReset.sent'));
     } catch (err) {
       if (err instanceof BaseFormError && err.fields.length) {
         err.fields.forEach(({message}) =>
@@ -51,11 +50,14 @@ export default function ForgotPassword() {
         Toast.show({
           type: 'customError',
           visibilityTime: 3500,
-          text1: err instanceof ConnectionError ? 'Sem conexão' : 'Erro',
+          text1:
+            err instanceof ConnectionError
+              ? t('common.noConnection')
+              : t('common.error'),
           text2:
             err instanceof Error
               ? err.message
-              : 'Não foi possível pedir o link.',
+              : t('passwordReset.requestFailed'),
           autoHide: true,
         });
       }
@@ -70,27 +72,21 @@ export default function ForgotPassword() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Container>
         <RegisterHeader onGoBack={goBack} />
-        <Title>Esqueceu a senha?</Title>
+        <Title>{t('passwordReset.forgotTitle')}</Title>
         {sent ? (
           <Form>
             <Message>{sent}</Message>
-            <Message>
-              Abra o link do email neste celular para criar uma nova senha. O
-              link vale por 30 minutos.
-            </Message>
+            <Message>{t('passwordReset.sentHint')}</Message>
           </Form>
         ) : (
           <Form>
-            <Message>
-              Digite o email da sua conta. Vamos enviar um link para você criar
-              uma nova senha.
-            </Message>
+            <Message>{t('passwordReset.forgotIntro')}</Message>
             <Controller
               control={control}
               name={'email'}
               render={({field}) => (
                 <DefaultInput
-                  label={'Email'}
+                  label={t('common.email')}
                   keyboardType="email-address"
                   value={field.value}
                   onChangeText={field.onChange}
@@ -105,13 +101,13 @@ export default function ForgotPassword() {
         <Footer>
           {sent ? (
             <DefaultButton
-              title={'Voltar para o login'}
+              title={t('passwordReset.backToLogin')}
               type={'PRIMARY'}
               onPress={() => navigate('Login')}
             />
           ) : (
             <DefaultButton
-              title={'Enviar link'}
+              title={t('passwordReset.sendLink')}
               type={'PRIMARY'}
               loading={sending}
               disabled={sending}

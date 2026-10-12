@@ -3,6 +3,7 @@ import {ScrollView, StyleSheet, Text} from 'react-native';
 import Markdown, {ASTNode, RenderRules} from 'react-native-markdown-display';
 
 import {tutorMarkdown} from './markdown';
+import {t} from '../../../../i18n';
 
 const trimLastNewline = (content: string) =>
   content.endsWith('\n') ? content.slice(0, -1) : content;
@@ -13,7 +14,7 @@ const codeBlock = (node: ASTNode) => (
     key={node.key}
     horizontal
     style={styles.codeBlock}
-    accessibilityLabel="Bloco de código">
+    accessibilityLabel={t('chat.codeBlock')}>
     <Text style={styles.codeText}>{trimLastNewline(node.content)}</Text>
   </ScrollView>
 );
