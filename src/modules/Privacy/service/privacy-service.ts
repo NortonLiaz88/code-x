@@ -2,6 +2,7 @@ import {AxiosError} from 'axios';
 
 import api from '../../../services/api';
 import {ConnectionError} from '../../../models/connection-error';
+import {t} from '../../../i18n';
 
 export interface PrivacyPolicy {
   version: string;
@@ -10,7 +11,7 @@ export interface PrivacyPolicy {
 
 const failure = (err: unknown, message: string) => {
   if (err instanceof AxiosError && !err.response) {
-    return new ConnectionError('Network Error', 'Erro de conexão com servidor');
+    return new ConnectionError('Network Error', t('common.connectionError'));
   }
   return new Error(message);
 };
@@ -21,7 +22,7 @@ export const fetchPrivacyPolicy = async (): Promise<PrivacyPolicy> => {
     const {data} = await api.get<PrivacyPolicy>('/privacy-policy');
     return data;
   } catch (err) {
-    throw failure(err, 'Não foi possível carregar a política de privacidade.');
+    throw failure(err, t('privacy.loadFailed'));
   }
 };
 
@@ -31,7 +32,7 @@ export const exportMyData = async (): Promise<string> => {
     const {data} = await api.get('/me/export');
     return JSON.stringify(data, null, 2);
   } catch (err) {
-    throw failure(err, 'Não foi possível baixar seus dados.');
+    throw failure(err, t('privacy.exportFailed'));
   }
 };
 
@@ -40,6 +41,6 @@ export const deleteMyAccount = async (): Promise<void> => {
   try {
     await api.delete('/me');
   } catch (err) {
-    throw failure(err, 'Não foi possível apagar a conta.');
+    throw failure(err, t('privacy.deleteFailed'));
   }
 };

@@ -17,6 +17,7 @@ import {HomeStackScreen} from './home.stack.routes';
 import {ScheduleStackScreen} from './schedule.stack.routes';
 import {AccountStackScreen} from './account.stack.routes';
 import {HOME_TAB, isSectionEnabled} from '../config/sections';
+import {t} from '../i18n';
 
 // Definindo os tipos para o TabNavigator
 export type AppTabParamList = {
@@ -70,14 +71,17 @@ export const AppStackRoutes = () => {
         <Tab.Screen
           name="HomeStack"
           component={HomeStackScreen}
-          options={{tabBarIcon: tabIcon(HomeIcon), tabBarLabel: 'Home'}}
+          options={{
+            tabBarIcon: tabIcon(HomeIcon),
+            tabBarLabel: t('tabs.home'),
+          }}
         />
       )}
       {isSectionEnabled('chat') && (
         <Tab.Screen
           name="Chat"
           component={ChatStackScreen}
-          options={{tabBarIcon: tabIcon(Message)}}
+          options={{tabBarIcon: tabIcon(Message), tabBarLabel: t('tabs.chat')}}
         />
       )}
       {isSectionEnabled('schedule') && (
@@ -91,7 +95,7 @@ export const AppStackRoutes = () => {
         <Tab.Screen
           name="Account"
           component={AccountStackScreen}
-          options={{tabBarIcon: tabIcon(User)}}
+          options={{tabBarIcon: tabIcon(User), tabBarLabel: t('tabs.account')}}
         />
       )}
       {isSectionEnabled('store') && (

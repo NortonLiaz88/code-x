@@ -20,6 +20,7 @@ import {
   HeaderWrapper,
   OfflineNotice,
 } from './styles';
+import {t} from '../../i18n';
 
 export default function Chat() {
   const navigation =
@@ -50,17 +51,17 @@ export default function Chat() {
             source={require('../../assets/images/chat/avatar.png')}
           />
         </AvatarWrapper>
-        <HeaderTitle numberOfLines={1}>{topic || 'Tutor'}</HeaderTitle>
+        <HeaderTitle numberOfLines={1}>{topic || t('chat.tutor')}</HeaderTitle>
         <HeaderActions>
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel="Conversas anteriores"
+            accessibilityLabel={t('chat.history')}
             onPress={() => navigation.navigate('ChatHistory')}>
             <Clock color="#fff" size={28} />
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel="Nova conversa"
+            accessibilityLabel={t('chat.newConversation')}
             disabled={loadingResponse}
             onPress={startNewConversation}>
             <MessageAdd color="#fff" size={28} />
@@ -70,8 +71,7 @@ export default function Chat() {
 
       {!online && (
         <OfflineNotice accessibilityLiveRegion="polite">
-          Sem conexão. Pode continuar perguntando: as perguntas são enviadas
-          quando a conexão voltar.
+          {t('chat.offline')}
         </OfflineNotice>
       )}
 

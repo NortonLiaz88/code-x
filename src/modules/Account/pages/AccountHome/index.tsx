@@ -9,6 +9,7 @@ import {CourseDetails} from '../../components/Course';
 import {Statistics} from '../../components/Statistics';
 import {isSectionEnabled} from '../../../../config/sections';
 import {PrivacySettings} from '../../../Privacy/components/PrivacySettings';
+import {t} from '../../../../i18n';
 
 export const AccountHomePage: React.FC = () => {
   const {fetchProfile} = useAccount();
@@ -20,7 +21,7 @@ export const AccountHomePage: React.FC = () => {
   return (
     <PageWrapper>
       <View style={{height: heightPercentageToDP(2.4)}} />
-      <ProfileHeader title="Conta" hasEdit={true} />
+      <ProfileHeader title={t('account.title')} hasEdit={true} />
       <ScrollView>
         <DetailsComponent />
         {isSectionEnabled('courseProgress') && (

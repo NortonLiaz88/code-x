@@ -3,6 +3,7 @@ import {Pressable} from 'react-native';
 import {Send} from 'iconsax-react-native';
 
 import {InputMessageWrapper, InputTextMessage} from './styles';
+import {t} from '../../../../i18n';
 
 interface Props {
   handleAddNewMessage: () => void;
@@ -28,13 +29,13 @@ export const InputMessage: React.FC<Props> = ({
         onFocus={handleFocus}
         onChangeText={value => handleMessageChange(value)}
         onSubmitEditing={() => canSend && handleAddNewMessage()}
-        placeholder="Escreva sua dúvida"
+        placeholder={t('chat.placeholder')}
         placeholderTextColor={'#757575'}
       />
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Enviar"
+        accessibilityLabel={t('chat.send')}
         onPress={handleAddNewMessage}
         disabled={!canSend}>
         <Send color={canSend ? '#60B761' : '#BDBDBD'} width={32} height={32} />

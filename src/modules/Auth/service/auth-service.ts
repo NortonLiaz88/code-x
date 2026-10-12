@@ -4,6 +4,7 @@ import {ILogin} from '../models/login-form';
 import {ILoginResponse} from '../models/login-response';
 import {ConnectionError, FieldError} from '../../../models/connection-error';
 import {BaseFormError} from '../../../models/base-form-error';
+import {t} from '../../../i18n';
 
 export const authService = async (
   userCredentials: ILogin,
@@ -20,23 +21,23 @@ export const authService = async (
     if (err instanceof AxiosError) {
       console.log('ERROR', err);
       if (err.code === AxiosError.ERR_BAD_REQUEST) {
-        message = 'Credenciais inválidas';
+        message = t('login.invalidCredentials');
         code = 400;
-        fields.push({field: 'email', message: 'Credenciais inválidas'});
-        fields.push({field: 'password', message: 'Credenciais inválidas'});
+        fields.push({field: 'email', message: t('login.invalidCredentials')});
+        fields.push({
+          field: 'password',
+          message: t('login.invalidCredentials'),
+        });
       } else if (
         err.code === AxiosError.ERR_NETWORK ||
         err.code === AxiosError.ECONNABORTED
       ) {
         console.log('Connection ERROR CONDITION');
-        throw new ConnectionError(
-          'Network Error',
-          'Erro de conexão com servidor',
-        );
+        throw new ConnectionError('Network Error', t('common.connectionError'));
       } else {
         throw new BaseFormError(
           'Server Error',
-          'Erro interno no servidor',
+          t('common.serverError'),
           500,
           fields,
         );

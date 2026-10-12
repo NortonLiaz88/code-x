@@ -9,9 +9,11 @@ import {
   PrivacyPolicy as Policy,
 } from '../../modules/Privacy/service/privacy-service';
 import {Body, Container, Footer, Heading, Paragraph, Title} from './styles';
+import {useTranslation} from 'react-i18next';
 
 export default function PrivacyPolicy() {
   const {goBack} = useNavigation();
+  const {t} = useTranslation();
   const [policy, setPolicy] = useState<Policy | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +29,7 @@ export default function PrivacyPolicy() {
   return (
     <Container>
       <RegisterHeader onGoBack={goBack} />
-      <Title>Política de privacidade</Title>
+      <Title>{t('privacy.title')}</Title>
       <Body>
         {policy ? (
           policy.sections.map(section => (
@@ -41,12 +43,16 @@ export default function PrivacyPolicy() {
         ) : (
           <ActivityIndicator color="#60B761" size="large" />
         )}
-        {policy && <Paragraph>Versão de {policy.version}.</Paragraph>}
+        {policy && (
+          <Paragraph>
+            {t('privacy.version', {version: policy.version})}
+          </Paragraph>
+        )}
       </Body>
       {error && (
         <Footer>
           <DefaultButton
-            title={'Tentar de novo'}
+            title={t('common.tryAgain')}
             type={'PRIMARY'}
             onPress={load}
           />

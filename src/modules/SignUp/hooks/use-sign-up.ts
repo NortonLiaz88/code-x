@@ -15,6 +15,7 @@ import {
   signUpSchema,
   STEPS,
 } from '../steps';
+import {t} from '../../../i18n';
 
 const showError = (title: string, message: string) =>
   Toast.show({
@@ -80,9 +81,9 @@ export function useSignUp() {
         }
         showError(err.name, err.message);
       } else if (err instanceof ConnectionError) {
-        showError('Sem conexão', err.message);
+        showError(t('common.noConnection'), err.message);
       } else {
-        showError('Erro', 'Não foi possível criar a conta.');
+        showError(t('common.error'), t('signUp.createFailed'));
       }
       return;
     }

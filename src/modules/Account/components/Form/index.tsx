@@ -8,6 +8,7 @@ import {useAccount} from '../../hooks/account';
 import {InlineWrapper} from '../../../Schedule/pages/EditScheduleForm/styles';
 import {Switch} from 'react-native-paper';
 import {useNavigation} from '@react-navigation/native';
+import {t} from '../../../../i18n';
 
 export const AccountForm: React.FC = () => {
   const {control, errors, isValid, loading, handleEditAccount} = useAccount();
@@ -25,7 +26,7 @@ export const AccountForm: React.FC = () => {
   return (
     <FormWrapper>
       <Form>
-        <FormSectionTitle>Dados Pessoais</FormSectionTitle>
+        <FormSectionTitle>{t('account.personalData')}</FormSectionTitle>
 
         <Controller
           control={control}
@@ -33,7 +34,7 @@ export const AccountForm: React.FC = () => {
           rules={{required: true}}
           render={({field: props}) => (
             <DefaultInput
-              label={'Username'}
+              label={t('account.username')}
               value={props.value}
               onChangeText={e => {
                 props.onChange(e);
@@ -49,7 +50,7 @@ export const AccountForm: React.FC = () => {
           rules={{required: true}}
           render={({field: props}) => (
             <DefaultInput
-              label={'Email'}
+              label={t('common.email')}
               onChangeText={e => {
                 props.onChange(e);
               }}
@@ -66,7 +67,7 @@ export const AccountForm: React.FC = () => {
           render={({field: props}) => (
             <DefaultInput
               secureTextEntry
-              label={'Senha'}
+              label={t('common.password')}
               value={props.value}
               onChangeText={e => {
                 props.onChange(e);
@@ -83,7 +84,7 @@ export const AccountForm: React.FC = () => {
           render={({field: props}) => (
             <DefaultInput
               secureTextEntry
-              label={'Confirmar Senha'}
+              label={t('account.confirmPassword')}
               onChangeText={e => {
                 props.onChange(e);
               }}
@@ -92,10 +93,10 @@ export const AccountForm: React.FC = () => {
             />
           )}
         />
-        <FormSectionTitle>Acessibilidade</FormSectionTitle>
+        <FormSectionTitle>{t('account.accessibility')}</FormSectionTitle>
 
         <InlineWrapper>
-          <FormSectionTitle>Efeitos sonoros</FormSectionTitle>
+          <FormSectionTitle>{t('account.soundEffects')}</FormSectionTitle>
           <Controller
             control={control}
             name={'soundEffects'}
@@ -107,7 +108,7 @@ export const AccountForm: React.FC = () => {
         </InlineWrapper>
 
         <InlineWrapper>
-          <FormSectionTitle>Resposta tátil</FormSectionTitle>
+          <FormSectionTitle>{t('account.haptics')}</FormSectionTitle>
           <Controller
             control={control}
             name={'hapticFeedback'}
@@ -119,7 +120,7 @@ export const AccountForm: React.FC = () => {
         </InlineWrapper>
 
         <InlineWrapper>
-          <FormSectionTitle>Animações</FormSectionTitle>
+          <FormSectionTitle>{t('account.animations')}</FormSectionTitle>
           <Controller
             control={control}
             name={'animations'}
@@ -133,7 +134,7 @@ export const AccountForm: React.FC = () => {
       <Footer>
         <DefaultButton
           onPress={() => handleSend()}
-          title={'Continuar'}
+          title={t('common.continue')}
           type={'PRIMARY'}
           loading={loading}
           disabled={!isValid || loading}

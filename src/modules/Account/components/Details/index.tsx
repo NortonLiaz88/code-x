@@ -11,6 +11,7 @@ import {widthPercentageToDP} from 'react-native-responsive-screen';
 import {useAccount} from '../../hooks/account';
 import {format} from 'date-fns';
 import {ptBR} from 'date-fns/locale';
+import {t} from '../../../../i18n';
 
 export interface DetailsProps {
   username: string;
@@ -36,14 +37,13 @@ export const DetailsComponent: React.FC = () => {
       <UsernameWrapper>
         <Username>{profile?.username}</Username>
         <Since>
-          Desde{' '}
-          {format(
-            new Date(profile?.profile.createdAt ?? new Date()),
-            "dd 'de' MMMM yyyy",
-            {
-              locale: ptBR,
-            },
-          )}
+          {t('account.since', {
+            date: format(
+              new Date(profile?.profile.createdAt ?? new Date()),
+              t('account.dateFormat'),
+              {locale: ptBR},
+            ),
+          })}
         </Since>
       </UsernameWrapper>
     </DetailsWrapper>

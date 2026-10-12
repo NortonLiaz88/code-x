@@ -16,20 +16,21 @@ import {
   resetPasswordSchema,
 } from '../../modules/PasswordReset/forms';
 import {
-  EXPIRED_LINK_MESSAGE,
   ExpiredResetLink,
   resetPassword,
 } from '../../modules/PasswordReset/service/password-reset-service';
 import {Container, Footer, Form, Title} from '../Login/styles';
 import {Message} from '../ForgotPassword/styles';
+import {useTranslation} from 'react-i18next';
 
-const FIELDS: {name: keyof ResetPasswordForm; label: string}[] = [
-  {name: 'password', label: 'Nova senha'},
-  {name: 'confirmation', label: 'Repita a nova senha'},
-];
+const FIELDS = [
+  {name: 'password', label: 'passwordReset.newPassword'},
+  {name: 'confirmation', label: 'passwordReset.repeatPassword'},
+] as const;
 
 export default function ResetPassword() {
   const {navigate} = useNavigation();
+  const {t} = useTranslation();
   const {params} = useRoute<RouteProp<StackParamList, 'ResetPassword'>>();
   const token = params?.token;
   const [sending, setSending] = useState(false);
@@ -57,8 +58,8 @@ export default function ResetPassword() {
       Toast.show({
         type: 'customSuccess',
         visibilityTime: 3500,
-        text1: 'Senha alterada',
-        text2: 'Entre com a nova senha.',
+        text1: t('passwordReset.saved'),
+        text2: t('passwordReset.savedHint'),
         autoHide: true,
       });
       navigate('Login');
@@ -71,11 +72,12 @@ export default function ResetPassword() {
         Toast.show({
           type: 'customError',
           visibilityTime: 3500,
-          text1: err instanceof ConnectionError ? 'Sem conexão' : 'Erro',
+          text1:
+            err instanceof ConnectionError
+              ? t('common.noConnection')
+              : t('common.error'),
           text2:
-            err instanceof Error
-              ? err.message
-              : 'Não foi possível alterar a senha.',
+            err instanceof Error ? err.message : t('passwordReset.saveFailed'),
           autoHide: true,
         });
       }
@@ -90,18 +92,20 @@ export default function ResetPassword() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Container>
         <RegisterHeader onGoBack={() => navigate('Login')} />
-        <Title>{expired ? 'Link expirado' : 'Crie uma nova senha'}</Title>
+        <Title>
+          {expired
+            ? t('passwordReset.expiredTitle')
+            : t('passwordReset.newTitle')}
+        </Title>
         <Form>
           {expired ? (
             <>
-              <Message>{EXPIRED_LINK_MESSAGE}</Message>
-              <Message>
-                Cada link vale por 30 minutos e funciona uma vez só.
-              </Message>
+              <Message>{t('passwordReset.expired')}</Message>
+              <Message>{t('passwordReset.expiredHint')}</Message>
             </>
           ) : (
             <>
-              <Message>Use pelo menos 6 caracteres e um número.</Message>
+              <Message>{t('passwordReset.newHint')}</Message>
               {FIELDS.map(input => (
                 <Controller
                   key={input.name}
@@ -109,7 +113,7 @@ export default function ResetPassword() {
                   name={input.name}
                   render={({field}) => (
                     <DefaultInput
-                      label={input.label}
+                      label={t(input.label)}
                       secureTextEntry
                       value={field.value}
                       onChangeText={field.onChange}
@@ -127,13 +131,13 @@ export default function ResetPassword() {
         <Footer>
           {expired ? (
             <DefaultButton
-              title={'Pedir um novo link'}
+              title={t('passwordReset.requestNew')}
               type={'PRIMARY'}
               onPress={() => navigate('ForgotPassword')}
             />
           ) : (
             <DefaultButton
-              title={'Salvar nova senha'}
+              title={t('passwordReset.save')}
               type={'PRIMARY'}
               loading={sending}
               disabled={sending}

@@ -7,13 +7,14 @@ import DefaultButton from '../../../../components/DefaultButton';
 import {useAuthProvider} from '../../../Auth/hooks/use-auth';
 import {deleteMyAccount, exportMyData} from '../../service/privacy-service';
 import {Buttons, Note, SectionTitle, Wrapper} from './styles';
+import {t} from '../../../../i18n';
 
 const showError = (err: unknown) =>
   Toast.show({
     type: 'customError',
     visibilityTime: 3500,
-    text1: 'Erro',
-    text2: err instanceof Error ? err.message : 'Algo deu errado.',
+    text1: t('common.error'),
+    text2: err instanceof Error ? err.message : t('common.somethingWrong'),
     autoHide: true,
   });
 
@@ -28,7 +29,7 @@ export const PrivacySettings: React.FC = () => {
     setExporting(true);
     try {
       const json = await exportMyData();
-      await Share.share({title: 'Meus dados do CodeX', message: json});
+      await Share.share({title: t('privacy.exportTitle'), message: json});
     } catch (err) {
       showError(err);
     } finally {
@@ -37,54 +38,48 @@ export const PrivacySettings: React.FC = () => {
   };
 
   const onDelete = () =>
-    Alert.alert(
-      'Apagar sua conta?',
-      'Isso apaga sua conta, suas respostas, seu progresso e suas conversas com o tutor. Não dá para desfazer.',
-      [
-        {text: 'Cancelar', style: 'cancel'},
-        {
-          text: 'Apagar conta',
-          style: 'destructive',
-          onPress: async () => {
-            setDeleting(true);
-            try {
-              await deleteMyAccount();
-              await logout();
-            } catch (err) {
-              setDeleting(false);
-              showError(err);
-            }
-          },
+    Alert.alert(t('privacy.deleteTitle'), t('privacy.deleteMessage'), [
+      {text: t('common.cancel'), style: 'cancel'},
+      {
+        text: t('privacy.deleteConfirm'),
+        style: 'destructive',
+        onPress: async () => {
+          setDeleting(true);
+          try {
+            await deleteMyAccount();
+            await logout();
+          } catch (err) {
+            setDeleting(false);
+            showError(err);
+          }
         },
-      ],
-    );
+      },
+    ]);
 
   return (
     <Wrapper>
-      <SectionTitle>Privacidade</SectionTitle>
-      <Note>
-        Seus dados são seus: leia como usamos, baixe uma cópia ou apague tudo.
-      </Note>
+      <SectionTitle>{t('privacy.section')}</SectionTitle>
+      <Note>{t('privacy.note')}</Note>
       <Buttons>
         <DefaultButton
-          title={'Política de privacidade'}
+          title={t('privacy.policy')}
           type={'SECONDARY'}
           onPress={() => navigate('PrivacyPolicy')}
         />
         <DefaultButton
-          title={'Baixar meus dados'}
+          title={t('privacy.export')}
           type={'SECONDARY'}
           loading={exporting}
           disabled={exporting}
           onPress={onExport}
         />
         <DefaultButton
-          title={'Sair da conta'}
+          title={t('privacy.signOut')}
           type={'SECONDARY'}
           onPress={logout}
         />
         <DefaultButton
-          title={'Apagar minha conta'}
+          title={t('privacy.delete')}
           type={'ERROR'}
           loading={deleting}
           disabled={deleting}

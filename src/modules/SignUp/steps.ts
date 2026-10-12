@@ -2,6 +2,7 @@ import * as yup from 'yup';
 
 import {FieldError} from '../../models/base-form-error';
 import {passwordRule} from '../Auth/password-rule';
+import {t} from '../../i18n';
 
 // Sign-up steps 1 to 5 (RF-16). Values are the API's enum values; step 6,
 // the study schedule, comes back with MVP 3.
@@ -33,17 +34,17 @@ export const LANGUAGES: Option[] = [
 ];
 
 export const KNOWLEDGE_LEVELS: Option[] = [
-  {value: 'NOVICE', label: 'Nunca programei'},
-  {value: 'BEGINNER', label: 'Entendo a lógica'},
-  {value: 'MIDDLE', label: 'Já fiz alguns programas simples'},
-  {value: 'PROFICIENT', label: 'Já programo com confiança'},
+  {value: 'NOVICE', label: t('signUp.knowledge.NOVICE')},
+  {value: 'BEGINNER', label: t('signUp.knowledge.BEGINNER')},
+  {value: 'MIDDLE', label: t('signUp.knowledge.MIDDLE')},
+  {value: 'PROFICIENT', label: t('signUp.knowledge.PROFICIENT')},
 ];
 
 export const INTERESTS: Option[] = [
-  {value: 'ALGORITHMS', label: 'Algoritmos'},
-  {value: 'CONDITIONAL', label: 'Condicionais'},
-  {value: 'LOOPS', label: 'Laços de repetição'},
-  {value: 'VARIABLES', label: 'Variáveis'},
+  {value: 'ALGORITHMS', label: t('signUp.interests.ALGORITHMS')},
+  {value: 'CONDITIONAL', label: t('signUp.interests.CONDITIONAL')},
+  {value: 'LOOPS', label: t('signUp.interests.LOOPS')},
+  {value: 'VARIABLES', label: t('signUp.interests.VARIABLES')},
 ];
 
 export const MOTIVATION_MAX = 500;
@@ -62,41 +63,40 @@ export type SignUpStep =
 export const STEPS: SignUpStep[] = [
   {
     kind: 'account',
-    question:
-      'Vamos criar sua conta. A senha precisa de pelo menos 6 caracteres e um número.',
+    question: t('signUp.questions.account'),
     fields: ['username', 'email', 'phoneNumber', 'password', 'privacyAccepted'],
   },
   {
     kind: 'choice',
-    question: 'Qual linguagem de programação você quer aprender?',
+    question: t('signUp.questions.language'),
     fields: ['programmingLanguage'],
     options: LANGUAGES,
     multiple: false,
   },
   {
     kind: 'choice',
-    question: 'Quanto você já sabe de programação?',
+    question: t('signUp.questions.knowledge'),
     fields: ['knowledge'],
     options: KNOWLEDGE_LEVELS,
     multiple: false,
   },
   {
     kind: 'choice',
-    question: 'Quais tópicos te interessam? Pode escolher mais de um.',
+    question: t('signUp.questions.interests'),
     fields: ['interests'],
     options: INTERESTS,
     multiple: true,
   },
   {
     kind: 'text',
-    question: 'Por que você quer aprender a programar? Se preferir, pule.',
+    question: t('signUp.questions.motivation'),
     fields: ['motivation'],
   },
 ];
 
-const REQUIRED = 'Esse campo é obrigatório.';
-const CHOOSE = 'Escolha uma opção.';
-const PRIVACY = 'Para criar a conta, aceite a política de privacidade.';
+const REQUIRED = t('validation.required');
+const CHOOSE = t('validation.choose');
+const PRIVACY = t('signUp.consentRequired');
 
 // The same rules the API checks, so most mistakes show before sending.
 export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
@@ -104,16 +104,20 @@ export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
     .string()
     .trim()
     .required(REQUIRED)
-    .min(3, 'Use pelo menos 3 caracteres.')
-    .max(32, 'Use até 32 caracteres.')
-    .matches(/^[\w.-]+$/, 'Use só letras, números, ponto, hífen ou _.'),
-  email: yup.string().trim().required(REQUIRED).email('Email inválido.'),
+    .min(3, t('validation.usernameMin'))
+    .max(32, t('validation.usernameMax'))
+    .matches(/^[\w.-]+$/, t('validation.usernameChars')),
+  email: yup
+    .string()
+    .trim()
+    .required(REQUIRED)
+    .email(t('validation.invalidEmail')),
   phoneNumber: yup
     .string()
     .trim()
     .optional()
     .matches(/^\+?[0-9]{8,15}$/, {
-      message: 'Use só números, de 8 a 15 dígitos.',
+      message: t('validation.phone'),
       excludeEmptyString: true,
     }),
   password: passwordRule(),
@@ -125,7 +129,7 @@ export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
     .string()
     .trim()
     .optional()
-    .max(MOTIVATION_MAX, `Use até ${MOTIVATION_MAX} caracteres.`),
+    .max(MOTIVATION_MAX, t('validation.maxChars', {max: MOTIVATION_MAX})),
 });
 
 /** The step that asks for a field, or -1. */

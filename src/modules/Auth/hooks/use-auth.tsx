@@ -33,6 +33,7 @@ import {ConnectionError} from '../../../models/connection-error';
 import {BaseFormError} from '../../../models/base-form-error';
 import {JwtDecodedToken} from '../models/jwt-token';
 import {ILogin, ILoginForm} from '../models/login-form';
+import {t} from '../../../i18n';
 
 // A test account for dev and test builds, so testers can open the app
 // without typing a login. Set both in .env.development or .env.staging only;
@@ -79,13 +80,13 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
   const schema = yup.object().shape({
     email: yup
       .string()
-      .email('Email inválido.')
-      .required('Esse campo é obrigatório'),
+      .email(t('validation.invalidEmail'))
+      .required(t('validation.required')),
     password: yup
       .string()
-      .min(6, 'A senha deve ter pelo menos 6 caracteres')
-      .max(32, 'A senha deve ter até trinta e dois caracteres')
-      .required('Esse campo é obrigatório'),
+      .min(6, t('validation.passwordMin'))
+      .max(32, t('validation.passwordMax'))
+      .required(t('validation.required')),
   });
 
   const {

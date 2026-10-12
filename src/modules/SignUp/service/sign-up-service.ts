@@ -4,6 +4,7 @@ import api from '../../../services/api';
 import {BaseFormError, FieldError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
 import {formFieldOf, SignUpForm, toRegisterBody} from '../steps';
+import {t} from '../../../i18n';
 
 /**
  * Creates the account. A 400 or 409 becomes a BaseFormError whose fields name
@@ -24,10 +25,7 @@ export const signUpService = async (
     }
     const status = err.response?.status;
     if (!err.response) {
-      throw new ConnectionError(
-        'Network Error',
-        'Erro de conexão com servidor',
-      );
+      throw new ConnectionError('Network Error', t('common.connectionError'));
     }
     if (status === 400 || status === 409) {
       const fields: FieldError[] = (err.response.data?.fields ?? []).map(
@@ -37,17 +35,17 @@ export const signUpService = async (
         }),
       );
       throw new BaseFormError(
-        status === 409 ? 'Conta já existe' : 'Confira os dados',
+        status === 409 ? t('signUp.accountExists') : t('signUp.checkData'),
         status === 409
-          ? 'Alguns dados já estão em uso.'
-          : 'Alguns campos precisam de ajuste.',
+          ? t('signUp.accountExistsMessage')
+          : t('signUp.checkDataMessage'),
         status,
         fields,
       );
     }
     throw new BaseFormError(
       'Server Error',
-      'Erro interno no servidor',
+      t('common.serverError'),
       status ?? 500,
       [],
     );
