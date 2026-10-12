@@ -6,7 +6,7 @@ import {HomeProvider} from '../modules/Home/hooks/use-home';
 interface AppProviderProps {
   children: ReactNode;
 }
-function AppProvider({children}: AppProviderProps): JSX.Element {
+function AppProvider({children}: AppProviderProps): React.JSX.Element {
   return (
     <AuthProvider>
       <HomeProvider>
