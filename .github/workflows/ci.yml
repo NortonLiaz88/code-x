@@ -4,11 +4,18 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run by hand (Actions > CI > Run workflow) to build a testers APK that
+  # points at a given API, such as the local stack on your LAN.
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: API URL baked into the build, e.g. http://192.168.0.10:8000
+        required: false
 
-# The API URL baked into CI builds. Set the API_URL repository variable to
-# override; the default reaches a local API from the Android emulator.
+# The API URL baked into CI builds: the run's api_url input, else the API_URL
+# repository variable, else the local API as seen from the Android emulator.
 env:
-  API_URL: ${{ vars.API_URL || 'http://10.0.2.2:8000' }}
+  API_URL: ${{ inputs.api_url || vars.API_URL || 'http://10.0.2.2:8000' }}
 
 jobs:
   checks:
@@ -40,7 +47,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: yarn install --frozen-lockfile
       - run: echo "API_URL=$API_URL" > .env
-      # Optional test login for testers' debug builds: set the
+      # Optional test login for the testers build: set the
       # TEST_LOGIN_EMAIL variable and TEST_LOGIN_PASSWORD secret to enable it.
       - name: Add the test login
         if: ${{ vars.TEST_LOGIN_EMAIL != '' }}
@@ -50,10 +57,32 @@ jobs:
         run: |
           echo "TEST_LOGIN_EMAIL=$TEST_LOGIN_EMAIL" >> .env
           echo "TEST_LOGIN_PASSWORD=$TEST_LOGIN_PASSWORD" >> .env
-      - run: ./gradlew assembleDebug --no-daemon
+      # Signs with the upload key when the ANDROID_UPLOAD_* secrets are set,
+      # otherwise with the debug key (fine for a shared APK, not for Play).
+      - name: Add the upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "No upload key secrets; the APK is signed with the debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.keystore
+          # Gradle reads ORG_GRADLE_PROJECT_* variables as project properties.
+          {
+            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_FILE=upload.keystore"
+            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD=$STORE_PASSWORD"
+            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
+            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+      # The testers build bundles the JS, so it runs without Metro.
+      - run: ./gradlew assembleTesters --no-daemon
         working-directory: android
       - uses: actions/upload-artifact@v4
         with:
-          name: codex-android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: codex-android-testers
+          path: android/app/build/outputs/apk/testers/app-testers.apk
 

@@ -46,4 +46,19 @@ yarn lint
 yarn test
 ```
 
-CI (`.github/workflows/ci.yml`) runs lint and tests, builds an Android debug APK on every pull request, and uploads it as a workflow artifact. iOS is not built in CI for now. Set the `API_URL` repository variable to change the URL baked into those builds.
+CI (`.github/workflows/ci.yml`) runs lint and tests, builds the Android testers APK (below) on every pull request and push to `main`, and uploads it as the `codex-android-testers` workflow artifact. iOS is not built in CI for now.
+
+## Testers build (Android)
+
+The `testers` build type is what testers install. Unlike a debug build it bundles the JS, so it runs without Metro. It allows plain HTTP so it can reach the local stack, installs next to a dev build as "CodeX Testes" (`com.river.codex.testers`), and points at whatever `API_URL` it was built with.
+
+To hand out a build against the local stack:
+
+1. Start the backend on your computer with `docker compose up` in [code-x-node-api](https://github.com/NortonLiaz88/code-x-node-api), and keep the computer and the phones on the same Wi-Fi.
+2. Find your computer's LAN IP (for example `192.168.0.10`) and check `http://<LAN IP>:8000` opens in the phone's browser.
+3. In GitHub, open Actions > CI > Run workflow and set `api_url` to `http://<LAN IP>:8000`. Or set the `API_URL` repository variable to make it the default.
+4. Download the `codex-android-testers` artifact from the run, unzip it and share `app-testers.apk`. Testers allow installs from unknown sources when Android asks.
+
+To build it yourself instead: put `API_URL` in `.env`, then `cd android && ./gradlew assembleTesters`. The APK lands in `android/app/build/outputs/apk/testers/`.
+
+Signing: CI signs with the upload key when the `ANDROID_UPLOAD_KEYSTORE_BASE64` (the keystore file, base64), `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` and `ANDROID_UPLOAD_KEY_PASSWORD` secrets are set, and with the debug key otherwise. A debug-signed APK is fine to share by hand; the Play internal track needs the upload key. Locally, put the `MYAPP_UPLOAD_*` properties in `~/.gradle/gradle.properties`, never in this repository.
