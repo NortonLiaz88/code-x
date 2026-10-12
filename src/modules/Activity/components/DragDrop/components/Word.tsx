@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import WordContext from './WordContext';
 import {colors} from './colors';
-import {useTheme} from '../../../../../hooks/use-theme';
+import theme from '../../../../../styles/theme';
 
 export interface WordProps {
   containerStyle?: StyleProp<ViewStyle>;
@@ -17,7 +17,6 @@ export interface WordProps {
 }
 
 export default function Word({containerStyle, textStyle}: WordProps) {
-  const {currentTheme} = useTheme();
   const styles = StyleSheet.create({
     container: {
       marginTop: 0,
@@ -30,7 +29,7 @@ export default function Word({containerStyle, textStyle}: WordProps) {
     },
     text: {
       fontSize: 16,
-      color: currentTheme.colors.text,
+      color: theme.colors.text,
     },
   });
 

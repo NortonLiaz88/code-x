@@ -14,9 +14,9 @@ export interface ScheduleApiResponse {
 }
 
 export interface ScheduleFormModel {
-  name: string;
-  icon: string;
-  color: string;
+  name?: string;
+  icon?: string;
+  color?: string;
   goalCount: number;
   goalFrequency: number;
   days: DayOfWeek[];

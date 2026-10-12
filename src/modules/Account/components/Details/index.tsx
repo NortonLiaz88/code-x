@@ -10,7 +10,7 @@ import {Image} from 'react-native';
 import {widthPercentageToDP} from 'react-native-responsive-screen';
 import {useAccount} from '../../hooks/account';
 import {format} from 'date-fns';
-import ptBR from 'date-fns/locale/pt-BR';
+import {ptBR} from 'date-fns/locale';
 
 export interface DetailsProps {
   username: string;

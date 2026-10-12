@@ -59,9 +59,9 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
     goalFrequency: yup.number().required(),
     days: yup
       .array()
-      .of(yup.mixed().oneOf(Object.values(DayOfWeek)))
+      .of(yup.mixed<DayOfWeek>().oneOf(Object.values(DayOfWeek)).required())
       .required(),
-    timeSlot: yup.mixed().oneOf(Object.values(TimeSlot)).required(),
+    timeSlot: yup.mixed<TimeSlot>().oneOf(Object.values(TimeSlot)).required(),
     remind: yup.boolean().default(true).required(),
   });
 

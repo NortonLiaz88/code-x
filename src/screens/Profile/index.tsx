@@ -25,7 +25,6 @@ export default function Profile() {
     isMultiple,
     flushProvider,
     handleNextQuestion,
-    append,
     handlePreviousQuestion,
   } = useProfile();
 

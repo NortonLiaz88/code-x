@@ -22,6 +22,7 @@ jobs:
       - run: yarn install --frozen-lockfile
       - run: echo "API_URL=$API_URL" > .env
       - run: yarn lint
+      - run: yarn typecheck
       - run: yarn test
 
   android:
