@@ -20,7 +20,6 @@ import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
 import {api} from '../../../services/api';
-import {ILogin} from '../../Profile/models/login-form';
 import {authService} from '../service/auth-service';
 import {refreshSession, SessionExpired} from '../service/refresh-service';
 import {
@@ -33,7 +32,7 @@ import {
 import {ConnectionError} from '../../../models/connection-error';
 import {BaseFormError} from '../../../models/base-form-error';
 import {JwtDecodedToken} from '../models/jwt-token';
-import {ILoginForm} from '../models/login-form';
+import {ILogin, ILoginForm} from '../models/login-form';
 
 // A test account for dev and test builds, so testers can open the app
 // without typing a login. Set both in .env.development or .env.staging only;
@@ -49,6 +48,8 @@ interface AuthContextData {
   token: string | null;
   onPressLogin: () => void;
   loginAsTestUser: () => void;
+  /** Signs in without the login form, e.g. right after sign-up. */
+  signInWith: (credentials: ILogin) => Promise<boolean>;
   setToken: (value: string) => void;
   setUser: (user: any | null) => void;
   logout: () => Promise<void>;
@@ -117,7 +118,10 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     await clearSession();
   }, []);
 
-  const signIn = async (credentials: ILogin, fromForm: boolean) => {
+  const signIn = async (
+    credentials: ILogin,
+    fromForm: boolean,
+  ): Promise<boolean> => {
     try {
       setLoading(true);
       const session = await authService(credentials);
@@ -126,6 +130,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       if (fromForm) {
         reset({});
       }
+      return true;
     } catch (err) {
       let message = '';
       let code = '';
@@ -156,12 +161,15 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         text2: message,
         autoHide: true,
       });
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
   const onPressLogin = () => signIn(getValues(), true);
+
+  const signInWith = (credentials: ILogin) => signIn(credentials, false);
 
   const loginAsTestUser = () => {
     if (TEST_LOGIN_EMAIL && TEST_LOGIN_PASSWORD) {
@@ -238,6 +246,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         setToken,
         onPressLogin,
         loginAsTestUser,
+        signInWith,
         //Form
         control,
         errors,

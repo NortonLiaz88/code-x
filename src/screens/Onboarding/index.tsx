@@ -40,7 +40,7 @@ export default function Onboarding() {
           title={'Começar'}
           type={'PRIMARY'}
           style={{marginBottom: 16}}
-          onPress={() => navigate('Profile')}
+          onPress={() => navigate('SignUp')}
         />
         <DefaultButton
           title={'Já tenho uma conta'}
