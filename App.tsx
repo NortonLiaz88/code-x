@@ -6,7 +6,8 @@
  */
 
 import React from 'react';
-import {SafeAreaView, StatusBar} from 'react-native';
+import {StatusBar} from 'react-native';
+import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 
 import {AppProvider} from './src/context';
 import {RoutesSystem} from './src/routes';
@@ -31,21 +32,24 @@ const theme = {
 
 function App(): React.JSX.Element {
   return (
-    <PaperProvider theme={theme}>
-      <StatusBar
-        animated={true}
-        backgroundColor="#60B761"
-        barStyle="light-content"
-      />
-      <AppProvider>
-        <SafeAreaView style={{flex: 1}}>
-          <GestureHandlerRootView style={{flex: 1}}>
-            <RoutesSystem />
-          </GestureHandlerRootView>
-        </SafeAreaView>
-        <AppToast />
-      </AppProvider>
-    </PaperProvider>
+    <SafeAreaProvider>
+      <PaperProvider theme={theme}>
+        <StatusBar animated={true} barStyle="light-content" />
+        <AppProvider>
+          {/* The app draws edge to edge (Android 15+ enforces it), so the top
+              inset is padded here and painted green behind the status bar.
+              The bottom inset is left to the tab bar, which pads itself. */}
+          <SafeAreaView
+            edges={['top', 'left', 'right']}
+            style={{flex: 1, backgroundColor: '#60B761'}}>
+            <GestureHandlerRootView style={{flex: 1}}>
+              <RoutesSystem />
+            </GestureHandlerRootView>
+          </SafeAreaView>
+          <AppToast />
+        </AppProvider>
+      </PaperProvider>
+    </SafeAreaProvider>
   );
 }
 

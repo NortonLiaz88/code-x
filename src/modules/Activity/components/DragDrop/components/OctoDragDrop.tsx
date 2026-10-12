@@ -35,12 +35,12 @@ export interface OctoDropProps {
   rtl?: boolean;
   gesturesDisabled?: boolean;
   wordBankAlignment?: 'center' | 'left' | 'right';
-  renderWord?: (word: string, index: number) => JSX.Element;
+  renderWord?: (word: string, index: number) => React.JSX.Element;
   renderLines?: (props: {
     numLines: number;
     containerHeight: number;
     lineHeight: number;
-  }) => JSX.Element;
+  }) => React.JSX.Element;
   renderPlaceholder?:
     | ((props: {
         style: {
@@ -50,7 +50,7 @@ export interface OctoDropProps {
           left: number;
           width: number;
         };
-      }) => JSX.Element)
+      }) => React.JSX.Element)
     | null;
   animatedStyleWorklet?: OctoAnimatedStyleWorklet;
   onReady?: (ready: boolean) => void;
@@ -306,7 +306,7 @@ const OctoDragDrop = React.forwardRef<OctoDragDropRef, OctoDropProps>(
 );
 
 interface ComputeWordLayoutProps {
-  children: JSX.Element[];
+  children: React.JSX.Element[];
   offsets: Offset[];
   onLayout(params: {
     numLines: number;
