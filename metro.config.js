@@ -84,6 +84,10 @@ const config = {
   resolver: {
     assetExts: [...assetExts.filter(ext => ext !== 'svg'), 'bin', 'mil'],
     sourceExts: [...sourceExts, 'svg'],
+    // Metro follows package "exports" since RN 0.79. axios lists its Node
+    // build under "default" before "react-native", so without "browser"
+    // the bundle picks the Node build and fails on require('url').
+    unstable_conditionNames: ['require', 'import', 'react-native', 'browser'],
   },
 };
 
