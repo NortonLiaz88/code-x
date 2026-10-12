@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unstable-nested-components */
 import React from 'react';
 import {ChatStackScreen} from './chat.stack.routes';
 
@@ -17,6 +16,7 @@ import {Store} from '../screens/Store';
 import {HomeStackScreen} from './home.stack.routes';
 import {ScheduleStackScreen} from './schedule.stack.routes';
 import {AccountStackScreen} from './account.stack.routes';
+import {HOME_TAB, isSectionEnabled} from '../config/sections';
 
 // Definindo os tipos para o TabNavigator
 type AppTabParamList = {
@@ -29,6 +29,17 @@ type AppTabParamList = {
 };
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
+
+const tabIcon =
+  (Icon: typeof HomeIcon) =>
+  ({focused}: {focused: boolean}) =>
+    (
+      <Icon
+        variant="Bold"
+        size={RFValue(24)}
+        color={focused ? theme.colors.main : theme.colors.text}
+      />
+    );
 
 export const AppStackRoutes = () => {
   return (
@@ -54,76 +65,42 @@ export const AppStackRoutes = () => {
           borderTopColor: 'transparent',
         },
       })}
-      initialRouteName="Splash">
-      <Tab.Screen
-        name="HomeStack"
-        component={HomeStackScreen}
-        options={{
-          tabBarIcon: ({focused}) => (
-            <HomeIcon
-              variant="Bold"
-              size={RFValue(24)}
-              color={focused ? theme.colors.main : theme.colors.text}
-            />
-          ),
-          tabBarLabel: 'Home',
-        }}
-      />
-      <Tab.Screen
-        name="Chat"
-        component={ChatStackScreen}
-        options={{
-          tabBarIcon: ({focused}) => (
-            <Message
-              variant="Bold"
-              size={RFValue(24)}
-              color={focused ? theme.colors.main : theme.colors.text}
-            />
-          ),
-        }}
-      />
-
-      <Tab.Screen
-        name="Schedule"
-        component={ScheduleStackScreen}
-        options={{
-          tabBarIcon: ({focused}) => (
-            <Calendar
-              variant="Bold"
-              size={RFValue(24)}
-              color={focused ? theme.colors.main : theme.colors.text}
-            />
-          ),
-        }}
-      />
-
-      <Tab.Screen
-        name="Account"
-        component={AccountStackScreen}
-        options={{
-          tabBarIcon: ({focused}) => (
-            <User
-              variant="Bold"
-              size={RFValue(24)}
-              color={focused ? theme.colors.main : theme.colors.text}
-            />
-          ),
-        }}
-      />
-
-      <Tab.Screen
-        name="Store"
-        component={Store}
-        options={{
-          tabBarIcon: ({focused}) => (
-            <Shop
-              variant="Bold"
-              size={RFValue(24)}
-              color={focused ? theme.colors.main : theme.colors.text}
-            />
-          ),
-        }}
-      />
+      initialRouteName={HOME_TAB}>
+      {isSectionEnabled('learningPath') && (
+        <Tab.Screen
+          name="HomeStack"
+          component={HomeStackScreen}
+          options={{tabBarIcon: tabIcon(HomeIcon), tabBarLabel: 'Home'}}
+        />
+      )}
+      {isSectionEnabled('chat') && (
+        <Tab.Screen
+          name="Chat"
+          component={ChatStackScreen}
+          options={{tabBarIcon: tabIcon(Message)}}
+        />
+      )}
+      {isSectionEnabled('schedule') && (
+        <Tab.Screen
+          name="Schedule"
+          component={ScheduleStackScreen}
+          options={{tabBarIcon: tabIcon(Calendar)}}
+        />
+      )}
+      {isSectionEnabled('account') && (
+        <Tab.Screen
+          name="Account"
+          component={AccountStackScreen}
+          options={{tabBarIcon: tabIcon(User)}}
+        />
+      )}
+      {isSectionEnabled('store') && (
+        <Tab.Screen
+          name="Store"
+          component={Store}
+          options={{tabBarIcon: tabIcon(Shop)}}
+        />
+      )}
     </Tab.Navigator>
   );
 };

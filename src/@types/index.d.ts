@@ -5,6 +5,7 @@ declare module 'react-native-dotenv' {
   export const API_KEY: string;
   export const TEST_LOGIN_EMAIL: string | undefined;
   export const TEST_LOGIN_PASSWORD: string | undefined;
+  export const APP_MVP: string | undefined;
 
   export const OPEN_AI_KEY: string;
 }
