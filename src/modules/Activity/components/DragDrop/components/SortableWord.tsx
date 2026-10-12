@@ -18,7 +18,11 @@ import {
   between,
   useVector,
 } from './Layout';
-import type {OctoAnimatedStyleWorklet, OnDropFunction} from './types';
+import type {
+  OctoAnimatedStyleWorklet,
+  OctoWordAnimatedStyle,
+  OnDropFunction,
+} from './types';
 
 export interface SortableWordProps {
   animatedStyleWorklet?: OctoAnimatedStyleWorklet;
@@ -187,7 +191,7 @@ const SortableWord = ({
   });
 
   const style = useAnimatedStyle(() => {
-    const style: DuoWordAnimatedStyle & ViewStyle = {
+    const style: OctoWordAnimatedStyle & ViewStyle = {
       position: 'absolute',
       top: 0,
       left: -1,

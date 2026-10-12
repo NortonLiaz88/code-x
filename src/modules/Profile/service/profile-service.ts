@@ -5,7 +5,7 @@ import {BaseFormError} from '../../../models/base-form-error';
 import {IRegisterUser} from '../models/register-form';
 
 export const profileService = async (
-  userCredentials: IRegisterUser,
+  userCredentials: Omit<IRegisterUser, 'passwordConfirmation'>,
 ): Promise<any> => {
   try {
     console.log('API', api.getUri(), userCredentials);

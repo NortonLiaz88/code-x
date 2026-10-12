@@ -19,7 +19,7 @@ import {AccountStackScreen} from './account.stack.routes';
 import {HOME_TAB, isSectionEnabled} from '../config/sections';
 
 // Definindo os tipos para o TabNavigator
-type AppTabParamList = {
+export type AppTabParamList = {
   HomeStack: undefined;
   Chat: undefined;
   Profile: undefined;

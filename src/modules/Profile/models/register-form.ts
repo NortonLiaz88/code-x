@@ -1,5 +1,10 @@
 import {DayOfWeek, TimeSlot} from '../../../enums';
-import {Destination, Interest, Knowledge} from '../../../models/create-user';
+import {
+  Destination,
+  Interest,
+  Knowledge,
+  ProgrammingLanguage,
+} from '../../../models/create-user';
 
 export type IRegisterUser = {
   username: string;
@@ -7,15 +12,15 @@ export type IRegisterUser = {
   password: string;
   passwordConfirmation: string;
   profile: {
-    programmingLanguage: string;
+    programmingLanguage: ProgrammingLanguage;
     knowledge: Knowledge;
     interests: Interest;
     destination: Destination;
   };
   schedule: {
-    name: string;
-    icon: string;
-    color: string;
+    name?: string;
+    icon?: string;
+    color?: string;
     goalCount: number;
     goalFrequency: number;
     days: DayOfWeek[];

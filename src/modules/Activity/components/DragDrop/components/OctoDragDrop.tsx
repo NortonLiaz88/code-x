@@ -166,8 +166,8 @@ const OctoDragDrop = React.forwardRef<OctoDragDropRef, OctoDropProps>(
         const targetMap = new Map(target.map((word, index) => [word, index]));
 
         // Step 2: Identify words in the bank that should be in answered
-        const wordsInBank = [];
-        const wordsInAnswered = [];
+        const wordsInBank: string[] = [];
+        const wordsInAnswered: string[] = [];
         offsets.forEach((offset, index) => {
           const word = words[index];
           if (offset.order.value === -1) {

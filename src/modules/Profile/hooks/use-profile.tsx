@@ -12,6 +12,12 @@ import {ConnectionError} from '../../../models/connection-error';
 import {ILoginForm} from '../../Auth/models/login-form';
 import * as RootNavigation from '../../../utils/rootNavigation';
 import {DayOfWeek, TimeSlot} from '../../../enums';
+import {
+  Destination,
+  Interest,
+  Knowledge,
+  PROGRAMMING_LANGUAGES,
+} from '../../../models/create-user';
 
 interface ProfileContextData {
   currentStep: any;
@@ -92,36 +98,17 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
       .required('Esse campo é obrigatório'),
     profile: yup.object({
       knowledge: yup
-        .string()
-        .oneOf(['NOVICE', 'BEGINNER', 'MIDDLE', 'PROFICIENT'])
+        .mixed<Knowledge>()
+        .oneOf(Object.values(Knowledge))
         .required(),
-      programmingLanguage: yup
-        .string()
-        .oneOf([
-          'JAVASCRIPT',
-          'PYTHON',
-          'JAVA',
-          'CSHARP',
-          'CPLUSPLUS',
-          'RUBY',
-          'SWIFT',
-          'GO',
-          'KOTLIN',
-          'PHP',
-          'TYPESCRIPT',
-          'RUST',
-          'DART',
-          'SCALA',
-          'R',
-        ])
-        .required(),
+      programmingLanguage: yup.string().oneOf(PROGRAMMING_LANGUAGES).required(),
       interests: yup
-        .string()
-        .oneOf(['ALGORITHMS', 'CONDITIONAL', 'LOOPS', 'VARIABLES'])
+        .mixed<Interest>()
+        .oneOf(Object.values(Interest))
         .required(),
       destination: yup
-        .string()
-        .oneOf(['ACADEMIC', 'WEB', 'DATASCIENCE', 'MOBILE'])
+        .mixed<Destination>()
+        .oneOf(Object.values(Destination))
         .required(),
     }),
     schedule: yup.object({
@@ -132,9 +119,9 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
       goalFrequency: yup.number().required(),
       days: yup
         .array()
-        .of(yup.mixed().oneOf(Object.values(DayOfWeek)))
+        .of(yup.mixed<DayOfWeek>().oneOf(Object.values(DayOfWeek)).required())
         .required(),
-      timeSlot: yup.mixed().oneOf(Object.values(TimeSlot)).required(),
+      timeSlot: yup.mixed<TimeSlot>().oneOf(Object.values(TimeSlot)).required(),
       remind: yup.boolean().default(true).required(),
     }),
   });
@@ -201,9 +188,8 @@ export const ProfileProvider: React.FC<ProfileProviderProps> = ({children}) => {
   const onRegister = async () => {
     try {
       setLoading(true);
-      const values = getValues();
+      const {passwordConfirmation: _, ...values} = getValues();
       console.log('FORM VALUES', values);
-      delete values?.passwordConfirmation;
       const response = await profileService(values);
       RootNavigation.push('Login');
 

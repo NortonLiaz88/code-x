@@ -11,7 +11,7 @@ interface Props {
 
 export default function Select({items, multiple, stepValue, onSelect}: Props) {
   const [currentValue, setCurrentValue] = React.useState(null);
-  const [currentValues, setCurrentValues] = React.useState([]);
+  const [currentValues, setCurrentValues] = React.useState<string[]>([]);
 
   useEffect(() => {
     if (stepValue) {
@@ -27,7 +27,7 @@ export default function Select({items, multiple, stepValue, onSelect}: Props) {
     onSelect(value);
     if (multiple) {
       console.log(value);
-      if (currentValues?.find(item => item === value)!!) {
+      if (currentValues.includes(value)) {
         const updatedArray = currentValues.filter(select => select !== value);
         setCurrentValues(updatedArray);
       } else {
@@ -42,7 +42,7 @@ export default function Select({items, multiple, stepValue, onSelect}: Props) {
     if (multiple) {
       if (currentValues.length > 0) {
         console.log('CURRENT VALUES', currentValues);
-        return currentValues?.find(value => value === item)!!;
+        return currentValues.includes(item);
       } else {
         return false;
       }

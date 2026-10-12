@@ -6,18 +6,19 @@ import DuoDragDrop, {
   Word,
   Lines,
   Placeholder,
+  DuoAnimatedStyleWorklet,
 } from '@jamsch/react-native-duo-drag-drop';
 import {colors} from './components/colors';
-import {OctoAnimatedStyleWorklet} from './components/types';
 import {useActivity} from '../../hooks/use-activity.hook';
 
-const customAnimatedStyle: OctoAnimatedStyleWorklet = (
+const customAnimatedStyle: DuoAnimatedStyleWorklet = (
   style,
   isGestureActive,
 ) => {
   'worklet';
   // Scale the word when the gesture is active
-  style.transform.push({
+  const transform: object[] = style.transform;
+  transform.push({
     scale: withTiming(isGestureActive ? 1.5 : 1, {duration: 20}),
   });
   style.opacity = withTiming(isGestureActive ? 0.8 : 1, {duration: 20});

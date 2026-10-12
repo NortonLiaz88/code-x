@@ -1,3 +1,4 @@
+import {describe, expect, it} from '@jest/globals';
 import {isSectionEnabled, parseMvp, SECTION_MVP} from '../src/config/sections';
 
 describe('sections', () => {

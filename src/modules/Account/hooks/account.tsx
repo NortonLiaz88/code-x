@@ -94,9 +94,8 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
   const handleEditAccount = async () => {
     try {
       setLoading(true);
-      const data = getValues();
+      const {passwordConfirmation: _, ...data} = getValues();
       console.log('DATA', data);
-      delete data.passwordConfirmation;
       const response = await api.put('/profile/user-preference', data);
       console.log('RESPONSE', response);
     } catch (error) {

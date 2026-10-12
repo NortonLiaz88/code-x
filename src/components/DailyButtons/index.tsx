@@ -1,16 +1,10 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {useEffect, useState} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {DayOfWeek} from '../../enums';
 
-export enum Days {
-  MONDAY = 'MONDAY',
-  TUESDAY = 'TUESDAY',
-  WEDNESDAY = 'WEDNESDAY',
-  THURSDAY = 'THURSDAY',
-  FRIDAY = 'FRIDAY',
-  SATURDAY = 'SATURDAY',
-  SUNDAY = 'SUNDAY',
-}
+export const Days = DayOfWeek;
+export type Days = DayOfWeek;
 
 export enum DaysLabel {
   MONDAY = 'S',
@@ -39,7 +33,7 @@ const days: SelectedDay[] = [
 interface DayPickerProps {
   selectAllDays: boolean;
   previousDays?: SelectedDay[];
-  onDaysChange?: (days: SelectedDay[]) => void;
+  onDaysChange?: (days: Days[]) => void;
 }
 
 export const DayPicker = ({
@@ -49,7 +43,7 @@ export const DayPicker = ({
 }: DayPickerProps) => {
   const [selectedDays, setSelectedDays] = useState<Days[]>([]);
 
-  const toggleDay = day => {
+  const toggleDay = (day: Days) => {
     if (selectedDays.includes(day)) {
       setSelectedDays(selectedDays.filter(d => d !== day));
       onDaysChange && onDaysChange(selectedDays.filter(d => d !== day));

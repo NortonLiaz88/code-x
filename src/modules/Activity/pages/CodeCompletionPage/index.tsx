@@ -10,9 +10,10 @@ import {renderActivityModal} from '../../utils/render-modal';
 import {DragDrop} from '../../components/DragDrop';
 import {Wrapper} from './styles';
 
+// Code ordering exercises use the same screen.
 type Props = NativeStackScreenProps<
   HomeStackParamList,
-  'CodeCompletionExercise'
+  'CodeCompletionExercise' | 'CodeOrderingExercise'
 >;
 
 export const CodeCompletionChoice: React.FC<Props> = ({route, navigation}) => {

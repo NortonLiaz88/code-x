@@ -2,7 +2,7 @@ export type IEditAccount = {
   username: string;
   email: string;
   password: string;
-  passwordConfirmation?: string;
+  passwordConfirmation: string;
 
   soundEffects: boolean;
   hapticFeedback: boolean;
