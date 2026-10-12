@@ -17,6 +17,10 @@ import {signUpService} from '../src/modules/SignUp/service/sign-up-service';
 import {useSignUp} from '../src/modules/SignUp/hooks/use-sign-up';
 
 jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
+jest.mock('../src/modules/Privacy/service/privacy-service', () => ({
+  fetchPrivacyPolicy: async () => ({version: '2026-10-12', sections: []}),
+}));
+const V = '2026-10-12';
 const mockSignInWith = jest.fn(async () => true);
 jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
   useAuthProvider: () => ({signInWith: mockSignInWith}),
@@ -27,6 +31,7 @@ const complete: SignUpForm = {
   email: ' ana@example.com ',
   phoneNumber: '',
   password: 'segredo1',
+  privacyAccepted: true,
   programmingLanguage: 'Python',
   knowledge: 'NOVICE',
   interests: ['LOOPS', 'VARIABLES'],
@@ -47,7 +52,7 @@ const httpError = (status: number | undefined, data?: object) => {
 describe('sign-up steps', () => {
   it('asks the five RF-16 steps in order', () => {
     expect(STEPS.map(step => step.fields)).toEqual([
-      ['username', 'email', 'phoneNumber', 'password'],
+      ['username', 'email', 'phoneNumber', 'password', 'privacyAccepted'],
       ['programmingLanguage'],
       ['knowledge'],
       ['interests'],
@@ -56,10 +61,11 @@ describe('sign-up steps', () => {
   });
 
   it('sends API enum values and leaves out empty optional fields', () => {
-    expect(toRegisterBody({...complete, motivation: ' '})).toEqual({
+    expect(toRegisterBody({...complete, motivation: ' '}, V)).toEqual({
       username: 'ana.souza',
       email: 'ana@example.com',
       password: 'segredo1',
+      privacyPolicyVersion: V,
       profile: {
         programmingLanguage: 'Python',
         knowledge: 'NOVICE',
@@ -67,7 +73,7 @@ describe('sign-up steps', () => {
       },
     });
     expect(
-      toRegisterBody({...complete, phoneNumber: '+5592999990000'}),
+      toRegisterBody({...complete, phoneNumber: '+5592999990000'}, V),
     ).toMatchObject({
       phoneNumber: '+5592999990000',
       profile: {motivation: 'Quero mudar de área.'},
@@ -82,6 +88,18 @@ describe('sign-up steps', () => {
       signUpSchema.validateAt('password', {...complete, password: 'abc1'}),
     ).rejects.toThrow('A senha deve ter pelo menos 6 caracteres.');
     await expect(signUpSchema.validate(complete)).resolves.toBeTruthy();
+  });
+
+  it('needs consent to the privacy policy', async () => {
+    await expect(
+      signUpSchema.validateAt('privacyAccepted', {
+        ...complete,
+        privacyAccepted: false,
+      }),
+    ).rejects.toThrow('Para criar a conta, aceite a política de privacidade.');
+    expect(
+      firstStepWithError([{field: 'privacyPolicyVersion', message: 'x'}]),
+    ).toBe(0);
   });
 
   it('accepts an empty phone number but not a malformed one', async () => {
@@ -116,10 +134,10 @@ describe('signUpService', () => {
 
   it('posts the register body', async () => {
     post.mockResolvedValue({data: {id: 1}});
-    await signUpService(complete);
+    await signUpService(complete, V);
     expect(post).toHaveBeenCalledWith(
       '/auth/register',
-      toRegisterBody(complete),
+      toRegisterBody(complete, V),
     );
   });
 
@@ -129,7 +147,7 @@ describe('signUpService', () => {
         fields: [{field: 'email', message: 'Este email já está em uso.'}],
       }),
     );
-    const err = await signUpService(complete).catch(e => e);
+    const err = await signUpService(complete, V).catch(e => e);
     expect(err).toBeInstanceOf(BaseFormError);
     expect(err.code).toBe(409);
     expect(err.fields).toEqual([
@@ -145,7 +163,7 @@ describe('signUpService', () => {
         ],
       }),
     );
-    const err = await signUpService(complete).catch(e => e);
+    const err = await signUpService(complete, V).catch(e => e);
     expect(err.fields).toEqual([
       {field: 'knowledge', message: 'Escolha uma das opções.'},
     ]);
@@ -153,7 +171,7 @@ describe('signUpService', () => {
 
   it('reports a missing server as a connection error', async () => {
     post.mockRejectedValue(httpError(undefined));
-    await expect(signUpService(complete)).rejects.toBeInstanceOf(
+    await expect(signUpService(complete, V)).rejects.toBeInstanceOf(
       ConnectionError,
     );
   });
@@ -205,7 +223,7 @@ describe('useSignUp', () => {
     }
     expect(post).toHaveBeenCalledWith(
       '/auth/register',
-      toRegisterBody(complete),
+      toRegisterBody(complete, V),
     );
     expect(mockSignInWith).toHaveBeenCalledWith({
       email: 'ana@example.com',

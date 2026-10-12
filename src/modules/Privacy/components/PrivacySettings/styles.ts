@@ -1,0 +1,23 @@
+import {RFValue} from 'react-native-responsive-fontsize';
+import styled from 'styled-components/native';
+
+export const Wrapper = styled.View`
+  padding: 24px 24px 32px;
+`;
+
+export const SectionTitle = styled.Text`
+  color: #212121;
+  font-family: 'Nunito-Bold';
+  font-size: ${RFValue(20)}px;
+`;
+
+export const Note = styled.Text`
+  color: #616161;
+  font-family: 'Nunito-Regular';
+  font-size: ${RFValue(14)}px;
+  margin: 4px 0 16px;
+`;
+
+export const Buttons = styled.View`
+  row-gap: 12px;
+`;

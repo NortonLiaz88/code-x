@@ -2,6 +2,7 @@ import React, {useEffect} from 'react';
 import {BackHandler, Platform, StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Controller} from 'react-hook-form';
+import {Checkbox} from 'react-native-paper';
 
 import ProgressBar from '../../components/ProgressBar';
 import Interview from '../../components/Interview';
@@ -12,6 +13,8 @@ import {useSignUp} from '../../modules/SignUp/hooks/use-sign-up';
 import {MOTIVATION_MAX, SignUpField} from '../../modules/SignUp/steps';
 import {
   ButtonWrapper,
+  Consent,
+  ConsentLink,
   Content,
   ErrorText,
   Fields,
@@ -37,7 +40,7 @@ const ACCOUNT_INPUTS: {
 ];
 
 export default function SignUp() {
-  const {goBack} = useNavigation();
+  const {goBack, navigate} = useNavigation();
   const {form, step, progress, isLast, sending, next, back} = useSignUp();
   const {
     control,
@@ -83,6 +86,29 @@ export default function SignUp() {
                 )}
               />
             ))}
+            <Controller
+              control={control}
+              name={'privacyAccepted'}
+              render={({field}) => (
+                <Consent>
+                  <Checkbox.Item
+                    label={'Li e aceito a política de privacidade'}
+                    status={field.value ? 'checked' : 'unchecked'}
+                    onPress={() => field.onChange(!field.value)}
+                    color={'#60B761'}
+                    position={'leading'}
+                    mode={'android'}
+                    labelStyle={styles.consentLabel}
+                  />
+                  <ConsentLink onPress={() => navigate('PrivacyPolicy')}>
+                    Ler a política de privacidade
+                  </ConsentLink>
+                </Consent>
+              )}
+            />
+            {!!errorOf('privacyAccepted') && (
+              <ErrorText>{errorOf('privacyAccepted')}</ErrorText>
+            )}
           </Fields>
         );
       case 'choice': {
@@ -185,6 +211,7 @@ export default function SignUp() {
 }
 
 const styles = StyleSheet.create({
+  consentLabel: {textAlign: 'left', color: '#212121'},
   motivation: {backgroundColor: '#fff', height: 140},
   motivationOutline: {
     height: 140,
