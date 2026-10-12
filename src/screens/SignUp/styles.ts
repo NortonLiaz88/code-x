@@ -41,3 +41,15 @@ export const ButtonWrapper = styled.View`
   padding: 16px 16px 0;
   align-items: center;
 `;
+
+export const Consent = styled.View`
+  margin-left: -16px;
+`;
+
+export const ConsentLink = styled.Text`
+  font-family: 'Nunito-Bold';
+  font-size: ${RFValue(14)}px;
+  color: #60b761;
+  text-decoration-line: underline;
+  padding: 0 16px 0 72px;
+`;

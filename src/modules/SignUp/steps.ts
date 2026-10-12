@@ -10,6 +10,8 @@ export interface SignUpForm {
   email: string;
   phoneNumber?: string;
   password: string;
+  /** Consent to the privacy policy (LGPD); sign-up sends its version. */
+  privacyAccepted: boolean;
   programmingLanguage: string;
   knowledge: string;
   interests: string[];
@@ -62,7 +64,7 @@ export const STEPS: SignUpStep[] = [
     kind: 'account',
     question:
       'Vamos criar sua conta. A senha precisa de pelo menos 6 caracteres e um número.',
-    fields: ['username', 'email', 'phoneNumber', 'password'],
+    fields: ['username', 'email', 'phoneNumber', 'password', 'privacyAccepted'],
   },
   {
     kind: 'choice',
@@ -94,6 +96,7 @@ export const STEPS: SignUpStep[] = [
 
 const REQUIRED = 'Esse campo é obrigatório.';
 const CHOOSE = 'Escolha uma opção.';
+const PRIVACY = 'Para criar a conta, aceite a política de privacidade.';
 
 // The same rules the API checks, so most mistakes show before sending.
 export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
@@ -114,6 +117,7 @@ export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
       excludeEmptyString: true,
     }),
   password: passwordRule(),
+  privacyAccepted: yup.boolean().required(PRIVACY).oneOf([true], PRIVACY),
   programmingLanguage: yup.string().required(CHOOSE),
   knowledge: yup.string().required(CHOOSE),
   interests: yup.array(yup.string().required()).min(1, CHOOSE).required(CHOOSE),
@@ -130,7 +134,9 @@ export const stepOfField = (field: string): number =>
 
 /** The API names profile fields as `profile.<name>`; the form doesn't. */
 export const formFieldOf = (apiField: string): string =>
-  apiField.replace(/^profile\./, '');
+  apiField === 'privacyPolicyVersion'
+    ? 'privacyAccepted'
+    : apiField.replace(/^profile\./, '');
 
 /** The first step with one of these errors, or -1. */
 export const firstStepWithError = (errors: FieldError[]): number => {
@@ -141,13 +147,17 @@ export const firstStepWithError = (errors: FieldError[]): number => {
 };
 
 /** The body of POST /auth/register. */
-export const toRegisterBody = (form: SignUpForm) => {
+export const toRegisterBody = (
+  form: SignUpForm,
+  privacyPolicyVersion: string,
+) => {
   const phoneNumber = form.phoneNumber?.trim();
   const motivation = form.motivation?.trim();
   return {
     username: form.username.trim(),
     email: form.email.trim(),
     password: form.password,
+    privacyPolicyVersion,
     ...(phoneNumber ? {phoneNumber} : {}),
     profile: {
       programmingLanguage: form.programmingLanguage,

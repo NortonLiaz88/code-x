@@ -9,9 +9,15 @@ import {formFieldOf, SignUpForm, toRegisterBody} from '../steps';
  * Creates the account. A 400 or 409 becomes a BaseFormError whose fields name
  * form fields; no answer from the server becomes a ConnectionError.
  */
-export const signUpService = async (form: SignUpForm): Promise<void> => {
+export const signUpService = async (
+  form: SignUpForm,
+  privacyPolicyVersion: string,
+): Promise<void> => {
   try {
-    await api.post('/auth/register', toRegisterBody(form));
+    await api.post(
+      '/auth/register',
+      toRegisterBody(form, privacyPolicyVersion),
+    );
   } catch (err) {
     if (!(err instanceof AxiosError)) {
       throw err;

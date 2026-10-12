@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import Toast from 'react-native-toast-message';
@@ -7,6 +7,7 @@ import {useAuthProvider} from '../../Auth/hooks/use-auth';
 import {BaseFormError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
 import {signUpService} from '../service/sign-up-service';
+import {fetchPrivacyPolicy} from '../../Privacy/service/privacy-service';
 import {
   firstStepWithError,
   SignUpField,
@@ -32,6 +33,16 @@ export function useSignUp() {
   const {signInWith} = useAuthProvider();
   const [step, setStep] = useState(0);
   const [sending, setSending] = useState(false);
+  // The policy version the student is shown and accepts.
+  const policyVersion = useRef<string | null>(null);
+
+  useEffect(() => {
+    fetchPrivacyPolicy()
+      .then(policy => {
+        policyVersion.current = policy.version;
+      })
+      .catch(() => undefined);
+  }, []);
 
   const form = useForm<SignUpForm>({
     resolver: yupResolver(signUpSchema),
@@ -41,6 +52,7 @@ export function useSignUp() {
       email: '',
       phoneNumber: '',
       password: '',
+      privacyAccepted: false,
       programmingLanguage: '',
       knowledge: '',
       interests: [],
@@ -54,7 +66,8 @@ export function useSignUp() {
     const values = form.getValues();
     setSending(true);
     try {
-      await signUpService(values);
+      policyVersion.current ??= (await fetchPrivacyPolicy()).version;
+      await signUpService(values, policyVersion.current);
     } catch (err) {
       setSending(false);
       if (err instanceof BaseFormError) {
