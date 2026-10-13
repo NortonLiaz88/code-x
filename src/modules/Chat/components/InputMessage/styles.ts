@@ -2,12 +2,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import styled from 'styled-components/native';
 
 export const InputMessageWrapper = styled.View`
-  width: '100%';
+  width: 100%;
   background-color: #f6f6f6;
   padding: 8px;
 
   flex-direction: row;
-  border-top: 4px solid #60b761;
+  border-top-width: 1px;
+  border-top-color: #e0e0e0;
 
   align-items: center;
   justify-content: space-between;

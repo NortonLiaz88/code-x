@@ -15,32 +15,48 @@ interface Props extends TouchableOpacityProps {
   loading?: boolean;
 }
 
+// Text colours meet WCAG AA (4.5:1) on their background. Secondary and
+// error buttons share one outlined look so the screen reads as one set;
+// only the colour tells them apart.
+const SECONDARY_TEXT = '#2E7D32';
+const ERROR_TEXT = '#B3261E';
+
 const styles = StyleSheet.create({
   linearGradient: {
     flex: 1,
     borderRadius: 56,
     justifyContent: 'center',
   },
-  buttonTextPrimary: {
+  outlined: {
+    borderWidth: 2,
+    borderColor: SECONDARY_TEXT,
+  },
+  outlinedDisabled: {
+    borderWidth: 2,
+    borderColor: '#9E9E9E',
+  },
+  outlinedError: {
+    borderWidth: 2,
+    borderColor: ERROR_TEXT,
+  },
+  buttonText: {
     fontSize: 16,
+    fontWeight: '600',
     textAlign: 'center',
-    color: '#ffffff',
     backgroundColor: 'transparent',
     textAlignVertical: 'center',
+  },
+  buttonTextPrimary: {
+    color: '#ffffff',
   },
   buttonTextSecondary: {
-    fontSize: 16,
-    textAlign: 'center',
-    color: '#60B761',
-    backgroundColor: 'transparent',
-    textAlignVertical: 'center',
+    color: SECONDARY_TEXT,
   },
   buttonTextError: {
-    fontSize: 16,
-    textAlign: 'center',
-    color: '#0e0e0e',
-    backgroundColor: 'transparent',
-    textAlignVertical: 'center',
+    color: ERROR_TEXT,
+  },
+  buttonTextDisabled: {
+    color: '#616161',
   },
 });
 
@@ -52,7 +68,7 @@ const DefaultButton: React.FC<Props> = ({
   ...rest
 }: Props) => {
   const primaryColors = ['#60B761', '#60B761'];
-  const secondaryColors = ['#EDFFF3', '#EDFFF3'];
+  const secondaryColors = ['#FFFFFF', '#FFFFFF'];
   const disabledColors = ['#D9D9D9', '#D9D9D9'];
 
   const primaryLocation = [0.2, 0.5];
@@ -70,29 +86,37 @@ const DefaultButton: React.FC<Props> = ({
     return secondaryColors;
   }, [disabled, disabledColors, primaryColors, secondaryColors, type]);
 
+  const isPrimary = type === 'PRIMARY';
+  const textColor = isPrimary
+    ? styles.buttonTextPrimary
+    : disabled
+    ? styles.buttonTextDisabled
+    : type === 'SECONDARY'
+    ? styles.buttonTextSecondary
+    : styles.buttonTextError;
+  const outline = isPrimary
+    ? undefined
+    : disabled
+    ? styles.outlinedDisabled
+    : type === 'SECONDARY'
+    ? styles.outlined
+    : styles.outlinedError;
+
   return (
     <Container {...rest}>
       <LinearGradient
         useAngle
-        angle={type === 'PRIMARY' ? primaryAngle : secondaryAngle}
+        angle={isPrimary ? primaryAngle : secondaryAngle}
         colors={backgroundColor}
-        locations={type === 'PRIMARY' ? primaryLocation : secondaryLocation}
-        style={styles.linearGradient}>
+        locations={isPrimary ? primaryLocation : secondaryLocation}
+        style={[styles.linearGradient, outline]}>
         {loading ? (
-          <ActivityIndicator size="large" color="#ffffff" />
+          <ActivityIndicator
+            size="large"
+            color={isPrimary ? '#ffffff' : SECONDARY_TEXT}
+          />
         ) : (
-          <Text
-            style={
-              type === 'PRIMARY'
-                ? styles.buttonTextPrimary
-                : type === 'SECONDARY'
-                ? styles.buttonTextSecondary
-                : type === 'ERROR'
-                ? styles.buttonTextError
-                : styles.buttonTextError
-            }>
-            {title}
-          </Text>
+          <Text style={[styles.buttonText, textColor]}>{title}</Text>
         )}
       </LinearGradient>
     </Container>
