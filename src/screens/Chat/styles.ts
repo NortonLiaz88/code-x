@@ -1,11 +1,8 @@
 import styled from 'styled-components/native';
 
 export const ChatWrapper = styled.View`
-  /* flex: 1; */
+  flex: 1;
   background-color: #ffffff;
-  justify-content: flex-start;
-  height: 100%;
-  /* padding: 0 24px; */
 `;
 
 export const HeaderWrapper = styled.View`

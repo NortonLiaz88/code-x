@@ -38,7 +38,8 @@ export const InputMessage: React.FC<Props> = ({
         accessibilityLabel={t('chat.send')}
         onPress={handleAddNewMessage}
         disabled={!canSend}>
-        <Send color={canSend ? '#60B761' : '#BDBDBD'} width={32} height={32} />
+        {/* Without `size` the icon has no dimensions and fills its parent. */}
+        <Send color={canSend ? '#60B761' : '#BDBDBD'} size={32} />
       </Pressable>
     </InputMessageWrapper>
   );
