@@ -87,7 +87,10 @@ const config = {
     // Metro follows package "exports" since RN 0.79. axios lists its Node
     // build under "default" before "react-native", so without "browser"
     // the bundle picks the Node build and fails on require('url').
-    unstable_conditionNames: ['require', 'import', 'react-native', 'browser'],
+    // No "import": it makes @babel/runtime resolve its ESM helpers, and
+    // require() of those returns an object ("_interopRequireDefault is not
+    // a function").
+    unstable_conditionNames: ['require', 'react-native', 'browser'],
   },
 };
 
