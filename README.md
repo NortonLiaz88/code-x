@@ -70,3 +70,13 @@ To hand out a build against the local stack:
 To build it yourself instead: put `API_URL` in `.env`, then `cd android && ./gradlew assembleBeta`. The APK lands in `android/app/build/outputs/apk/beta/`.
 
 Signing: CI signs with the upload key when the `ANDROID_UPLOAD_KEYSTORE_BASE64` (the keystore file, base64), `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` and `ANDROID_UPLOAD_KEY_PASSWORD` secrets are set, and with the debug key otherwise. A debug-signed APK is fine to share by hand; the Play internal track needs the upload key. Locally, put the `MYAPP_UPLOAD_*` properties in `~/.gradle/gradle.properties`, never in this repository.
+
+## Play release (Android)
+
+The **Play release** workflow builds the signed App Bundle (`.aab`) that goes to Google Play. It only runs by hand:
+
+1. Set the four `ANDROID_UPLOAD_*` secrets above. The workflow stops if they are missing, because Play only accepts bundles signed with the upload key. Keep a backup of the keystore and its passwords outside GitHub: losing them means asking Google to reset the upload key.
+2. Open Actions > Play release > Run workflow, set `api_url` to the production API (it must be `https://`, release builds block plain HTTP) and `version_name` to the version users see (for example `1.0.0`).
+3. Download the `codex-play-release-<version>-<run>` artifact and upload `app-release.aab` in the Play Console, starting with the internal testing track.
+
+The version code is the workflow's run number, so it grows with every run as Play requires.
