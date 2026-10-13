@@ -145,6 +145,11 @@ const ptBR = {
     answering: 'O tutor está respondendo…',
     history: 'Conversas anteriores',
     newConversation: 'Nova conversa',
+    newConversationTitle: 'Começar uma conversa nova?',
+    newConversationMessage:
+      'A conversa atual fica salva no histórico, no botão do relógio.',
+    newConversationDraft: 'O texto que você está escrevendo será apagado.',
+    newConversationConfirm: 'Começar',
     codeBlock: 'Bloco de código',
   },
   chatHistory: {

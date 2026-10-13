@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {Image, TouchableOpacity, View} from 'react-native';
+import {Alert, Image, TouchableOpacity, View} from 'react-native';
 import {KeyboardAwareFlatList} from 'react-native-keyboard-aware-scroll-view';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -38,6 +38,23 @@ export default function Chat() {
     startNewConversation,
   } = useChatProvider();
 
+  // Ask before leaving a conversation that has something in it; an empty
+  // one (only the greeting) starts over right away.
+  const confirmNewConversation = () => {
+    const hasDraft = currentMessage.trim().length > 0;
+    if (messages.length <= 1 && !hasDraft) {
+      startNewConversation();
+      return;
+    }
+    const message = hasDraft
+      ? `${t('chat.newConversationMessage')} ${t('chat.newConversationDraft')}`
+      : t('chat.newConversationMessage');
+    Alert.alert(t('chat.newConversationTitle'), message, [
+      {text: t('common.cancel'), style: 'cancel'},
+      {text: t('chat.newConversationConfirm'), onPress: startNewConversation},
+    ]);
+  };
+
   const flatList = React.useRef<any>(null);
   // Jump to the newest message without an animated scroll.
   const scrollToEnd = () => flatList?.current?.scrollToEnd({animated: false});
@@ -63,7 +80,7 @@ export default function Chat() {
             accessibilityRole="button"
             accessibilityLabel={t('chat.newConversation')}
             disabled={loadingResponse}
-            onPress={startNewConversation}>
+            onPress={confirmNewConversation}>
             <MessageAdd color="#fff" size={28} />
           </TouchableOpacity>
         </HeaderActions>
