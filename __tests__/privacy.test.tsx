@@ -104,18 +104,43 @@ describe('PrivacySettings', () => {
     expect(mockLogout).not.toHaveBeenCalled();
   });
 
-  it('shares the exported data', async () => {
-    jest.spyOn(api, 'get').mockResolvedValue({data: {account: {id: 7}}});
+  it('asks before exporting, then shares the data', async () => {
+    const get = jest
+      .spyOn(api, 'get')
+      .mockResolvedValue({data: {account: {id: 7}}});
     const share = jest
       .spyOn(Share, 'share')
       .mockResolvedValue({action: 'sharedAction'});
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
+    act(() => button('Baixar meus dados').props.onPress());
+    expect(get).not.toHaveBeenCalled();
+
+    const [title, , actions] = alert.mock.calls[0] as any;
+    expect(title).toBe('Baixar seus dados?');
     await act(async () => {
-      await button('Baixar meus dados').props.onPress();
+      await actions.find((a: any) => a.text === 'Baixar').onPress();
     });
 
     expect(share).toHaveBeenCalledWith(
       expect.objectContaining({message: expect.stringContaining('"id": 7')}),
     );
+  });
+
+  it('asks before signing out, and stays signed in on cancel', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+    act(() => button('Sair da conta').props.onPress());
+    expect(mockLogout).not.toHaveBeenCalled();
+
+    const [title, , actions] = alert.mock.calls[0] as any;
+    expect(title).toBe('Sair da conta?');
+    act(() => actions.find((a: any) => a.style === 'cancel').onPress?.());
+    expect(mockLogout).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await actions.find((a: any) => a.text === 'Sair').onPress();
+    });
+    expect(mockLogout).toHaveBeenCalled();
   });
 });

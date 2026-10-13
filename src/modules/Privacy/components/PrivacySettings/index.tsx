@@ -25,7 +25,25 @@ export const PrivacySettings: React.FC = () => {
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const onExport = async () => {
+  // Every action here asks first (a speed bump): a clear question, what
+  // will happen, and a button named after the action, never just "OK".
+  const confirm = (
+    title: string,
+    message: string,
+    confirmText: string,
+    onConfirm: () => void,
+    destructive = false,
+  ) =>
+    Alert.alert(title, message, [
+      {text: t('common.cancel'), style: 'cancel'},
+      {
+        text: confirmText,
+        style: destructive ? 'destructive' : 'default',
+        onPress: onConfirm,
+      },
+    ]);
+
+  const exportData = async () => {
     setExporting(true);
     try {
       const json = await exportMyData();
@@ -37,24 +55,41 @@ export const PrivacySettings: React.FC = () => {
     }
   };
 
+  const deleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await deleteMyAccount();
+      await logout();
+    } catch (err) {
+      setDeleting(false);
+      showError(err);
+    }
+  };
+
+  const onExport = () =>
+    confirm(
+      t('privacy.exportConfirmTitle'),
+      t('privacy.exportConfirmMessage'),
+      t('privacy.exportConfirm'),
+      exportData,
+    );
+
+  const onSignOut = () =>
+    confirm(
+      t('privacy.signOutTitle'),
+      t('privacy.signOutMessage'),
+      t('privacy.signOutConfirm'),
+      logout,
+    );
+
   const onDelete = () =>
-    Alert.alert(t('privacy.deleteTitle'), t('privacy.deleteMessage'), [
-      {text: t('common.cancel'), style: 'cancel'},
-      {
-        text: t('privacy.deleteConfirm'),
-        style: 'destructive',
-        onPress: async () => {
-          setDeleting(true);
-          try {
-            await deleteMyAccount();
-            await logout();
-          } catch (err) {
-            setDeleting(false);
-            showError(err);
-          }
-        },
-      },
-    ]);
+    confirm(
+      t('privacy.deleteTitle'),
+      t('privacy.deleteMessage'),
+      t('privacy.deleteConfirm'),
+      deleteAccount,
+      true,
+    );
 
   return (
     <Wrapper>
@@ -76,7 +111,7 @@ export const PrivacySettings: React.FC = () => {
         <DefaultButton
           title={t('privacy.signOut')}
           type={'SECONDARY'}
-          onPress={logout}
+          onPress={onSignOut}
         />
         <DefaultButton
           title={t('privacy.delete')}

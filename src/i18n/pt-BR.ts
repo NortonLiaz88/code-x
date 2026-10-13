@@ -116,7 +116,14 @@ const ptBR = {
     policy: 'Política de privacidade',
     export: 'Baixar meus dados',
     exportTitle: 'Meus dados do CodeX',
+    exportConfirmTitle: 'Baixar seus dados?',
+    exportConfirmMessage:
+      'Vamos juntar seu perfil, suas respostas e suas conversas com o tutor em um arquivo. Depois você escolhe onde salvar ou com quem compartilhar.',
+    exportConfirm: 'Baixar',
     signOut: 'Sair da conta',
+    signOutTitle: 'Sair da conta?',
+    signOutMessage: 'Para voltar, entre de novo com seu e-mail e sua senha.',
+    signOutConfirm: 'Sair',
     delete: 'Apagar minha conta',
     deleteTitle: 'Apagar sua conta?',
     deleteMessage:
