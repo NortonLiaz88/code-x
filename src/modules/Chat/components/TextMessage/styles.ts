@@ -43,8 +43,11 @@ export const ResendButton = styled.TouchableOpacity`
   height: 32px;
 `;
 
-export const MessageBubbleWrapper = styled.View<TextMessageProps>`
-  max-width: 70%;
+export const MessageBubbleWrapper = styled.View<
+  TextMessageProps & {wide?: boolean}
+>`
+  max-width: ${({wide}) => (wide ? '88%' : '70%')};
+  ${({wide}) => (wide ? 'flex-shrink: 1;' : '')}
   padding: 20px;
   border-radius: 24px;
 

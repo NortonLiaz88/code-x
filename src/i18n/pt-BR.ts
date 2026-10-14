@@ -152,6 +152,14 @@ const ptBR = {
     newConversationDraft: 'O texto que você está escrevendo será apagado.',
     newConversationConfirm: 'Começar',
     codeBlock: 'Bloco de código',
+    code: {
+      title: 'Código',
+      copy: 'Copiar',
+      copyAll: 'Copiar código',
+      copied: 'Copiado',
+      open: 'Abrir',
+      close: 'Fechar',
+    },
   },
   chatHistory: {
     title: 'Conversas',

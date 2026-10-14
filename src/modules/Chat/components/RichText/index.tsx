@@ -1,22 +1,19 @@
 import React from 'react';
-import {ScrollView, StyleSheet, Text} from 'react-native';
+import {StyleSheet} from 'react-native';
 import Markdown, {ASTNode, RenderRules} from 'react-native-markdown-display';
 
 import {tutorMarkdown} from './markdown';
-import {t} from '../../../../i18n';
+import {CodeBlock} from '../CodeBlock';
 
 const trimLastNewline = (content: string) =>
   content.endsWith('\n') ? content.slice(0, -1) : content;
 
-// Code keeps its lines: it scrolls sideways instead of wrapping.
 const codeBlock = (node: ASTNode) => (
-  <ScrollView
+  <CodeBlock
     key={node.key}
-    horizontal
-    style={styles.codeBlock}
-    accessibilityLabel={t('chat.codeBlock')}>
-    <Text style={styles.codeText}>{trimLastNewline(node.content)}</Text>
-  </ScrollView>
+    code={trimLastNewline(node.content)}
+    language={(node as ASTNode & {sourceInfo?: string}).sourceInfo}
+  />
 );
 
 const rules: RenderRules = {fence: codeBlock, code_block: codeBlock};
@@ -30,21 +27,6 @@ export const RichText: React.FC<Props> = ({text}) => (
     {text}
   </Markdown>
 );
-
-const styles = StyleSheet.create({
-  codeBlock: {
-    marginVertical: 8,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: '#263238',
-  },
-  codeText: {
-    fontFamily: 'monospace',
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#ECEFF1',
-  },
-});
 
 const markdownStyles = StyleSheet.create({
   body: {
