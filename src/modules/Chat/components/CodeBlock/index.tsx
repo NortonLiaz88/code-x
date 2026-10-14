@@ -1,0 +1,222 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {
+  AccessibilityInfo,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import {Copy, CopySuccess, Maximize4} from 'iconsax-react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+
+import {t} from '../../../../i18n';
+
+const COPIED_MS = 2000;
+
+/** Copies the code and says so for a moment, on screen and to TalkBack. */
+function useCopy(code: string) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copy = () => {
+    Clipboard.setString(code);
+    setCopied(true);
+    AccessibilityInfo.announceForAccessibility(t('chat.code.copied'));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+  };
+  return {copied, copy};
+}
+
+interface ActionProps {
+  label: string;
+  icon: React.ReactNode;
+  onPress: () => void;
+}
+
+const Action: React.FC<ActionProps> = ({label, icon, onPress}) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    hitSlop={8}
+    style={styles.action}
+    onPress={onPress}>
+    {icon}
+    <Text style={styles.actionText}>{label}</Text>
+  </Pressable>
+);
+
+interface Props {
+  code: string;
+  language?: string;
+}
+
+/**
+ * A code sample in a tutor message: a preview with the language, Copy and
+ * Open. Open slides up a sheet with the whole sample in a bigger font.
+ */
+export const CodeBlock: React.FC<Props> = ({code, language}) => {
+  const [open, setOpen] = useState(false);
+  const {copied, copy} = useCopy(code);
+  const insets = useSafeAreaInsets();
+  const name = language?.trim() || t('chat.code.title');
+
+  const copyIcon = copied ? (
+    <CopySuccess size={18} color="#A5D6A7" />
+  ) : (
+    <Copy size={18} color="#ECEFF1" />
+  );
+  const copyLabel = copied ? t('chat.code.copied') : t('chat.code.copy');
+
+  return (
+    <View style={styles.card} accessibilityLabel={t('chat.codeBlock')}>
+      <View style={styles.header}>
+        <Text style={styles.language}>{name}</Text>
+        <View style={styles.actions}>
+          <Action label={copyLabel} icon={copyIcon} onPress={copy} />
+          <Action
+            label={t('chat.code.open')}
+            icon={<Maximize4 size={18} color="#ECEFF1" />}
+            onPress={() => setOpen(true)}
+          />
+        </View>
+      </View>
+      {/* Code keeps its lines: it scrolls sideways instead of wrapping. */}
+      <ScrollView horizontal contentContainerStyle={styles.preview}>
+        <Text style={styles.code} numberOfLines={8}>
+          {code}
+        </Text>
+      </ScrollView>
+
+      <Modal
+        transparent
+        statusBarTranslucent
+        animationType="slide"
+        visible={open}
+        onRequestClose={() => setOpen(false)}>
+        <View style={styles.backdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            accessible={false}
+            onPress={() => setOpen(false)}
+          />
+          <View
+            style={[styles.sheet, {paddingBottom: 16 + insets.bottom}]}
+            accessibilityViewIsModal>
+            <View style={styles.handle} />
+            <Text style={styles.sheetTitle} accessibilityRole="header">
+              {name}
+            </Text>
+            <ScrollView style={styles.sheetCode}>
+              <ScrollView horizontal contentContainerStyle={styles.preview}>
+                <Text style={[styles.code, styles.codeLarge]} selectable>
+                  {code}
+                </Text>
+              </ScrollView>
+            </ScrollView>
+            <View style={styles.sheetActions}>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.sheetButton, styles.closeButton]}
+                onPress={() => setOpen(false)}>
+                <Text style={[styles.sheetButtonText, styles.closeText]}>
+                  {t('chat.code.close')}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.sheetButton, styles.copyButton]}
+                onPress={copy}>
+                <Text style={[styles.sheetButtonText, styles.copyText]}>
+                  {copied ? t('chat.code.copied') : t('chat.code.copyAll')}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    marginVertical: 8,
+    borderRadius: 12,
+    backgroundColor: '#263238',
+    overflow: 'hidden',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: '#1C262B',
+  },
+  language: {
+    fontFamily: 'monospace',
+    fontSize: 13,
+    color: '#B0BEC5',
+  },
+  actions: {flexDirection: 'row', gap: 16},
+  action: {flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32},
+  actionText: {fontSize: 13, color: '#ECEFF1', fontWeight: '600'},
+  preview: {padding: 12},
+  code: {
+    fontFamily: 'monospace',
+    fontSize: 15,
+    lineHeight: 22,
+    color: '#ECEFF1',
+  },
+  codeLarge: {fontSize: 16, lineHeight: 24},
+  backdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(18, 19, 32, 0.6)',
+  },
+  sheet: {
+    maxHeight: '85%',
+    paddingTop: 8,
+    paddingHorizontal: 16,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    backgroundColor: '#ffffff',
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: '#BDBDBD',
+    marginBottom: 12,
+  },
+  sheetTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#212121',
+    marginBottom: 12,
+  },
+  sheetCode: {
+    flexGrow: 0,
+    borderRadius: 12,
+    backgroundColor: '#263238',
+  },
+  sheetActions: {flexDirection: 'row', gap: 12, marginTop: 16},
+  sheetButton: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeButton: {borderWidth: 2, borderColor: '#2E7D32'},
+  copyButton: {backgroundColor: '#2E7D32'},
+  sheetButtonText: {fontSize: 16, fontWeight: '600'},
+  closeText: {color: '#2E7D32'},
+  copyText: {color: '#ffffff'},
+});

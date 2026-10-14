@@ -25,6 +25,8 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
 }: TextMessageProps) => {
   const {resendMessage} = useChatProvider();
   const isStudent = item.author.id === STUDENT_ID;
+  // Code samples need room: a tutor message with code uses more of the width.
+  const hasCode = !isStudent && item.text.includes('```');
 
   return (
     <MessageWrapper isAuthor={isStudent}>
@@ -36,7 +38,7 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
         </ResendButton>
       )}
 
-      <MessageBubbleWrapper isAuthor={isStudent}>
+      <MessageBubbleWrapper isAuthor={isStudent} wide={hasCode}>
         {isStudent ? (
           <MessageText>{item.text}</MessageText>
         ) : (

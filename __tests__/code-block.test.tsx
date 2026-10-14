@@ -1,0 +1,79 @@
+import React from 'react';
+import renderer, {act} from 'react-test-renderer';
+import {Modal, Text} from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
+
+import {CodeBlock} from '../src/modules/Chat/components/CodeBlock';
+import {RichText} from '../src/modules/Chat/components/RichText';
+
+jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 0, bottom: 24, left: 0, right: 0}),
+}));
+
+const CODE = 'x = 5\nprint(x)';
+
+describe('CodeBlock', () => {
+  let tree: renderer.ReactTestRenderer;
+  const press = (label: string) =>
+    act(() =>
+      tree.root
+        .findAll(
+          n =>
+            n.props.accessibilityLabel === label &&
+            typeof n.props.onPress === 'function',
+        )[0]
+        .props.onPress(),
+    );
+  const texts = () =>
+    tree.root.findAllByType(Text).map(n => n.props.children);
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    (Clipboard.setString as jest.Mock).mockClear();
+    act(() => {
+      tree = renderer.create(<CodeBlock code={CODE} language="python" />);
+    });
+  });
+  afterEach(() => {
+    act(() => tree.unmount());
+    jest.useRealTimers();
+  });
+
+  it('shows the language and the code', () => {
+    expect(texts()).toEqual(expect.arrayContaining(['python', CODE]));
+  });
+
+  it('copies the whole sample and says so for a moment', () => {
+    press('Copiar');
+    expect(Clipboard.setString).toHaveBeenCalledWith(CODE);
+    expect(texts()).toContain('Copiado');
+    act(() => jest.advanceTimersByTime(2000));
+    expect(texts()).not.toContain('Copiado');
+  });
+
+  it('opens the sheet from the bottom', () => {
+    const modal = () => tree.root.findByType(Modal).props;
+    expect(modal().visible).toBe(false);
+    press('Abrir');
+    expect(modal().visible).toBe(true);
+    expect(modal().animationType).toBe('slide');
+    act(() => modal().onRequestClose());
+    expect(modal().visible).toBe(false);
+  });
+});
+
+describe('RichText code fences', () => {
+  it('renders a fence as a CodeBlock with its language', () => {
+    let tree!: renderer.ReactTestRenderer;
+    act(() => {
+      tree = renderer.create(
+        <RichText text={'Veja:\n\n```python\nprint(1)\n```'} />,
+      );
+    });
+    const block = tree.root.findByType(CodeBlock).props;
+    expect(block).toEqual({code: 'print(1)', language: 'python'});
+    act(() => tree.unmount());
+  });
+});
