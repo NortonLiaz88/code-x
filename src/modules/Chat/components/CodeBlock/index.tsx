@@ -9,12 +9,15 @@ import {
   Text,
   View,
 } from 'react-native';
-import {Copy, CopySuccess, Maximize4} from 'iconsax-react-native';
+import {Code1, Copy, CopySuccess, Maximize4} from 'iconsax-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {t} from '../../../../i18n';
+import {codeLanguage} from './languages';
 
 const COPIED_MS = 2000;
+const CARD_ICON = '#B0BEC5';
+const SHEET_ICON = '#424242';
 
 /**
  * The clipboard module throws as soon as it is imported when the installed
@@ -81,7 +84,15 @@ export const CodeBlock: React.FC<Props> = ({code, language}) => {
   const [open, setOpen] = useState(false);
   const {copied, copy} = useCopy(code);
   const insets = useSafeAreaInsets();
-  const name = language?.trim() || t('chat.code.title');
+  const lang = codeLanguage(language);
+  const name = lang?.name ?? t('chat.code.title');
+  // The language's logo, or a plain code icon when there is none.
+  const logo = (size: number, color: string) =>
+    lang?.Icon ? (
+      <lang.Icon width={size} height={size} />
+    ) : (
+      <Code1 size={size} color={color} />
+    );
 
   const copyIcon = copied ? (
     <CopySuccess size={18} color="#A5D6A7" />
@@ -93,7 +104,10 @@ export const CodeBlock: React.FC<Props> = ({code, language}) => {
   return (
     <View style={styles.card} accessibilityLabel={t('chat.codeBlock')}>
       <View style={styles.header}>
-        <Text style={styles.language}>{name}</Text>
+        <View style={styles.title}>
+          {logo(18, CARD_ICON)}
+          <Text style={styles.language}>{name}</Text>
+        </View>
         <View style={styles.actions}>
           <Action label={copyLabel} icon={copyIcon} onPress={copy} />
           <Action
@@ -126,9 +140,12 @@ export const CodeBlock: React.FC<Props> = ({code, language}) => {
             style={[styles.sheet, {paddingBottom: 16 + insets.bottom}]}
             accessibilityViewIsModal>
             <View style={styles.handle} />
-            <Text style={styles.sheetTitle} accessibilityRole="header">
-              {name}
-            </Text>
+            <View style={styles.sheetHeader}>
+              {logo(28, SHEET_ICON)}
+              <Text style={styles.sheetTitle} accessibilityRole="header">
+                {name}
+              </Text>
+            </View>
             <ScrollView style={styles.sheetCode}>
               <ScrollView horizontal contentContainerStyle={styles.preview}>
                 <Text style={[styles.code, styles.codeLarge]} selectable>
@@ -176,10 +193,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     backgroundColor: '#1C262B',
   },
+  title: {flexDirection: 'row', alignItems: 'center', gap: 8},
   language: {
-    fontFamily: 'monospace',
     fontSize: 13,
-    color: '#B0BEC5',
+    fontWeight: '600',
+    color: '#CFD8DC',
   },
   actions: {flexDirection: 'row', gap: 16},
   action: {flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32},
@@ -197,8 +215,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     backgroundColor: 'rgba(18, 19, 32, 0.6)',
   },
+  // Tall enough to read a whole sample without scrolling.
   sheet: {
-    maxHeight: '85%',
+    height: '60%',
     paddingTop: 8,
     paddingHorizontal: 16,
     borderTopLeftRadius: 20,
@@ -213,14 +232,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#BDBDBD',
     marginBottom: 12,
   },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
   sheetTitle: {
     fontSize: 18,
     fontWeight: '700',
     color: '#212121',
-    marginBottom: 12,
   },
   sheetCode: {
-    flexGrow: 0,
+    flex: 1,
     borderRadius: 12,
     backgroundColor: '#263238',
   },

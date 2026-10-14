@@ -6,6 +6,7 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 import {CodeBlock} from '../src/modules/Chat/components/CodeBlock';
 import {RichText} from '../src/modules/Chat/components/RichText';
+import {codeLanguage} from '../src/modules/Chat/components/CodeBlock/languages';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 jest.mock('react-native-safe-area-context', () => ({
@@ -42,7 +43,7 @@ describe('CodeBlock', () => {
   });
 
   it('shows the language and the code', () => {
-    expect(texts()).toEqual(expect.arrayContaining(['python', CODE]));
+    expect(texts()).toEqual(expect.arrayContaining(['Python', CODE]));
   });
 
   it('copies the whole sample and says so for a moment', () => {
@@ -86,5 +87,21 @@ describe('RichText code fences', () => {
     const block = tree.root.findByType(CodeBlock).props;
     expect(block).toEqual({code: 'print(1)', language: 'python'});
     act(() => tree.unmount());
+  });
+});
+
+describe('codeLanguage', () => {
+  it('names the language and finds its logo from the fence tag', () => {
+    expect(codeLanguage('python')).toMatchObject({name: 'Python'});
+    expect(codeLanguage('py')?.Icon).toBe(codeLanguage('python')?.Icon);
+    expect(codeLanguage('C')).toMatchObject({name: 'C'});
+    expect(codeLanguage('c++')).toMatchObject({name: 'C++'});
+    expect(codeLanguage('c')?.Icon).toBeDefined();
+  });
+
+  it('keeps an unknown tag as the name, without a logo', () => {
+    expect(codeLanguage('elixir')).toEqual({name: 'elixir'});
+    expect(codeLanguage('')).toBeUndefined();
+    expect(codeLanguage(undefined)).toBeUndefined();
   });
 });
