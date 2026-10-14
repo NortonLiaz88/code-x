@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import {Text, TouchableOpacity} from 'react-native';
-import {beforeEach, describe, expect, it, jest} from '@jest/globals';
+import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 const mockStart = jest.fn();
 let mockChat: any;
@@ -61,6 +61,11 @@ describe('Chat new conversation button', () => {
       .findAllByType(Text)
       .find(n => n.props.numberOfLines === 1)!.props.children;
 
+  // Unmount so the list's pending render timers don't fire after the test.
+  afterEach(() => {
+    act(() => tree?.unmount());
+  });
+
   beforeEach(() => {
     jest.restoreAllMocks();
     mockStart.mockClear();
@@ -93,6 +98,7 @@ describe('Chat new conversation button', () => {
   it('says Chat until the tutor names the subject', async () => {
     await render({});
     expect(header()).toBe('Chat');
+    act(() => tree.unmount());
     await render({topic: 'Filas'});
     expect(header()).toBe('Filas');
   });
