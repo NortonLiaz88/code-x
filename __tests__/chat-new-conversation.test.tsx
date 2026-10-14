@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {Alert, TouchableOpacity} from 'react-native';
+import {Text, TouchableOpacity} from 'react-native';
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 const mockStart = jest.fn();
@@ -21,6 +21,8 @@ jest.mock('../src/modules/Chat/components/MessageHandler', () => ({
 jest.mock('../src/modules/Chat/hooks/useMessage', () => ({
   useChatProvider: () => mockChat,
 }));
+
+import {ConfirmDialog} from '../src/components/ConfirmDialog';
 
 const message = (id: string) => ({id, text: id, author: {id: 'tutor'}});
 
@@ -53,36 +55,45 @@ describe('Chat new conversation button', () => {
         .props.onPress(),
     );
 
+  const dialog = () => tree.root.findAllByType(ConfirmDialog)[0]?.props;
+  const header = () =>
+    tree.root
+      .findAllByType(Text)
+      .find(n => n.props.numberOfLines === 1)!.props.children;
+
   beforeEach(() => {
     jest.restoreAllMocks();
     mockStart.mockClear();
   });
 
   it('starts right away when only the greeting is on screen', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await render({});
     pressNew();
-    expect(alert).not.toHaveBeenCalled();
+    expect(dialog()).toBeUndefined();
     expect(mockStart).toHaveBeenCalled();
   });
 
   it('asks first when the conversation has messages', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await render({messages: [message('greeting'), message('question')]});
     pressNew();
     expect(mockStart).not.toHaveBeenCalled();
 
-    const [title, , actions] = alert.mock.calls[0] as any;
-    expect(title).toBe('Começar uma conversa nova?');
-    act(() => actions.find((a: any) => a.text === 'Começar').onPress());
+    expect(dialog().title).toBe('Começar uma conversa nova?');
+    expect(dialog().confirmText).toBe('Começar');
+    act(() => dialog().onConfirm());
     expect(mockStart).toHaveBeenCalled();
   });
 
   it('warns that a half-written question will be cleared', async () => {
-    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     await render({currentMessage: 'O que é uma fila'});
     pressNew();
-    const [, text] = alert.mock.calls[0] as any;
-    expect(text).toContain('será apagado');
+    expect(dialog().message).toContain('será apagado');
+  });
+
+  it('says Chat until the tutor names the subject', async () => {
+    await render({});
+    expect(header()).toBe('Chat');
+    await render({topic: 'Filas'});
+    expect(header()).toBe('Filas');
   });
 });

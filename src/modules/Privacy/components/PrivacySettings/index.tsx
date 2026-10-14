@@ -1,9 +1,10 @@
 import React, {useState} from 'react';
-import {Alert, Share} from 'react-native';
+import {Share} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 
 import DefaultButton from '../../../../components/DefaultButton';
+import {useConfirmDialog} from '../../../../components/ConfirmDialog';
 import {useAuthProvider} from '../../../Auth/hooks/use-auth';
 import {deleteMyAccount, exportMyData} from '../../service/privacy-service';
 import {Buttons, Note, SectionTitle, Wrapper} from './styles';
@@ -24,6 +25,7 @@ export const PrivacySettings: React.FC = () => {
   const {logout} = useAuthProvider();
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const {confirm: ask, dialog} = useConfirmDialog();
 
   // Every action here asks first (a speed bump): a clear question, what
   // will happen, and a button named after the action, never just "OK".
@@ -33,15 +35,7 @@ export const PrivacySettings: React.FC = () => {
     confirmText: string,
     onConfirm: () => void,
     destructive = false,
-  ) =>
-    Alert.alert(title, message, [
-      {text: t('common.cancel'), style: 'cancel'},
-      {
-        text: confirmText,
-        style: destructive ? 'destructive' : 'default',
-        onPress: onConfirm,
-      },
-    ]);
+  ) => ask({title, message, confirmText, onConfirm, destructive});
 
   const exportData = async () => {
     setExporting(true);
@@ -121,6 +115,7 @@ export const PrivacySettings: React.FC = () => {
           onPress={onDelete}
         />
       </Buttons>
+      {dialog}
     </Wrapper>
   );
 };

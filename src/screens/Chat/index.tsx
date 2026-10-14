@@ -1,7 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
 import {
-  Alert,
   FlatList,
   Image,
   KeyboardAvoidingView,
@@ -27,6 +26,7 @@ import {
   OfflineNotice,
 } from './styles';
 import {t} from '../../i18n';
+import {useConfirmDialog} from '../../components/ConfirmDialog';
 
 export default function Chat() {
   const navigation =
@@ -43,6 +43,7 @@ export default function Chat() {
     sendMessage,
     startNewConversation,
   } = useChatProvider();
+  const {confirm, dialog} = useConfirmDialog();
 
   // Ask before leaving a conversation that has something in it; an empty
   // one (only the greeting) starts over right away.
@@ -55,10 +56,12 @@ export default function Chat() {
     const message = hasDraft
       ? `${t('chat.newConversationMessage')} ${t('chat.newConversationDraft')}`
       : t('chat.newConversationMessage');
-    Alert.alert(t('chat.newConversationTitle'), message, [
-      {text: t('common.cancel'), style: 'cancel'},
-      {text: t('chat.newConversationConfirm'), onPress: startNewConversation},
-    ]);
+    confirm({
+      title: t('chat.newConversationTitle'),
+      message,
+      confirmText: t('chat.newConversationConfirm'),
+      onConfirm: startNewConversation,
+    });
   };
 
   const flatList = React.useRef<any>(null);
@@ -78,7 +81,7 @@ export default function Chat() {
             />
           </AvatarWrapper>
           <HeaderTitle numberOfLines={1}>
-            {topic || t('chat.tutor')}
+            {topic || t('chat.title')}
           </HeaderTitle>
           <HeaderActions>
             <TouchableOpacity
@@ -127,6 +130,7 @@ export default function Chat() {
           />
         </View>
       </ChatWrapper>
+      {dialog}
     </KeyboardAvoidingView>
   );
 }

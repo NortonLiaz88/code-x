@@ -134,7 +134,8 @@ const ptBR = {
     deleteFailed: 'Não foi possível apagar a conta.',
   },
   chat: {
-    tutor: 'Tutor',
+    // Until the tutor names the subject, the header just says Chat.
+    title: 'Chat',
     greeting: 'Olá! Eu sou o seu tutor de programação. Escreva a sua dúvida.',
     placeholder: 'Escreva sua dúvida',
     send: 'Enviar',
