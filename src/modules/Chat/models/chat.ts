@@ -18,12 +18,32 @@ export const pickableScenario = (
 ): (typeof PICKABLE_SCENARIOS)[number] | '' =>
   PICKABLE_SCENARIOS.includes(value as any) ? (value as any) : '';
 
+/**
+ * The tutor's subject agents (see the tutor's src/infra/llm/subjects.py).
+ * Each one teaches only its subject; `fundamentals` is the default.
+ */
+export const TUTOR_SUBJECTS = [
+  'fundamentals',
+  'data_structures',
+  'algorithms',
+  'recursion_dp',
+] as const;
+export type TutorSubject = (typeof TUTOR_SUBJECTS)[number];
+
+/** A subject the app knows, or ''. */
+export const asSubject = (value: unknown): TutorSubject | '' =>
+  TUTOR_SUBJECTS.includes(value as any) ? (value as any) : '';
+
 /** Reply to POST /chat/send-message. */
 export interface ChatReply {
   answer: string;
   quickReplies: string[];
   topic: string;
   scenario: TutorScenario | '';
+  subject: TutorSubject | '';
+  // Set when the question belongs to another agent: the tutor only points
+  // there, and the app offers a new chat with that agent.
+  suggestedSubject: TutorSubject | '';
 }
 
 /** One row of GET /chat/sessions. */
@@ -31,6 +51,7 @@ export interface ChatConversation {
   referenceId: string;
   topic: string;
   scenario?: TutorScenario | '';
+  subject?: TutorSubject | '';
   createdAt: string;
   lastMessageAt: string;
 }

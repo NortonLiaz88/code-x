@@ -57,9 +57,8 @@ describe('Chat new conversation button', () => {
 
   const dialog = () => tree.root.findAllByType(ConfirmDialog)[0]?.props;
   const header = () =>
-    tree.root
-      .findAllByType(Text)
-      .find(n => n.props.numberOfLines === 1)!.props.children;
+    tree.root.findAllByType(Text).find(n => n.props.numberOfLines === 1)!.props
+      .children;
 
   // Unmount so the list's pending render timers don't fire after the test.
   afterEach(() => {
@@ -135,5 +134,62 @@ describe('Chat new conversation button', () => {
       .filter(n => n.props.numberOfLines === 1)
       .map(n => n.props.children);
     expect(texts).toEqual(['Variáveis', 'Resolver um erro']);
+  });
+
+  it('names the agent and the scenario under the title', async () => {
+    await render({
+      topic: 'Pilhas',
+      subject: 'data_structures',
+      scenario: 'concept',
+    });
+    const texts = tree.root
+      .findAllByType(Text)
+      .filter(n => n.props.numberOfLines === 1)
+      .map(n => n.props.children);
+    expect(texts).toEqual([
+      'Pilhas',
+      'Estruturas de dados · Entender um conceito',
+    ]);
+  });
+
+  it('asks for the agent first on a new chat and sends the pick', async () => {
+    const pickSubject = jest.fn();
+    await render({canPickSubject: true, canPickScenario: false, pickSubject});
+    const choices = tree.root
+      .findAllByType(TouchableOpacity)
+      .filter(b => b.props.accessibilityRole === 'button')
+      .map(b => b.props.accessibilityLabel);
+    expect(choices).toEqual(
+      expect.arrayContaining([
+        'Fundamentos',
+        'Estruturas de dados',
+        'Algoritmos',
+        'Recursão e programação dinâmica',
+      ]),
+    );
+    expect(choices).not.toContain('Resolver um erro');
+    act(() =>
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(b => b.props.accessibilityLabel === 'Algoritmos')!
+        .props.onPress(),
+    );
+    expect(pickSubject).toHaveBeenCalledWith('algorithms');
+  });
+
+  it('offers a chat with the agent the tutor pointed to', async () => {
+    const openSuggestedSubject = jest.fn();
+    await render({suggestedSubject: 'recursion_dp', openSuggestedSubject});
+    act(() =>
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(
+          b =>
+            b.props.accessibilityLabel ===
+            'Abrir conversa com Recursão e programação dinâmica',
+        )!
+        .props.onPress(),
+    );
+    expect(openSuggestedSubject).toHaveBeenCalled();
   });
 });

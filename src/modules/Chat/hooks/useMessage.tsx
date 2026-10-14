@@ -18,6 +18,8 @@ import {
   ChatReply,
   PICKABLE_SCENARIOS,
   pickableScenario,
+  asSubject,
+  TutorSubject,
 } from '../models/chat';
 import {
   getConversationMessages,
@@ -128,7 +130,13 @@ interface ChatContextData {
   // The scenario shown in the header: the student's pick, or the one the
   // tutor read from the conversation. '' when there is none yet.
   scenario: Pickable | '';
-  // True while a new chat can still pick a scenario.
+  // The subject agent of the conversation: the student's pick, or the one the
+  // tutor read. '' when there is none yet.
+  subject: TutorSubject | '';
+  // The agent the tutor pointed to when the question was not its subject.
+  suggestedSubject: TutorSubject | '';
+  // True while a new chat can still pick a subject, and then a scenario.
+  canPickSubject: boolean;
   canPickScenario: boolean;
   messages: Message[];
   quickReplies: string[];
@@ -141,6 +149,8 @@ interface ChatContextData {
   sendMessage: (text?: string) => Promise<void>;
   resendMessage: (failed: Message) => Promise<void>;
   pickScenario: (scenario: Pickable) => void;
+  pickSubject: (subject: TutorSubject) => void;
+  openSuggestedSubject: () => void;
   startNewConversation: () => void;
   openConversation: (conversation: ChatConversation) => Promise<void>;
 }
@@ -155,6 +165,12 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   const [scenario, setScenario] = useState<Pickable | ''>('');
   // Sent with every question of the conversation once the student picks it.
   const [picked, setPicked] = useState<Pickable | ''>('');
+  const [subject, setSubject] = useState<TutorSubject | ''>('');
+  // Sent with every question of the conversation once the student picks it.
+  const [pickedSubject, setPickedSubject] = useState<TutorSubject | ''>('');
+  const [suggestedSubject, setSuggestedSubject] = useState<TutorSubject | ''>(
+    '',
+  );
   const [messages, setMessages] = useState<Message[]>(greeting);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
@@ -229,6 +245,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         controller.signal,
         question.id,
         question.scenario,
+        question.subject,
       );
       showText(reply.answer, true);
       return reply;
@@ -243,6 +260,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         question.text,
         question.id,
         question.scenario,
+        question.subject,
       );
       if (controller.signal.aborted) {
         throw new SendAborted();
@@ -295,6 +313,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
                 question.text,
                 question.id,
                 question.scenario,
+                question.subject,
               );
 
           updateQueue(queue.current.filter(item => item.id !== question.id));
@@ -308,6 +327,10 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
             if (answered) {
               setScenario(answered);
             }
+            if (reply.subject) {
+              setSubject(reply.subject);
+            }
+            setSuggestedSubject(reply.suggestedSubject);
           }
         } catch (err) {
           const outcome = classifySendError(err);
@@ -344,6 +367,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       conversation: conversation.current,
       createdAt: Date.now(),
       ...(picked ? {scenario: picked} : {}),
+      ...(pickedSubject ? {subject: pickedSubject} : {}),
     };
     setMessages(old => [
       ...old,
@@ -356,6 +380,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     ]);
     setCurrentMessage('');
     setQuickReplies([]);
+    setSuggestedSubject('');
     updateQueue([...queue.current, question]);
 
     if (online) {
@@ -383,12 +408,30 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     setQuickReplies(starters(choice));
   };
 
+  /**
+   * The agent introduces itself, then the student picks a scenario. Every
+   * question after it carries the subject. Nothing is sent until the
+   * student writes.
+   */
+  const pickSubject = (choice: TutorSubject) => {
+    setPickedSubject(choice);
+    setSubject(choice);
+    setMessages(old => [
+      ...old,
+      textMessage(t(`chat.subject.${choice}.prompt`), TUTOR_ID),
+    ]);
+    setQuickReplies([]);
+  };
+
   const startNewConversation = () => {
     stream.current?.abort();
     showConversation(newDraftConversation());
     setTopic('');
     setScenario('');
     setPicked('');
+    setSubject('');
+    setPickedSubject('');
+    setSuggestedSubject('');
     setMessages(greeting());
     setQuickReplies([]);
     setCurrentMessage('');
@@ -404,6 +447,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       // The tutor's session keeps the scenario, so it isn't sent again.
       setScenario(pickableScenario(selected.scenario));
       setPicked('');
+      setSubject(asSubject(selected.subject));
+      setPickedSubject('');
+      setSuggestedSubject('');
       setMessages([
         ...toChatMessages(history),
         ...waitingMessages(queue.current, selected.referenceId),
@@ -414,6 +460,28 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       setLoadingConversation(false);
     }
   };
+
+  /**
+   * Opens a new chat with the agent the tutor pointed to, with the student's
+   * last question ready in the input to send again.
+   */
+  const openSuggestedSubject = () => {
+    if (!suggestedSubject) {
+      return;
+    }
+    const question =
+      [...messages].reverse().find(item => item.author.id === STUDENT_ID)
+        ?.text ?? '';
+    startNewConversation();
+    pickSubject(suggestedSubject);
+    setCurrentMessage(question);
+  };
+
+  // A new choice is offered only before the student writes anything.
+  const fresh =
+    !referenceId &&
+    !loadingResponse &&
+    !messages.some(item => item.author.id === STUDENT_ID);
 
   // A new login never sees the previous account's conversation, but gets
   // back the questions it left waiting, on the conversation they belong to.
@@ -476,8 +544,10 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         referenceId,
         topic,
         scenario,
-        canPickScenario:
-          !picked && !referenceId && messages.length === 1 && !loadingResponse,
+        subject,
+        suggestedSubject,
+        canPickSubject: fresh && !pickedSubject,
+        canPickScenario: fresh && !!pickedSubject && !picked,
         messages,
         quickReplies,
         currentMessage,
@@ -489,6 +559,8 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         sendMessage,
         resendMessage,
         pickScenario,
+        pickSubject,
+        openSuggestedSubject,
         startNewConversation,
         openConversation,
       }}>

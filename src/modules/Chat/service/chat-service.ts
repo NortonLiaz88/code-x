@@ -5,6 +5,8 @@ import {
   ChatHistoryMessage,
   ChatReply,
   TutorScenario,
+  TutorSubject,
+  asSubject,
 } from '../models/chat';
 
 const toReply = (data: any): ChatReply => ({
@@ -12,6 +14,8 @@ const toReply = (data: any): ChatReply => ({
   quickReplies: data?.quickReplies ?? [],
   topic: data?.topic ?? '',
   scenario: data?.scenario ?? '',
+  subject: asSubject(data?.subject),
+  suggestedSubject: asSubject(data?.suggestedSubject),
 });
 
 export const startChatSession = async (): Promise<string> => {
@@ -24,12 +28,14 @@ export const sendChatMessage = async (
   message: string,
   clientMessageId?: string,
   scenario?: TutorScenario,
+  subject?: TutorSubject,
 ): Promise<ChatReply> => {
   const {data} = await api.post<ChatReply>('/chat/send-message', {
     referenceId,
     message,
     clientMessageId,
     scenario,
+    subject,
   });
   return toReply(data);
 };
@@ -66,13 +72,14 @@ export const streamChatMessage = async (
   signal?: AbortSignal,
   clientMessageId?: string,
   scenario?: TutorScenario,
+  subject?: TutorSubject,
 ): Promise<ChatReply> => {
   let reply: ChatReply | null = null;
   let failed = false;
 
   await postEventStream(
     `${api.defaults.baseURL}/chat/send-message/stream`,
-    {referenceId, message, clientMessageId, scenario},
+    {referenceId, message, clientMessageId, scenario, subject},
     authHeaders(),
     ({event, data}) => {
       const payload = JSON.parse(data);
