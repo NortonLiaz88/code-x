@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {Modal, Text} from 'react-native';
+import {Modal, Share, Text} from 'react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
@@ -51,6 +51,17 @@ describe('CodeBlock', () => {
     expect(texts()).toContain('Copiado');
     act(() => jest.advanceTimersByTime(2000));
     expect(texts()).not.toContain('Copiado');
+  });
+
+  it('shares the code when the app was built without the clipboard', () => {
+    const share = jest.spyOn(Share, 'share').mockResolvedValue({} as any);
+    (Clipboard.setString as jest.Mock).mockImplementationOnce(() => {
+      throw new Error("'RNCClipboard' could not be found");
+    });
+    press('Copiar');
+    expect(share).toHaveBeenCalledWith({message: CODE});
+    expect(texts()).not.toContain('Copiado');
+    share.mockRestore();
   });
 
   it('opens the sheet from the bottom', () => {
