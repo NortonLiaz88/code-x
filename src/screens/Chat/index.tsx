@@ -19,6 +19,11 @@ import {
   ScenarioPicker,
   scenarioLabel,
 } from '../../modules/Chat/components/ScenarioPicker';
+import {
+  SubjectPicker,
+  SubjectSuggestion,
+  subjectLabel,
+} from '../../modules/Chat/components/SubjectPicker';
 import LoadingBotResponse from '../../modules/Chat/components/LoadinBotResponse';
 import {ChatStackParamList} from '../../routes/chat.stack.routes';
 import {
@@ -42,6 +47,11 @@ export default function Chat() {
     scenario,
     canPickScenario,
     pickScenario,
+    subject,
+    suggestedSubject,
+    canPickSubject,
+    pickSubject,
+    openSuggestedSubject,
     messages,
     quickReplies,
     currentMessage,
@@ -73,6 +83,11 @@ export default function Chat() {
     });
   };
 
+  // The agent, then what the student is doing with it.
+  const subtitle = [subjectLabel(subject), scenarioLabel(scenario)]
+    .filter(Boolean)
+    .join(' · ');
+
   const flatList = React.useRef<any>(null);
   // Jump to the newest message without an animated scroll.
   const scrollToEnd = () => flatList?.current?.scrollToEnd({animated: false});
@@ -93,10 +108,8 @@ export default function Chat() {
             <HeaderTitle numberOfLines={1}>
               {topic || t('chat.title')}
             </HeaderTitle>
-            {!!scenario && (
-              <HeaderSubtitle numberOfLines={1}>
-                {scenarioLabel(scenario)}
-              </HeaderSubtitle>
+            {!!subtitle && (
+              <HeaderSubtitle numberOfLines={1}>{subtitle}</HeaderSubtitle>
             )}
           </HeaderText>
           <HeaderActions>
@@ -134,11 +147,21 @@ export default function Chat() {
         />
 
         <View style={{justifyContent: 'flex-end', marginTop: 8}}>
-          {canPickScenario ? (
+          {canPickSubject ? (
+            <SubjectPicker onPick={pickSubject} />
+          ) : canPickScenario ? (
             <ScenarioPicker onPick={pickScenario} />
           ) : (
             !loadingResponse && (
-              <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+              <>
+                {!!suggestedSubject && (
+                  <SubjectSuggestion
+                    subject={suggestedSubject}
+                    onPress={openSuggestedSubject}
+                  />
+                )}
+                <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+              </>
             )
           )}
           <InputMessage

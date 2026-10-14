@@ -181,6 +181,31 @@ const ptBR = {
       starterLoops: 'Laços de repetição',
       starterFunctions: 'Funções',
     },
+    subject: {
+      pick: 'Com qual agente você quer estudar?',
+      open: 'Abrir conversa com {{subject}}',
+      fundamentals: {
+        label: 'Fundamentos',
+        hint: 'Variáveis, condições, laços e funções',
+        prompt: 'Sou o agente de Fundamentos. O que você quer fazer?',
+      },
+      data_structures: {
+        label: 'Estruturas de dados',
+        hint: 'Listas, pilhas, filas, árvores e grafos',
+        prompt: 'Sou o agente de Estruturas de dados. O que você quer fazer?',
+      },
+      algorithms: {
+        label: 'Algoritmos',
+        hint: 'Busca, ordenação e complexidade',
+        prompt: 'Sou o agente de Algoritmos. O que você quer fazer?',
+      },
+      recursion_dp: {
+        label: 'Recursão e programação dinâmica',
+        hint: 'Recursão, memoização e tabelas',
+        prompt:
+          'Sou o agente de Recursão e programação dinâmica. O que você quer fazer?',
+      },
+    },
     code: {
       title: 'Código',
       copy: 'Copiar',

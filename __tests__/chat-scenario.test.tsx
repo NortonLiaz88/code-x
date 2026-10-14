@@ -22,6 +22,8 @@ const reply = (scenario: ChatReply['scenario']): ChatReply => ({
   quickReplies: [],
   topic: 'Variáveis',
   scenario,
+  subject: '',
+  suggestedSubject: '',
 });
 
 let chat: ReturnType<typeof useChatProvider>;
@@ -54,6 +56,7 @@ describe('chat scenarios', () => {
 
   it('offers the picker on a new chat, then asks for what the pick needs', async () => {
     await mount();
+    act(() => chat.pickSubject('fundamentals'));
     expect(chat.canPickScenario).toBe(true);
     expect(chat.scenario).toBe('');
 
@@ -108,6 +111,8 @@ describe('chat scenarios', () => {
     act(() => chat.startNewConversation());
 
     expect(chat.scenario).toBe('');
+    expect(chat.canPickSubject).toBe(true);
+    act(() => chat.pickSubject('fundamentals'));
     expect(chat.canPickScenario).toBe(true);
 
     await act(() => chat.sendMessage('oi'));

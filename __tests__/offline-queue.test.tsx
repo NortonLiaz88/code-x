@@ -27,6 +27,8 @@ const reply = {
   quickReplies: ['push'],
   topic: '',
   scenario: '' as const,
+  subject: '' as const,
+  suggestedSubject: '' as const,
 };
 const networkError = () => new Error('Network error');
 
