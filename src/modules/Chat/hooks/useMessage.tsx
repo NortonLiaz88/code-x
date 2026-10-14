@@ -12,7 +12,13 @@ import uuid from 'react-native-uuid';
 
 import {Message, MessageStatus, MessageType} from '../../../models/message';
 import {useAuthProvider} from '../../Auth/hooks/use-auth';
-import {ChatConversation, ChatHistoryMessage, ChatReply} from '../models/chat';
+import {
+  ChatConversation,
+  ChatHistoryMessage,
+  ChatReply,
+  PICKABLE_SCENARIOS,
+  pickableScenario,
+} from '../models/chat';
 import {
   getConversationMessages,
   sendChatMessage,
@@ -56,6 +62,18 @@ const textMessage = (
 });
 
 const greeting = (): Message[] => [textMessage(GREETING, TUTOR_ID)];
+
+type Pickable = (typeof PICKABLE_SCENARIOS)[number];
+
+// Subjects offered as quick replies after "understand a concept" or "practise".
+const starters = (scenario: Pickable): string[] =>
+  scenario === 'concept' || scenario === 'practice'
+    ? [
+        t('chat.scenario.starterVariables'),
+        t('chat.scenario.starterLoops'),
+        t('chat.scenario.starterFunctions'),
+      ]
+    : [];
 
 /** Messages from GET /chat/sessions/:id/messages, as the chat shows them. */
 export const toChatMessages = (history: ChatHistoryMessage[]): Message[] =>
@@ -107,6 +125,11 @@ interface ChatProviderProps {
 interface ChatContextData {
   referenceId: string | null;
   topic: string;
+  // The scenario shown in the header: the student's pick, or the one the
+  // tutor read from the conversation. '' when there is none yet.
+  scenario: Pickable | '';
+  // True while a new chat can still pick a scenario.
+  canPickScenario: boolean;
   messages: Message[];
   quickReplies: string[];
   currentMessage: string;
@@ -117,6 +140,7 @@ interface ChatContextData {
   setCurrentMessage: (value: string) => void;
   sendMessage: (text?: string) => Promise<void>;
   resendMessage: (failed: Message) => Promise<void>;
+  pickScenario: (scenario: Pickable) => void;
   startNewConversation: () => void;
   openConversation: (conversation: ChatConversation) => Promise<void>;
 }
@@ -128,6 +152,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 }: ChatProviderProps) => {
   const [referenceId, setReferenceId] = useState<string | null>(null);
   const [topic, setTopic] = useState('');
+  const [scenario, setScenario] = useState<Pickable | ''>('');
+  // Sent with every question of the conversation once the student picks it.
+  const [picked, setPicked] = useState<Pickable | ''>('');
   const [messages, setMessages] = useState<Message[]>(greeting);
   const [quickReplies, setQuickReplies] = useState<string[]>([]);
   const [currentMessage, setCurrentMessage] = useState('');
@@ -201,6 +228,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         text => showText(buffer.push(text)),
         controller.signal,
         question.id,
+        question.scenario,
       );
       showText(reply.answer, true);
       return reply;
@@ -210,7 +238,12 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       }
       setMessages(old => old.filter(item => item.id !== tutorMessage.id));
       setWaitingForTutor(true);
-      const reply = await sendChatMessage(id, question.text, question.id);
+      const reply = await sendChatMessage(
+        id,
+        question.text,
+        question.id,
+        question.scenario,
+      );
       if (controller.signal.aborted) {
         throw new SendAborted();
       }
@@ -257,7 +290,12 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
           const reply = onScreen
             ? await askTutor(id, question)
-            : await sendChatMessage(id, question.text, question.id);
+            : await sendChatMessage(
+                id,
+                question.text,
+                question.id,
+                question.scenario,
+              );
 
           updateQueue(queue.current.filter(item => item.id !== question.id));
           if (conversation.current === id) {
@@ -265,6 +303,10 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
             setQuickReplies(reply.quickReplies);
             if (reply.topic) {
               setTopic(current => current || reply.topic);
+            }
+            const answered = pickableScenario(reply.scenario);
+            if (answered) {
+              setScenario(answered);
             }
           }
         } catch (err) {
@@ -301,6 +343,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       text: content,
       conversation: conversation.current,
       createdAt: Date.now(),
+      ...(picked ? {scenario: picked} : {}),
     };
     setMessages(old => [
       ...old,
@@ -325,10 +368,27 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     await sendMessage(failed.text);
   };
 
+  /**
+   * The tutor asks for what that scenario needs (a concept, code, an error,
+   * an exercise statement), and every question after it carries the pick.
+   * Nothing is sent until the student writes.
+   */
+  const pickScenario = (choice: Pickable) => {
+    setPicked(choice);
+    setScenario(choice);
+    setMessages(old => [
+      ...old,
+      textMessage(t(`chat.scenario.${choice}.prompt`), TUTOR_ID),
+    ]);
+    setQuickReplies(starters(choice));
+  };
+
   const startNewConversation = () => {
     stream.current?.abort();
     showConversation(newDraftConversation());
     setTopic('');
+    setScenario('');
+    setPicked('');
     setMessages(greeting());
     setQuickReplies([]);
     setCurrentMessage('');
@@ -341,6 +401,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       stream.current?.abort();
       showConversation(selected.referenceId);
       setTopic(selected.topic);
+      // The tutor's session keeps the scenario, so it isn't sent again.
+      setScenario(pickableScenario(selected.scenario));
+      setPicked('');
       setMessages([
         ...toChatMessages(history),
         ...waitingMessages(queue.current, selected.referenceId),
@@ -412,6 +475,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       value={{
         referenceId,
         topic,
+        scenario,
+        canPickScenario:
+          !picked && !referenceId && messages.length === 1 && !loadingResponse,
         messages,
         quickReplies,
         currentMessage,
@@ -422,6 +488,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         setCurrentMessage,
         sendMessage,
         resendMessage,
+        pickScenario,
         startNewConversation,
         openConversation,
       }}>

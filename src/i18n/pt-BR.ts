@@ -152,6 +152,35 @@ const ptBR = {
     newConversationDraft: 'O texto que você está escrevendo será apagado.',
     newConversationConfirm: 'Começar',
     codeBlock: 'Bloco de código',
+    // The same five choices open every new chat, so the tutor is predictable.
+    scenario: {
+      pick: 'O que você quer fazer?',
+      concept: {
+        label: 'Entender um conceito',
+        prompt:
+          'Qual conceito você quer entender? Escreva o nome ou escolha um abaixo.',
+      },
+      read_code: {
+        label: 'Entender um código',
+        prompt: 'Cole o código que você quer entender.',
+      },
+      fix_error: {
+        label: 'Resolver um erro',
+        prompt: 'Cole o código e a mensagem de erro que apareceu.',
+      },
+      plan: {
+        label: 'Planejar um exercício',
+        prompt: 'Cole o enunciado do exercício.',
+      },
+      practice: {
+        label: 'Praticar',
+        prompt:
+          'Sobre qual assunto você quer praticar? Escreva o nome ou escolha um abaixo.',
+      },
+      starterVariables: 'Variáveis',
+      starterLoops: 'Laços de repetição',
+      starterFunctions: 'Funções',
+    },
     code: {
       title: 'Código',
       copy: 'Copiar',

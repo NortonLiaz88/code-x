@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import uuid from 'react-native-uuid';
 
 import {StreamHttpError} from '../service/event-stream';
+import {TutorScenario} from '../models/chat';
 
 /**
  * A question the tutor has not answered yet. It stays on the phone until the
@@ -15,6 +16,8 @@ export interface QueuedQuestion {
   // was started offline and has no session yet.
   conversation: string;
   createdAt: number;
+  // The scenario the student picked for the conversation, if any.
+  scenario?: TutorScenario;
 }
 
 const DRAFT_PREFIX = 'draft:';
