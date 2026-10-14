@@ -1,14 +1,36 @@
+/**
+ * What the student wants to do, so the tutor answers the right way (see the
+ * tutor's src/infra/llm/scenarios.py). The student picks one of the first
+ * five; the tutor uses `general` for anything else.
+ */
+export const PICKABLE_SCENARIOS = [
+  'concept',
+  'read_code',
+  'fix_error',
+  'plan',
+  'practice',
+] as const;
+export type TutorScenario = (typeof PICKABLE_SCENARIOS)[number] | 'general';
+
+/** A scenario the app knows, or '' (also for `general`, which shows no label). */
+export const pickableScenario = (
+  value: unknown,
+): (typeof PICKABLE_SCENARIOS)[number] | '' =>
+  PICKABLE_SCENARIOS.includes(value as any) ? (value as any) : '';
+
 /** Reply to POST /chat/send-message. */
 export interface ChatReply {
   answer: string;
   quickReplies: string[];
   topic: string;
+  scenario: TutorScenario | '';
 }
 
 /** One row of GET /chat/sessions. */
 export interface ChatConversation {
   referenceId: string;
   topic: string;
+  scenario?: TutorScenario | '';
   createdAt: string;
   lastMessageAt: string;
 }

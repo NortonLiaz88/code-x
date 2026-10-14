@@ -22,7 +22,12 @@ jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
 jest.mock('../src/modules/Chat/service/chat-service');
 
 const service = chatService as jest.Mocked<typeof chatService>;
-const reply = {answer: 'Uma pilha é LIFO.', quickReplies: ['push'], topic: ''};
+const reply = {
+  answer: 'Uma pilha é LIFO.',
+  quickReplies: ['push'],
+  topic: '',
+  scenario: '' as const,
+};
 const networkError = () => new Error('Network error');
 
 let connectionListener: (state: object) => void = () => {};

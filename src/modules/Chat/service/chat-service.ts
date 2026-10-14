@@ -1,6 +1,18 @@
 import api from '../../../services/api';
 import {postEventStream} from './event-stream';
-import {ChatConversation, ChatHistoryMessage, ChatReply} from '../models/chat';
+import {
+  ChatConversation,
+  ChatHistoryMessage,
+  ChatReply,
+  TutorScenario,
+} from '../models/chat';
+
+const toReply = (data: any): ChatReply => ({
+  answer: data?.answer ?? '',
+  quickReplies: data?.quickReplies ?? [],
+  topic: data?.topic ?? '',
+  scenario: data?.scenario ?? '',
+});
 
 export const startChatSession = async (): Promise<string> => {
   const {data} = await api.post('/chat/start-session');
@@ -11,17 +23,15 @@ export const sendChatMessage = async (
   referenceId: string,
   message: string,
   clientMessageId?: string,
+  scenario?: TutorScenario,
 ): Promise<ChatReply> => {
   const {data} = await api.post<ChatReply>('/chat/send-message', {
     referenceId,
     message,
     clientMessageId,
+    scenario,
   });
-  return {
-    answer: data?.answer ?? '',
-    quickReplies: data?.quickReplies ?? [],
-    topic: data?.topic ?? '',
-  };
+  return toReply(data);
 };
 
 export const listConversations = async (): Promise<ChatConversation[]> => {
@@ -55,24 +65,21 @@ export const streamChatMessage = async (
   onText: (text: string) => void,
   signal?: AbortSignal,
   clientMessageId?: string,
+  scenario?: TutorScenario,
 ): Promise<ChatReply> => {
   let reply: ChatReply | null = null;
   let failed = false;
 
   await postEventStream(
     `${api.defaults.baseURL}/chat/send-message/stream`,
-    {referenceId, message, clientMessageId},
+    {referenceId, message, clientMessageId, scenario},
     authHeaders(),
     ({event, data}) => {
       const payload = JSON.parse(data);
       if (event === 'delta') {
         onText(payload.text ?? '');
       } else if (event === 'done') {
-        reply = {
-          answer: payload.answer ?? '',
-          quickReplies: payload.quickReplies ?? [],
-          topic: payload.topic ?? '',
-        };
+        reply = toReply(payload);
       } else if (event === 'error') {
         failed = true;
       }

@@ -15,12 +15,18 @@ import {useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {MessageHandler} from '../../modules/Chat/components/MessageHandler';
 import {InputMessage} from '../../modules/Chat/components/InputMessage';
 import {QuickReplies} from '../../modules/Chat/components/QuickReplies';
+import {
+  ScenarioPicker,
+  scenarioLabel,
+} from '../../modules/Chat/components/ScenarioPicker';
 import LoadingBotResponse from '../../modules/Chat/components/LoadinBotResponse';
 import {ChatStackParamList} from '../../routes/chat.stack.routes';
 import {
   AvatarWrapper,
   ChatWrapper,
   HeaderActions,
+  HeaderSubtitle,
+  HeaderText,
   HeaderTitle,
   HeaderWrapper,
   OfflineNotice,
@@ -33,6 +39,9 @@ export default function Chat() {
     useNavigation<NativeStackNavigationProp<ChatStackParamList>>();
   const {
     topic,
+    scenario,
+    canPickScenario,
+    pickScenario,
     messages,
     quickReplies,
     currentMessage,
@@ -80,9 +89,16 @@ export default function Chat() {
               source={require('../../assets/images/chat/avatar.png')}
             />
           </AvatarWrapper>
-          <HeaderTitle numberOfLines={1}>
-            {topic || t('chat.title')}
-          </HeaderTitle>
+          <HeaderText>
+            <HeaderTitle numberOfLines={1}>
+              {topic || t('chat.title')}
+            </HeaderTitle>
+            {!!scenario && (
+              <HeaderSubtitle numberOfLines={1}>
+                {scenarioLabel(scenario)}
+              </HeaderSubtitle>
+            )}
+          </HeaderText>
           <HeaderActions>
             <TouchableOpacity
               accessibilityRole="button"
@@ -118,8 +134,12 @@ export default function Chat() {
         />
 
         <View style={{justifyContent: 'flex-end', marginTop: 8}}>
-          {!loadingResponse && (
-            <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+          {canPickScenario ? (
+            <ScenarioPicker onPick={pickScenario} />
+          ) : (
+            !loadingResponse && (
+              <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+            )
           )}
           <InputMessage
             currentMessage={currentMessage}

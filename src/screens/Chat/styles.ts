@@ -29,9 +29,13 @@ export const SizedBox = styled.View`
   height: 40px;
 `;
 
-export const HeaderTitle = styled.Text`
+export const HeaderText = styled.View`
   flex: 1;
   margin: 0 12px;
+  align-items: center;
+`;
+
+export const HeaderTitle = styled.Text`
   color: #fff;
   font-family: 'Nunito-Bold';
 
@@ -39,6 +43,14 @@ export const HeaderTitle = styled.Text`
   font-size: 20px;
   line-height: 22px;
   letter-spacing: 1px;
+`;
+
+// What the student came to do, under the conversation's title.
+export const HeaderSubtitle = styled.Text`
+  margin-top: 2px;
+  color: #fff;
+  font-family: 'Nunito-Regular';
+  font-size: 13px;
 `;
 
 export const MessageList = styled.FlatList`

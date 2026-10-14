@@ -102,4 +102,38 @@ describe('Chat new conversation button', () => {
     await render({topic: 'Filas'});
     expect(header()).toBe('Filas');
   });
+
+  it('shows the five scenarios on a new chat and sends the pick', async () => {
+    const pickScenario = jest.fn();
+    await render({canPickScenario: true, pickScenario});
+    const choices = tree.root
+      .findAllByType(TouchableOpacity)
+      .filter(b => b.props.accessibilityRole === 'button')
+      .map(b => b.props.accessibilityLabel);
+    expect(choices).toEqual(
+      expect.arrayContaining([
+        'Entender um conceito',
+        'Entender um código',
+        'Resolver um erro',
+        'Planejar um exercício',
+        'Praticar',
+      ]),
+    );
+    act(() =>
+      tree.root
+        .findAllByType(TouchableOpacity)
+        .find(b => b.props.accessibilityLabel === 'Resolver um erro')!
+        .props.onPress(),
+    );
+    expect(pickScenario).toHaveBeenCalledWith('fix_error');
+  });
+
+  it('names the scenario under the title', async () => {
+    await render({topic: 'Variáveis', scenario: 'fix_error'});
+    const texts = tree.root
+      .findAllByType(Text)
+      .filter(n => n.props.numberOfLines === 1)
+      .map(n => n.props.children);
+    expect(texts).toEqual(['Variáveis', 'Resolver um erro']);
+  });
 });
