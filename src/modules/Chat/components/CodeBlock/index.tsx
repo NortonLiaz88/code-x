@@ -4,17 +4,33 @@ import {
   Modal,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
 import {Copy, CopySuccess, Maximize4} from 'iconsax-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {t} from '../../../../i18n';
 
 const COPIED_MS = 2000;
+
+/**
+ * The clipboard module throws as soon as it is imported when the installed
+ * app was built without it, which took the whole chat down. Loading it on
+ * first use keeps the chat working; without it, Copy opens the share sheet.
+ */
+function copyToClipboard(text: string): boolean {
+  try {
+    const lib = require('@react-native-clipboard/clipboard');
+    (lib.default ?? lib).setString(text);
+    return true;
+  } catch {
+    Share.share({message: text});
+    return false;
+  }
+}
 
 /** Copies the code and says so for a moment, on screen and to TalkBack. */
 function useCopy(code: string) {
@@ -23,7 +39,9 @@ function useCopy(code: string) {
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const copy = () => {
-    Clipboard.setString(code);
+    if (!copyToClipboard(code)) {
+      return;
+    }
     setCopied(true);
     AccessibilityInfo.announceForAccessibility(t('chat.code.copied'));
     clearTimeout(timer.current);
