@@ -1,9 +1,10 @@
 import React, {useState} from 'react';
-import {Alert, Share} from 'react-native';
+import {Share} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 
 import DefaultButton from '../../../../components/DefaultButton';
+import {useConfirmDialog} from '../../../../components/ConfirmDialog';
 import {useAuthProvider} from '../../../Auth/hooks/use-auth';
 import {deleteMyAccount, exportMyData} from '../../service/privacy-service';
 import {Buttons, Note, SectionTitle, Wrapper} from './styles';
@@ -24,8 +25,19 @@ export const PrivacySettings: React.FC = () => {
   const {logout} = useAuthProvider();
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const {confirm: ask, dialog} = useConfirmDialog();
 
-  const onExport = async () => {
+  // Every action here asks first (a speed bump): a clear question, what
+  // will happen, and a button named after the action, never just "OK".
+  const confirm = (
+    title: string,
+    message: string,
+    confirmText: string,
+    onConfirm: () => void,
+    destructive = false,
+  ) => ask({title, message, confirmText, onConfirm, destructive});
+
+  const exportData = async () => {
     setExporting(true);
     try {
       const json = await exportMyData();
@@ -37,24 +49,41 @@ export const PrivacySettings: React.FC = () => {
     }
   };
 
+  const deleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await deleteMyAccount();
+      await logout();
+    } catch (err) {
+      setDeleting(false);
+      showError(err);
+    }
+  };
+
+  const onExport = () =>
+    confirm(
+      t('privacy.exportConfirmTitle'),
+      t('privacy.exportConfirmMessage'),
+      t('privacy.exportConfirm'),
+      exportData,
+    );
+
+  const onSignOut = () =>
+    confirm(
+      t('privacy.signOutTitle'),
+      t('privacy.signOutMessage'),
+      t('privacy.signOutConfirm'),
+      logout,
+    );
+
   const onDelete = () =>
-    Alert.alert(t('privacy.deleteTitle'), t('privacy.deleteMessage'), [
-      {text: t('common.cancel'), style: 'cancel'},
-      {
-        text: t('privacy.deleteConfirm'),
-        style: 'destructive',
-        onPress: async () => {
-          setDeleting(true);
-          try {
-            await deleteMyAccount();
-            await logout();
-          } catch (err) {
-            setDeleting(false);
-            showError(err);
-          }
-        },
-      },
-    ]);
+    confirm(
+      t('privacy.deleteTitle'),
+      t('privacy.deleteMessage'),
+      t('privacy.deleteConfirm'),
+      deleteAccount,
+      true,
+    );
 
   return (
     <Wrapper>
@@ -76,7 +105,7 @@ export const PrivacySettings: React.FC = () => {
         <DefaultButton
           title={t('privacy.signOut')}
           type={'SECONDARY'}
-          onPress={logout}
+          onPress={onSignOut}
         />
         <DefaultButton
           title={t('privacy.delete')}
@@ -86,6 +115,7 @@ export const PrivacySettings: React.FC = () => {
           onPress={onDelete}
         />
       </Buttons>
+      {dialog}
     </Wrapper>
   );
 };

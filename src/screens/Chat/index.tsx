@@ -26,6 +26,7 @@ import {
   OfflineNotice,
 } from './styles';
 import {t} from '../../i18n';
+import {useConfirmDialog} from '../../components/ConfirmDialog';
 
 export default function Chat() {
   const navigation =
@@ -42,6 +43,26 @@ export default function Chat() {
     sendMessage,
     startNewConversation,
   } = useChatProvider();
+  const {confirm, dialog} = useConfirmDialog();
+
+  // Ask before leaving a conversation that has something in it; an empty
+  // one (only the greeting) starts over right away.
+  const confirmNewConversation = () => {
+    const hasDraft = currentMessage.trim().length > 0;
+    if (messages.length <= 1 && !hasDraft) {
+      startNewConversation();
+      return;
+    }
+    const message = hasDraft
+      ? `${t('chat.newConversationMessage')} ${t('chat.newConversationDraft')}`
+      : t('chat.newConversationMessage');
+    confirm({
+      title: t('chat.newConversationTitle'),
+      message,
+      confirmText: t('chat.newConversationConfirm'),
+      onConfirm: startNewConversation,
+    });
+  };
 
   const flatList = React.useRef<any>(null);
   // Jump to the newest message without an animated scroll.
@@ -60,7 +81,7 @@ export default function Chat() {
             />
           </AvatarWrapper>
           <HeaderTitle numberOfLines={1}>
-            {topic || t('chat.tutor')}
+            {topic || t('chat.title')}
           </HeaderTitle>
           <HeaderActions>
             <TouchableOpacity
@@ -73,7 +94,7 @@ export default function Chat() {
               accessibilityRole="button"
               accessibilityLabel={t('chat.newConversation')}
               disabled={loadingResponse}
-              onPress={startNewConversation}>
+              onPress={confirmNewConversation}>
               <MessageAdd color="#fff" size={28} />
             </TouchableOpacity>
           </HeaderActions>
@@ -109,6 +130,7 @@ export default function Chat() {
           />
         </View>
       </ChatWrapper>
+      {dialog}
     </KeyboardAvoidingView>
   );
 }

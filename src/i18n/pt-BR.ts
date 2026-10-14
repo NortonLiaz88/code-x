@@ -116,7 +116,14 @@ const ptBR = {
     policy: 'Política de privacidade',
     export: 'Baixar meus dados',
     exportTitle: 'Meus dados do CodeX',
+    exportConfirmTitle: 'Baixar seus dados?',
+    exportConfirmMessage:
+      'Vamos juntar seu perfil, suas respostas e suas conversas com o tutor em um arquivo. Depois você escolhe onde salvar ou com quem compartilhar.',
+    exportConfirm: 'Baixar',
     signOut: 'Sair da conta',
+    signOutTitle: 'Sair da conta?',
+    signOutMessage: 'Para voltar, entre de novo com seu e-mail e sua senha.',
+    signOutConfirm: 'Sair',
     delete: 'Apagar minha conta',
     deleteTitle: 'Apagar sua conta?',
     deleteMessage:
@@ -127,7 +134,8 @@ const ptBR = {
     deleteFailed: 'Não foi possível apagar a conta.',
   },
   chat: {
-    tutor: 'Tutor',
+    // Until the tutor names the subject, the header just says Chat.
+    title: 'Chat',
     greeting: 'Olá! Eu sou o seu tutor de programação. Escreva a sua dúvida.',
     placeholder: 'Escreva sua dúvida',
     send: 'Enviar',
@@ -138,6 +146,11 @@ const ptBR = {
     answering: 'O tutor está respondendo…',
     history: 'Conversas anteriores',
     newConversation: 'Nova conversa',
+    newConversationTitle: 'Começar uma conversa nova?',
+    newConversationMessage:
+      'A conversa atual fica salva no histórico, no botão do relógio.',
+    newConversationDraft: 'O texto que você está escrevendo será apagado.',
+    newConversationConfirm: 'Começar',
     codeBlock: 'Bloco de código',
   },
   chatHistory: {
