@@ -2,6 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {TextInput, TextInputProps} from 'react-native-paper';
 import {LabelWrapper, MessageHelper} from './styles';
 import {View} from 'react-native-animatable';
+import {Fade} from '../Fade';
 
 interface DefaultInputProps extends TextInputProps {
   customLabel?: string;
@@ -83,9 +84,9 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
         }
         {...rest}
       />
-      {isError && !!messageError && (
+      <Fade visible={isError && !!messageError}>
         <MessageHelper isError>{messageError}</MessageHelper>
-      )}
+      </Fade>
     </View>
   );
 };
