@@ -86,14 +86,19 @@ def read_video(path, fps):
     if not cap.isOpened():
         sys.exit(f'Could not open video: {path}')
     src_fps = cap.get(cv2.CAP_PROP_FPS) or 30
-    step = max(1, round(src_fps / fps))
+    # Phone recordings have a variable frame rate: each frame's own timestamp
+    # is the time, and frames are sampled by time, not by count.
+    next_t = 0.0
     i = 0
     while True:
         ok, frame = cap.read()
         if not ok:
             break
-        if i % step == 0:
-            yield i / src_fps, frame
+        ms = cap.get(cv2.CAP_PROP_POS_MSEC)
+        t = ms / 1000 if ms > 0 or i == 0 else i / src_fps
+        if t >= next_t:
+            yield t, frame
+            next_t = t + 1 / fps - 0.5 / src_fps
         i += 1
     cap.release()
 
@@ -133,7 +138,9 @@ def analyze(frames, video, args):
     prev = None
     still_since = None
     small_since = None
+    small_last = None
     small_flagged = False
+    pending = None   # a new screen state still moving into place
     last_t = 0.0
 
     for item in frames:
@@ -149,16 +156,22 @@ def analyze(frames, video, args):
         elif events and events[-1]['kind'] == 'blank' and is_blank(work):
             events[-1]['end'] = t
 
+        settled = True
         if prev is not None and video:
             _, _, area = diff(work, prev)
             moving = area > 0.0002
+            # A spinner or a pulse in a corner doesn't stop a screen state.
+            settled = area < 0.03
             # Nothing moves at all.
             if not moving:
                 still_since = still_since if still_since is not None else t
             else:
                 still_since = None
             # Only a small area moves (spinner, blinking cursor, animation).
+            # A pulse slows at its brightest and dimmest, so short pauses
+            # don't end it.
             if moving and area < 0.03:
+                small_last = t
                 if small_since is None:
                     small_since, small_flagged = t, False
                 elif not small_flagged and t - small_since >= args.stuck_seconds:
@@ -167,7 +180,7 @@ def analyze(frames, video, args):
                     small_flagged = True
                 elif small_flagged:
                     events[-1]['end'] = t
-            else:
+            elif moving or small_last is None or t - small_last > 1:
                 small_since = None
         prev = work
 
@@ -176,10 +189,21 @@ def analyze(frames, video, args):
         else:
             change, box, _ = diff(work, last_key['work'])
             if change < args.change:
+                pending = None
                 continue
-        keys.append({'t': t, 'frame': frame, 'work': work, 'change': change,
-                     'box': scale_box(box, frame, work, args.status_bar), 'name': name})
+        key = {'t': t, 'frame': frame, 'work': work, 'change': change,
+               'box': scale_box(box, frame, work, args.status_bar), 'name': name}
+        # Keep a new state once it stops moving, not half way through its
+        # animation or a scroll.
+        if not settled:
+            pending = key
+            continue
+        pending = None
+        keys.append(key)
         last_key = keys[-1]
+
+    if pending is not None:
+        keys.append(pending)
 
     if video and still_since is not None and last_t - still_since >= 5:
         events.append({'kind': 'frozen', 'start': still_since, 'end': last_t,
