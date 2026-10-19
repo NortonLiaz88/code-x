@@ -65,16 +65,20 @@ const textMessage = (
 
 const greeting = (): Message[] => [textMessage(GREETING, TUTOR_ID)];
 
+// A tapped choice (agent or scenario), shown as the student's own message.
+// It stays on the phone: only typed questions go to the tutor.
+const choiceMessage = (label: string): Message =>
+  textMessage(label, STUDENT_ID, MessageStatus.Sended);
+
 type Pickable = (typeof PICKABLE_SCENARIOS)[number];
 
-// Subjects offered as quick replies after "understand a concept" or "practise".
-const starters = (scenario: Pickable): string[] =>
+// Topics of the agent offered as quick replies after "understand a concept"
+// or "practise". Without a picked agent, the fundamentals ones.
+const starters = (scenario: Pickable, subject: TutorSubject | ''): string[] =>
   scenario === 'concept' || scenario === 'practice'
-    ? [
-        t('chat.scenario.starterVariables'),
-        t('chat.scenario.starterLoops'),
-        t('chat.scenario.starterFunctions'),
-      ]
+    ? [1, 2, 3].map(n =>
+        t(`chat.subject.${subject || 'fundamentals'}.starter${n}` as any),
+      )
     : [];
 
 /** Messages from GET /chat/sessions/:id/messages, as the chat shows them. */
@@ -165,6 +169,8 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   const [scenario, setScenario] = useState<Pickable | ''>('');
   // Sent with every question of the conversation once the student picks it.
   const [picked, setPicked] = useState<Pickable | ''>('');
+  // True once the conversation has a question; the pickers go away then.
+  const [asked, setAsked] = useState(false);
   const [subject, setSubject] = useState<TutorSubject | ''>('');
   // Sent with every question of the conversation once the student picks it.
   const [pickedSubject, setPickedSubject] = useState<TutorSubject | ''>('');
@@ -381,6 +387,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     setCurrentMessage('');
     setQuickReplies([]);
     setSuggestedSubject('');
+    setAsked(true);
     updateQueue([...queue.current, question]);
 
     if (online) {
@@ -403,9 +410,10 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     setScenario(choice);
     setMessages(old => [
       ...old,
+      choiceMessage(t(`chat.scenario.${choice}.label`)),
       textMessage(t(`chat.scenario.${choice}.prompt`), TUTOR_ID),
     ]);
-    setQuickReplies(starters(choice));
+    setQuickReplies(starters(choice, pickedSubject));
   };
 
   /**
@@ -418,6 +426,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     setSubject(choice);
     setMessages(old => [
       ...old,
+      choiceMessage(t(`chat.subject.${choice}.label`)),
       textMessage(t(`chat.subject.${choice}.prompt`), TUTOR_ID),
     ]);
     setQuickReplies([]);
@@ -429,6 +438,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     setTopic('');
     setScenario('');
     setPicked('');
+    setAsked(false);
     setSubject('');
     setPickedSubject('');
     setSuggestedSubject('');
@@ -478,10 +488,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   };
 
   // A new choice is offered only before the student writes anything.
-  const fresh =
-    !referenceId &&
-    !loadingResponse &&
-    !messages.some(item => item.author.id === STUDENT_ID);
+  const fresh = !referenceId && !loadingResponse && !asked;
 
   // A new login never sees the previous account's conversation, but gets
   // back the questions it left waiting, on the conversation they belong to.
@@ -509,6 +516,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         return;
       }
       showConversation(last);
+      setAsked(true);
       setMessages([
         ...(history.length ? toChatMessages(history) : greeting()),
         ...waitingMessages(saved, last),

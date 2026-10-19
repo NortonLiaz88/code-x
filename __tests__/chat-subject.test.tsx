@@ -127,4 +127,27 @@ describe('chat subject agents', () => {
     expect(chat.subject).toBe('');
     expect(chat.canPickSubject).toBe(true);
   });
+
+  it("shows the student's picks as their own messages", async () => {
+    await mount();
+    act(() => chat.pickSubject('algorithms'));
+    act(() => chat.pickScenario('concept'));
+
+    expect(
+      chat.messages.filter(m => m.author.id === 'student').map(m => m.text),
+    ).toEqual(['Algoritmos', 'Entender um conceito']);
+    expect(service.startChatSession).not.toHaveBeenCalled();
+  });
+
+  it("offers the agent's own topics as quick replies", async () => {
+    await mount();
+    act(() => chat.pickSubject('recursion_dp'));
+    act(() => chat.pickScenario('concept'));
+
+    expect(chat.quickReplies).toEqual([
+      'Recursão',
+      'Memoização',
+      'Programação dinâmica',
+    ]);
+  });
 });
