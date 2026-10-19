@@ -177,9 +177,6 @@ const ptBR = {
         prompt:
           'Sobre qual assunto você quer praticar? Escreva o nome ou escolha um abaixo.',
       },
-      starterVariables: 'Variáveis',
-      starterLoops: 'Laços de repetição',
-      starterFunctions: 'Funções',
     },
     subject: {
       pick: 'Com qual agente você quer estudar?',
@@ -188,22 +185,34 @@ const ptBR = {
         label: 'Fundamentos',
         hint: 'Variáveis, condições, laços e funções',
         prompt: 'Sou o agente de Fundamentos. O que você quer fazer?',
+        starter1: 'Variáveis',
+        starter2: 'Laços de repetição',
+        starter3: 'Funções',
       },
       data_structures: {
         label: 'Estruturas de dados',
         hint: 'Listas, pilhas, filas, árvores e grafos',
         prompt: 'Sou o agente de Estruturas de dados. O que você quer fazer?',
+        starter1: 'Listas',
+        starter2: 'Pilhas e filas',
+        starter3: 'Árvores',
       },
       algorithms: {
         label: 'Algoritmos',
         hint: 'Busca, ordenação e complexidade',
         prompt: 'Sou o agente de Algoritmos. O que você quer fazer?',
+        starter1: 'Busca binária',
+        starter2: 'Ordenação',
+        starter3: 'Complexidade (Big O)',
       },
       recursion_dp: {
         label: 'Recursão e programação dinâmica',
         hint: 'Recursão, memoização e tabelas',
         prompt:
           'Sou o agente de Recursão e programação dinâmica. O que você quer fazer?',
+        starter1: 'Recursão',
+        starter2: 'Memoização',
+        starter3: 'Programação dinâmica',
       },
     },
     code: {
