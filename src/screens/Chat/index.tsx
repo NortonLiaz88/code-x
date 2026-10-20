@@ -11,7 +11,7 @@ import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Clock, MessageAdd} from 'iconsax-react-native';
 
-import {useChatProvider} from '../../modules/Chat/hooks/useMessage';
+import {STUDENT_ID, useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {MessageHandler} from '../../modules/Chat/components/MessageHandler';
 import {InputMessage} from '../../modules/Chat/components/InputMessage';
 import {QuickReplies} from '../../modules/Chat/components/QuickReplies';
@@ -24,6 +24,10 @@ import {
   SubjectSuggestion,
   subjectLabel,
 } from '../../modules/Chat/components/SubjectPicker';
+import {
+  JumpToLatest,
+  isNearBottom,
+} from '../../modules/Chat/components/JumpToLatest';
 import LoadingBotResponse from '../../modules/Chat/components/LoadinBotResponse';
 import {ChatStackParamList} from '../../routes/chat.stack.routes';
 import {
@@ -38,6 +42,7 @@ import {
 } from './styles';
 import {t} from '../../i18n';
 import {useConfirmDialog} from '../../components/ConfirmDialog';
+import {useMotion} from '../../hooks/useMotion';
 
 export default function Chat() {
   const navigation =
@@ -89,8 +94,40 @@ export default function Chat() {
     .join(' · ');
 
   const flatList = React.useRef<any>(null);
+  const {reduced} = useMotion();
   // Jump to the newest message without an animated scroll.
-  const scrollToEnd = () => flatList?.current?.scrollToEnd({animated: false});
+  const scrollToEnd = (animated = false) =>
+    flatList?.current?.scrollToEnd({animated});
+
+  // The list follows new messages only while the student is at the bottom.
+  // Further up they are reading, so a new message shows the jump button.
+  const atBottom = React.useRef(true);
+  const [showJump, setShowJump] = React.useState(false);
+  const seen = React.useRef(messages.length);
+
+  const goToEnd = (animated = false) => {
+    atBottom.current = true;
+    setShowJump(false);
+    scrollToEnd(animated);
+  };
+
+  React.useEffect(() => {
+    const added = messages.length - seen.current;
+    seen.current = messages.length;
+    if (added === 0) {
+      return;
+    }
+    // A conversation opening or starting over, several messages at once, or
+    // the student's own message: back to the newest message.
+    const last = messages[messages.length - 1];
+    if (added !== 1 || last?.author.id === STUDENT_ID) {
+      goToEnd();
+    } else if (!atBottom.current) {
+      setShowJump(true);
+    }
+    // goToEnd only touches refs and state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
 
   // Edge-to-edge (RN 0.81) stops Android from resizing the window for the
   // keyboard, so the screen makes room for it itself on both platforms.
@@ -135,16 +172,28 @@ export default function Chat() {
           </OfflineNotice>
         )}
 
-        <FlatList
-          style={{flex: 1}}
-          ref={flatList}
-          contentContainerStyle={{paddingVertical: 16}}
-          onContentSizeChange={scrollToEnd}
-          data={messages}
-          renderItem={({item}) => <MessageHandler item={item} />}
-          keyExtractor={message => message.id}
-          ListFooterComponent={waitingForTutor ? <LoadingBotResponse /> : null}
-        />
+        <View style={{flex: 1}}>
+          <FlatList
+            style={{flex: 1}}
+            ref={flatList}
+            contentContainerStyle={{paddingVertical: 16}}
+            onContentSizeChange={() => atBottom.current && scrollToEnd()}
+            onScroll={({nativeEvent}) => {
+              atBottom.current = isNearBottom(nativeEvent);
+              if (atBottom.current) {
+                setShowJump(false);
+              }
+            }}
+            scrollEventThrottle={100}
+            data={messages}
+            renderItem={({item}) => <MessageHandler item={item} />}
+            keyExtractor={message => message.id}
+            ListFooterComponent={
+              waitingForTutor ? <LoadingBotResponse /> : null
+            }
+          />
+          <JumpToLatest visible={showJump} onPress={() => goToEnd(!reduced)} />
+        </View>
 
         <View style={{justifyContent: 'flex-end', marginTop: 8}}>
           {canPickSubject ? (
@@ -167,7 +216,7 @@ export default function Chat() {
           <InputMessage
             currentMessage={currentMessage}
             disabled={loadingResponse}
-            handleFocus={scrollToEnd}
+            handleFocus={() => goToEnd()}
             handleAddNewMessage={() => sendMessage()}
             handleMessageChange={setCurrentMessage}
           />

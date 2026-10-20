@@ -145,6 +145,7 @@ const ptBR = {
       'Sem conexão. Pode continuar perguntando: as perguntas são enviadas quando a conexão voltar.',
     answering: 'O tutor está respondendo…',
     history: 'Conversas anteriores',
+    jumpToLatest: 'Ir para a mensagem mais recente',
     newConversation: 'Nova conversa',
     newConversationTitle: 'Começar uma conversa nova?',
     newConversationMessage:
