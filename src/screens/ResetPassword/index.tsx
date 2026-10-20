@@ -120,7 +120,6 @@ export default function ResetPassword() {
                       onBlur={field.onBlur}
                       isError={!!errors[input.name]?.message}
                       messageError={errors[input.name]?.message}
-                      style={styles.input}
                     />
                   )}
                 />
@@ -152,5 +151,4 @@ export default function ResetPassword() {
 
 const styles = StyleSheet.create({
   flex: {flex: 1},
-  input: {backgroundColor: '#fff', height: 62, marginBottom: 16},
 });

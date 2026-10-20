@@ -1,81 +1,141 @@
-import React, {useMemo, useState} from 'react';
-import {StyleSheet} from 'react-native';
-import {TextInput, TextInputProps} from 'react-native-paper';
-import {LabelWrapper, MessageHelper} from './styles';
-import {View} from 'react-native-animatable';
+import React, {useState} from 'react';
+import {
+  StyleSheet,
+  TextInput,
+  TextInputProps,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {Call, Eye, EyeSlash, Lock, Sms, User} from 'iconsax-react-native';
+
 import {Fade} from '../Fade';
+import {t} from '../../i18n';
+import {MessageHelper} from './styles';
+
+export type InputIcon = 'user' | 'email' | 'password' | 'phone';
 
 interface DefaultInputProps extends TextInputProps {
-  customLabel?: string;
-  leftIconName?: string;
-  rightIconName?: string;
+  /** Shown inside the field while it is empty, and read by screen readers. */
+  label?: string;
+  /** The icon at the start. Email, phone and password fields get theirs. */
+  icon?: InputIcon;
   messageError?: string | undefined;
   value: any;
   isError: boolean;
 }
 
+const ICONS = {user: User, email: Sms, password: Lock, phone: Call};
+
+export const inputColors = {
+  accent: '#60B761',
+  error: '#E71E42',
+  fill: '#FAFAFA',
+  text: '#212121',
+  hint: '#9E9E9E',
+};
+
+function iconFor({
+  icon,
+  secureTextEntry,
+  keyboardType,
+}: Pick<DefaultInputProps, 'icon' | 'secureTextEntry' | 'keyboardType'>) {
+  if (icon) {
+    return icon;
+  }
+  if (secureTextEntry) {
+    return 'password';
+  }
+  if (keyboardType === 'email-address') {
+    return 'email';
+  }
+  if (keyboardType === 'phone-pad') {
+    return 'phone';
+  }
+  return undefined;
+}
+
+/**
+ * A filled field with its icon at the start: grey while waiting, green
+ * while typing, red with a message under it when something is wrong.
+ * Password fields get a button to show what was typed.
+ */
 const DefaultInput: React.FC<DefaultInputProps> = ({
-  customLabel,
+  label,
+  icon,
   isError,
-  leftIconName,
-  rightIconName,
   messageError,
   value,
+  secureTextEntry,
+  keyboardType,
+  multiline,
+  placeholder,
+  style,
+  onFocus,
+  onBlur,
   ...rest
 }) => {
   const [focus, setFocus] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
-  const initialSpace = useMemo(() => {
-    return !!value || focus ? '      ' : '';
-  }, [value, focus]);
+  const filled = value !== undefined && value !== null && `${value}` !== '';
+  const color = isError
+    ? inputColors.error
+    : focus
+    ? inputColors.accent
+    : filled
+    ? inputColors.text
+    : inputColors.hint;
+  const Icon = ICONS[iconFor({icon, secureTextEntry, keyboardType}) ?? 'user'];
+  const hasIcon = !!iconFor({icon, secureTextEntry, keyboardType});
+  const RevealIcon = revealed ? Eye : EyeSlash;
 
   return (
-    <View>
-      <TextInput
-        mode="outlined"
-        style={styles.input}
-        theme={{
-          colors: {
-            error: '#E71E42',
-          },
-        }}
-        outlineStyle={styles.outline}
-        textColor="#212121"
-        outlineColor="#60B761"
-        activeOutlineColor="#60B761"
-        autoCapitalize="none"
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        error={isError}
-        value={value}
-        label={
-          customLabel && (
-            <LabelWrapper isError={isError}>
-              {initialSpace + customLabel}
-            </LabelWrapper>
-          )
-        }
-        left={
-          leftIconName && (
-            <TextInput.Icon
-              icon={leftIconName}
-              color={isError ? '#E71E42' : '#788292'}
-              size={20}
-              style={styles.leftIcon}
-            />
-          )
-        }
-        right={
-          rightIconName && (
-            <TextInput.Icon
-              icon={rightIconName}
-              color={isError ? '#E71E42' : '#788292'}
-              size={20}
-            />
-          )
-        }
-        {...rest}
-      />
+    <View style={styles.wrapper}>
+      <View
+        style={[
+          styles.field,
+          multiline && styles.multiline,
+          focus && styles.focused,
+          isError && styles.error,
+        ]}>
+        {hasIcon && (
+          <Icon color={color} size={20} variant="Bold" style={styles.icon} />
+        )}
+        <TextInput
+          style={[styles.input, multiline && styles.inputMultiline, style]}
+          value={value}
+          placeholder={placeholder ?? label}
+          placeholderTextColor={inputColors.hint}
+          accessibilityLabel={label ?? placeholder}
+          selectionColor={inputColors.accent}
+          cursorColor={inputColors.accent}
+          autoCapitalize="none"
+          keyboardType={keyboardType}
+          multiline={multiline}
+          textAlignVertical={multiline ? 'top' : 'center'}
+          secureTextEntry={secureTextEntry && !revealed}
+          onFocus={event => {
+            setFocus(true);
+            onFocus?.(event);
+          }}
+          onBlur={event => {
+            setFocus(false);
+            onBlur?.(event);
+          }}
+          {...rest}
+        />
+        {secureTextEntry && (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={
+              revealed ? t('common.hidePassword') : t('common.showPassword')
+            }
+            hitSlop={12}
+            onPress={() => setRevealed(shown => !shown)}>
+            <RevealIcon color={color} size={20} variant="Bold" />
+          </TouchableOpacity>
+        )}
+      </View>
       <Fade visible={isError && !!messageError}>
         <MessageHelper isError>{messageError}</MessageHelper>
       </Fade>
@@ -86,18 +146,43 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
 export default DefaultInput;
 
 const styles = StyleSheet.create({
+  wrapper: {
+    marginBottom: 16,
+  },
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 56,
+    paddingHorizontal: 20,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    backgroundColor: inputColors.fill,
+  },
+  multiline: {
+    alignItems: 'flex-start',
+    minHeight: 140,
+    paddingVertical: 16,
+  },
+  focused: {
+    borderColor: inputColors.accent,
+    backgroundColor: 'rgba(96, 183, 97, 0.08)',
+  },
+  error: {
+    borderColor: inputColors.error,
+    backgroundColor: 'rgba(231, 30, 66, 0.08)',
+  },
+  icon: {
+    marginRight: 12,
+  },
   input: {
-    backgroundColor: '#fff',
-    justifyContent: 'center',
-    height: 62,
+    flex: 1,
+    paddingVertical: 0,
+    color: inputColors.text,
+    fontFamily: 'Nunito-SemiBold',
+    fontSize: 14,
   },
-  outline: {
-    height: 62,
-    borderBottomWidth: 2,
-    borderRadius: 24,
-    borderColor: '#60B761',
-  },
-  leftIcon: {
-    top: 3,
+  inputMultiline: {
+    minHeight: 108,
   },
 });
