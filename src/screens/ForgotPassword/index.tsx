@@ -17,6 +17,8 @@ import {
 import {requestPasswordReset} from '../../modules/PasswordReset/service/password-reset-service';
 import {Container, Footer, Form, Title} from '../Login/styles';
 import {Message} from './styles';
+import {Fade} from '../../components/Fade';
+import {DoneMark} from '../../components/DoneMark';
 import {useTranslation} from 'react-i18next';
 
 export default function ForgotPassword() {
@@ -74,10 +76,13 @@ export default function ForgotPassword() {
         <RegisterHeader onGoBack={goBack} />
         <Title>{t('passwordReset.forgotTitle')}</Title>
         {sent ? (
-          <Form>
-            <Message>{sent}</Message>
-            <Message>{t('passwordReset.sentHint')}</Message>
-          </Form>
+          <Fade>
+            <Form>
+              <DoneMark />
+              <Message>{sent}</Message>
+              <Message>{t('passwordReset.sentHint')}</Message>
+            </Form>
+          </Fade>
         ) : (
           <Form>
             <Message>{t('passwordReset.forgotIntro')}</Message>
