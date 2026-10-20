@@ -31,6 +31,20 @@ describe('Pulse', () => {
     act(() => tree.unmount());
   });
 
+  it('stays quiet for screen readers when text says what is loading', async () => {
+    jest
+      .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+      .mockResolvedValue(false);
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(<Pulse color="#60B761" announce={false} />);
+    });
+    expect(
+      tree.root.findAll(n => n.props.accessibilityRole === 'progressbar'),
+    ).toHaveLength(0);
+    act(() => tree.unmount());
+  });
+
   it('breathes slowly, and stays still with Reduce motion on', async () => {
     const loop = jest.spyOn(Animated, 'loop');
     const timing = jest.spyOn(Animated, 'timing');

@@ -8,6 +8,8 @@ interface Props {
   color: string;
   /** Diameter in px. */
   size?: number;
+  /** Off when text next to it already says what is loading. */
+  announce?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -17,7 +19,12 @@ interface Props {
  * 1.2 s. With Reduce motion on it stays still. Screen readers hear
  * "Carregando".
  */
-export const Pulse: React.FC<Props> = ({color, size = 16, style}) => {
+export const Pulse: React.FC<Props> = ({
+  color,
+  size = 16,
+  announce = true,
+  style,
+}) => {
   const {reduced, pulse} = useMotion();
   const opacity = useRef(new Animated.Value(1)).current;
 
@@ -43,10 +50,12 @@ export const Pulse: React.FC<Props> = ({color, size = 16, style}) => {
 
   return (
     <Animated.View
-      accessible
-      accessibilityRole="progressbar"
-      accessibilityLabel={t('common.loading')}
-      accessibilityLiveRegion="polite"
+      accessible={announce}
+      accessibilityRole={announce ? 'progressbar' : undefined}
+      accessibilityLabel={announce ? t('common.loading') : undefined}
+      accessibilityLiveRegion={announce ? 'polite' : 'none'}
+      accessibilityElementsHidden={!announce}
+      importantForAccessibility={announce ? 'auto' : 'no-hide-descendants'}
       style={[
         styles.dot,
         {width: size, height: size, borderRadius: size / 2},
