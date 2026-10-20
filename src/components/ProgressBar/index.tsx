@@ -3,6 +3,7 @@ import * as Progress from 'react-native-progress';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import {IconWrapper, ProgressWrapper, SizedBox} from './styles';
 import Icon from 'react-native-vector-icons/Feather';
+import {useMotion} from '../../hooks/useMotion';
 
 interface IProgress {
   progress: number;
@@ -10,6 +11,9 @@ interface IProgress {
 }
 
 const ProgressBar: React.FC<IProgress> = ({progress, onGoBack}: IProgress) => {
+  // Fills smoothly to the new step, with no spring; at once with Reduce
+  // motion on.
+  const {reduced, duration, easing} = useMotion();
   return (
     <ProgressWrapper>
       <IconWrapper onPress={onGoBack}>
@@ -22,6 +26,9 @@ const ProgressBar: React.FC<IProgress> = ({progress, onGoBack}: IProgress) => {
         progress={progress}
         width={wp(70)}
         borderWidth={0}
+        animated={!reduced}
+        animationType="timing"
+        animationConfig={{duration: duration.medium, easing}}
       />
       <SizedBox />
     </ProgressWrapper>
