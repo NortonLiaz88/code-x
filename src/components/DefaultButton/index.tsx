@@ -99,7 +99,8 @@ const DefaultButton: React.FC<Props> = ({
     : styles.outlinedError;
 
   return (
-    <Container {...rest}>
+    // Dims a little when pressed instead of almost vanishing.
+    <Container activeOpacity={0.7} {...rest}>
       <LinearGradient
         useAngle
         angle={isPrimary ? primaryAngle : secondaryAngle}
