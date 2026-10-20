@@ -39,5 +39,6 @@ export function useMotion() {
     easing: motion.easing,
     duration: reduced ? {short: 0, medium: 0} : motion.duration,
     enterOffset: reduced ? 0 : motion.enterOffset,
+    pulse: motion.pulse,
   };
 }

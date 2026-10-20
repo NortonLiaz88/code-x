@@ -13,6 +13,7 @@ const ptBR = {
     somethingWrong: 'Algo deu errado.',
     email: 'Email',
     password: 'Senha',
+    loading: 'Carregando',
   },
   validation: {
     required: 'Esse campo é obrigatório.',

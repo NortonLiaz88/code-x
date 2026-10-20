@@ -1,13 +1,9 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, {useMemo} from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacityProps,
-  ActivityIndicator,
-} from 'react-native';
+import {StyleSheet, Text, TouchableOpacityProps} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {Container} from './styles';
+import {Pulse} from '../Pulse';
 
 interface Props extends TouchableOpacityProps {
   title: string;
@@ -111,10 +107,7 @@ const DefaultButton: React.FC<Props> = ({
         locations={isPrimary ? primaryLocation : secondaryLocation}
         style={[styles.linearGradient, outline]}>
         {loading ? (
-          <ActivityIndicator
-            size="large"
-            color={isPrimary ? '#ffffff' : SECONDARY_TEXT}
-          />
+          <Pulse color={isPrimary ? '#ffffff' : SECONDARY_TEXT} />
         ) : (
           <Text style={[styles.buttonText, textColor]}>{title}</Text>
         )}
