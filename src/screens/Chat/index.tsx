@@ -1,15 +1,8 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {
-  FlatList,
-  Image,
-  KeyboardAvoidingView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {FlatList, KeyboardAvoidingView, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {Clock, MessageAdd} from 'iconsax-react-native';
 
 import {STUDENT_ID, useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {useArriving} from '../../modules/Chat/hooks/useArriving';
@@ -29,18 +22,10 @@ import {
   JumpToLatest,
   isNearBottom,
 } from '../../modules/Chat/components/JumpToLatest';
+import {ChatHeader} from '../../modules/Chat/components/ChatHeader';
 import LoadingBotResponse from '../../modules/Chat/components/LoadinBotResponse';
 import {ChatStackParamList} from '../../routes/chat.stack.routes';
-import {
-  AvatarWrapper,
-  ChatWrapper,
-  HeaderActions,
-  HeaderSubtitle,
-  HeaderText,
-  HeaderTitle,
-  HeaderWrapper,
-  OfflineNotice,
-} from './styles';
+import {ChatWrapper, OfflineNotice} from './styles';
 import {t} from '../../i18n';
 import {useConfirmDialog} from '../../components/ConfirmDialog';
 import {useMotion} from '../../hooks/useMotion';
@@ -93,6 +78,12 @@ export default function Chat() {
       onConfirm: startNewConversation,
     });
   };
+
+  // Stable, so the memoized header doesn't render again on their account.
+  const openHistory = useStableCallback(() =>
+    navigation.navigate('ChatHistory'),
+  );
+  const newConversation = useStableCallback(confirmNewConversation);
 
   // The agent, then what the student is doing with it.
   const subtitle = [subjectLabel(subject), scenarioLabel(scenario)]
@@ -169,37 +160,13 @@ export default function Chat() {
   return (
     <KeyboardAvoidingView style={{flex: 1}} behavior="padding">
       <ChatWrapper>
-        <HeaderWrapper>
-          <AvatarWrapper>
-            <Image
-              style={{flex: 1, resizeMode: 'center', borderRadius: 32}}
-              source={require('../../assets/images/chat/avatar.png')}
-            />
-          </AvatarWrapper>
-          <HeaderText>
-            <HeaderTitle numberOfLines={1}>
-              {topic || t('chat.title')}
-            </HeaderTitle>
-            {!!subtitle && (
-              <HeaderSubtitle numberOfLines={1}>{subtitle}</HeaderSubtitle>
-            )}
-          </HeaderText>
-          <HeaderActions>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={t('chat.history')}
-              onPress={() => navigation.navigate('ChatHistory')}>
-              <Clock color="#fff" size={28} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={t('chat.newConversation')}
-              disabled={loadingResponse}
-              onPress={confirmNewConversation}>
-              <MessageAdd color="#fff" size={28} />
-            </TouchableOpacity>
-          </HeaderActions>
-        </HeaderWrapper>
+        <ChatHeader
+          topic={topic}
+          subtitle={subtitle}
+          newDisabled={loadingResponse}
+          onHistory={openHistory}
+          onNewConversation={newConversation}
+        />
 
         <Fade visible={!online} appear={opened.current}>
           <OfflineNotice accessibilityLiveRegion="polite">

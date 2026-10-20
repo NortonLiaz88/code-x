@@ -24,15 +24,36 @@ import {
   SectionTitle,
 } from './styles';
 import {t} from '../../i18n';
+import {useStableCallback} from '../../hooks/useStableCallback';
 
 type State = 'loading' | 'ready' | 'error';
 
-const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+// One formatter for every row: toLocaleDateString builds a new one on
+// each call, which is slow on Hermes.
+const dateFormat = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+const formatDate = (value: string) => dateFormat.format(new Date(value));
+
+interface RowProps {
+  item: ChatConversation;
+  onOpen: (conversation: ChatConversation) => void;
+}
+
+/** One conversation. Memoized: it renders again only when it changes. */
+const ConversationRow = React.memo(({item, onOpen}: RowProps) => {
+  const date = formatDate(item.lastMessageAt);
+  return (
+    <ConversationItem
+      accessibilityRole="button"
+      accessibilityLabel={t('chatHistory.open', {date})}
+      onPress={() => onOpen(item)}>
+      <ConversationDate>{date}</ConversationDate>
+    </ConversationItem>
+  );
+});
 
 export function ChatHistory() {
   const navigation =
@@ -57,14 +78,15 @@ export function ChatHistory() {
     }, [load]),
   );
 
-  const open = async (conversation: ChatConversation) => {
+  // Stable, so the memoized rows don't render again on its account.
+  const open = useStableCallback(async (conversation: ChatConversation) => {
     try {
       await openConversation(conversation);
       navigation.navigate('ChatHome');
     } catch {
       setState('error');
     }
-  };
+  });
 
   return (
     <ScreenWrapper>
@@ -98,18 +120,7 @@ export function ChatHistory() {
               {section.title}
             </SectionTitle>
           )}
-          renderItem={({item}) => (
-            <ConversationItem
-              accessibilityRole="button"
-              accessibilityLabel={t('chatHistory.open', {
-                date: formatDate(item.lastMessageAt),
-              })}
-              onPress={() => open(item)}>
-              <ConversationDate>
-                {formatDate(item.lastMessageAt)}
-              </ConversationDate>
-            </ConversationItem>
-          )}
+          renderItem={({item}) => <ConversationRow item={item} onOpen={open} />}
           ListEmptyComponent={<EmptyText>{t('chatHistory.empty')}</EmptyText>}
         />
       )}
