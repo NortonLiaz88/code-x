@@ -1,5 +1,5 @@
 import React from 'react';
-import {KeyboardAvoidingView} from 'react-native';
+import {KeyboardAvoidingView, StyleSheet} from 'react-native';
 import {Controller} from 'react-hook-form';
 import {useNavigation} from '@react-navigation/native';
 
@@ -16,7 +16,7 @@ export default function Login() {
   const {control, errors, loading, onPressLogin} = useAuthProvider();
 
   return (
-    <KeyboardAvoidingView style={{flex: 1}} behavior="position" enabled>
+    <KeyboardAvoidingView style={styles.fill} behavior="position" enabled>
       <Container>
         <RegisterHeader onGoBack={goBack} />
         <Title>{t('login.title')}</Title>
@@ -58,7 +58,7 @@ export default function Login() {
           <DefaultButton
             title={t('common.continue')}
             type={'PRIMARY'}
-            style={{marginBottom: 16}}
+            style={styles.continue}
             onPress={() => onPressLogin()}
             loading={loading}
           />
@@ -72,3 +72,12 @@ export default function Login() {
     </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  fill: {
+    flex: 1,
+  },
+  continue: {
+    marginBottom: 16,
+  },
+});

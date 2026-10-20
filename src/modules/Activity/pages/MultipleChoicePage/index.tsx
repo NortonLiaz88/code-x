@@ -35,17 +35,20 @@ export const MultipleChoice: React.FC<Props> = ({route, navigation}) => {
 
   const {course} = useHome();
 
+  const language = course?.language;
+  const activityId = params.activity.referenceId;
+
   useEffect(() => {
-    console.log('MultipleChoice', params.activity);
+    console.log('MultipleChoice', activityId);
     const fetch = async () => {
-      await fetchActivity(course?.language!, params.activity.referenceId);
+      await fetchActivity(language!, activityId);
     };
     fetch();
 
     return () => {
       reset();
     };
-  }, []);
+  }, [language, activityId, fetchActivity, reset]);
 
   const handleSendAnswer = async () => {
     setSendingAnswer(true);

@@ -1,6 +1,6 @@
 import React from 'react';
 import {FooterWrapper, HeaderWrapper, ScrollViewWrapper} from './styles';
-import {View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 
 // import { Container } from './styles';
 
@@ -16,8 +16,8 @@ const Layout: React.FC<LayoutProps> = ({
   footerComponent,
 }) => {
   return (
-    <View style={{flex: 1, backgroundColor: '#121320'}}>
-      <View style={{flex: 1}}>
+    <View style={styles.screen}>
+      <View style={styles.fill}>
         <HeaderWrapper>{headerComponents}</HeaderWrapper>
         <ScrollViewWrapper>{children}</ScrollViewWrapper>
         {footerComponent && <FooterWrapper>{footerComponent}</FooterWrapper>}
@@ -27,3 +27,13 @@ const Layout: React.FC<LayoutProps> = ({
 };
 
 export default Layout;
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: '#121320',
+  },
+  fill: {
+    flex: 1,
+  },
+});

@@ -1,5 +1,9 @@
 import React from 'react';
-import {TouchableOpacity, TouchableOpacityProps} from 'react-native';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  TouchableOpacityProps,
+} from 'react-native';
 import {Title} from './styles';
 // import { Container } from './styles';
 
@@ -11,13 +15,25 @@ interface NavIconProps extends TouchableOpacityProps {
 
 const NavIcon: React.FC<NavIconProps> = ({name, icon, selected, ...rest}) => {
   return (
-    <TouchableOpacity
-      {...rest}
-      style={{justifyContent: 'center', alignItems: 'center', rowGap: 5}}>
+    <TouchableOpacity {...rest} style={styles.button}>
       {icon}
-      <Title style={{color: selected ? '#1FA0E6' : '#868690'}}>{name}</Title>
+      <Title style={selected ? styles.selected : styles.idle}>{name}</Title>
     </TouchableOpacity>
   );
 };
 
 export default NavIcon;
+
+const styles = StyleSheet.create({
+  button: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    rowGap: 5,
+  },
+  selected: {
+    color: '#1FA0E6',
+  },
+  idle: {
+    color: '#868690',
+  },
+});

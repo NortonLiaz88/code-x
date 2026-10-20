@@ -6,7 +6,7 @@ import {
   Username,
   UsernameWrapper,
 } from './styles';
-import {Image} from 'react-native';
+import {Image, StyleSheet} from 'react-native';
 import {widthPercentageToDP} from 'react-native-responsive-screen';
 import {useAccount} from '../../hooks/account';
 import {format} from 'date-fns';
@@ -25,12 +25,7 @@ export const DetailsComponent: React.FC = () => {
     <DetailsWrapper>
       <ProfileImageWrapper>
         <Image
-          style={{
-            flex: 1,
-            width: widthPercentageToDP(20),
-            height: widthPercentageToDP(20),
-            borderRadius: widthPercentageToDP(20),
-          }}
+          style={styles.photo}
           source={require('../../../../assets/images/account/placeholder.png')}
         />
       </ProfileImageWrapper>
@@ -49,3 +44,12 @@ export const DetailsComponent: React.FC = () => {
     </DetailsWrapper>
   );
 };
+
+const styles = StyleSheet.create({
+  photo: {
+    flex: 1,
+    width: widthPercentageToDP(20),
+    height: widthPercentageToDP(20),
+    borderRadius: widthPercentageToDP(20),
+  },
+});

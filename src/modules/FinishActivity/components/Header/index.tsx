@@ -1,6 +1,6 @@
 import React from 'react';
 import {LogoImageWrapper, Title, Wrapper} from './styles';
-import {Image} from 'react-native';
+import {Image, StyleSheet} from 'react-native';
 
 export const Header: React.FC = () => {
   return (
@@ -8,10 +8,18 @@ export const Header: React.FC = () => {
       <Title>Lição completa</Title>
       <LogoImageWrapper>
         <Image
-          style={{flex: 1, aspectRatio: 1.5, resizeMode: 'contain'}}
+          style={styles.logo}
           source={require('../../../../assets/images/logo/logo.png')}
         />
       </LogoImageWrapper>
     </Wrapper>
   );
 };
+
+const styles = StyleSheet.create({
+  logo: {
+    flex: 1,
+    aspectRatio: 1.5,
+    resizeMode: 'contain',
+  },
+});

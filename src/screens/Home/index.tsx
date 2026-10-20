@@ -17,7 +17,7 @@ export default function Home() {
         await Promise.all([fetchCourses(), fetchProfile()]);
       }
       initPage();
-    }, []),
+    }, [fetchCourses, fetchProfile]),
   );
 
   return (
