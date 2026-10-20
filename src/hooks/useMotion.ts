@@ -1,35 +1,80 @@
 import {useEffect, useState} from 'react';
 import {AccessibilityInfo} from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {motion} from '../styles/motion';
 
-// The last setting read. Something that mounts later, like a new chat
-// message, starts from it instead of animating while it asks again.
-let lastKnown = false;
+const STORAGE_KEY = 'codex.motion.animations';
+
+// The last settings read. Something that mounts later, like a new chat
+// message, starts from them instead of animating while it asks again.
+let systemReduced = false;
+// The Animations switch in Account, saved with the profile (chatAnimation).
+let animationsOff = false;
+let stored: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+const notify = () => listeners.forEach(listener => listener());
+
+const isReduced = () => systemReduced || animationsOff;
+
+// Read once, so motion stays off from the first screen after a restart,
+// before the profile loads.
+function loadStored() {
+  stored ??= AsyncStorage.getItem(STORAGE_KEY)
+    .then(value => {
+      if (value === 'off') {
+        animationsOff = true;
+        notify();
+      }
+    })
+    .catch(() => {});
+  return stored;
+}
+
+/**
+ * Applies the student's Animations switch from their profile. Turning it
+ * off reduces motion like the system setting does; turning it on leaves
+ * the system setting in charge.
+ */
+export function setAnimationsPreference(enabled: boolean | undefined) {
+  if (typeof enabled !== 'boolean' || animationsOff === !enabled) {
+    return;
+  }
+  animationsOff = !enabled;
+  AsyncStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off').catch(() => {});
+  notify();
+}
 
 /**
  * The motion values to animate with. With the system Reduce motion setting
- * on, durations and offsets are zero, so every change is instant.
- * The account preference (A-2, A-3) will join here.
+ * on, or the Animations switch in Account off, durations and offsets are
+ * zero, so every change is instant.
  */
 export function useMotion() {
-  const [reduced, setReduced] = useState(lastKnown);
+  const [reduced, setReduced] = useState(isReduced);
 
   useEffect(() => {
     let active = true;
-    const update = (enabled: boolean) => {
-      lastKnown = enabled;
-      setReduced(enabled);
-    };
+    const sync = () => active && setReduced(isReduced());
+    listeners.add(sync);
+    loadStored();
     AccessibilityInfo.isReduceMotionEnabled()
-      .then(enabled => active && update(enabled))
+      .then(enabled => {
+        systemReduced = enabled;
+        sync();
+      })
       .catch(() => {});
     const subscription = AccessibilityInfo.addEventListener(
       'reduceMotionChanged',
-      update,
+      enabled => {
+        systemReduced = enabled;
+        notify();
+      },
     );
     return () => {
       active = false;
+      listeners.delete(sync);
       subscription?.remove();
     };
   }, []);
