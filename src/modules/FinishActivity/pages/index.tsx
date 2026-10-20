@@ -1,4 +1,5 @@
 import React from 'react';
+import {StyleSheet} from 'react-native';
 import {Wrapper} from '../components/Header/styles';
 import {Header} from '../components/Header';
 import {Score, ScoreType} from '../components/Score';
@@ -26,7 +27,7 @@ export const FinishActivity: React.FC<Props> = ({route, navigation}) => {
           score={params.activity.progress.accumulatedDiamonds}
         />
       </MultipleWrapper>
-      <MultipleWrapper style={{marginBottom: 22}}>
+      <MultipleWrapper style={styles.lastRow}>
         <Score
           type={ScoreType.XP}
           text="XP"
@@ -51,3 +52,9 @@ export const FinishActivity: React.FC<Props> = ({route, navigation}) => {
     </Wrapper>
   );
 };
+
+const styles = StyleSheet.create({
+  lastRow: {
+    marginBottom: 22,
+  },
+});

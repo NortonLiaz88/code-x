@@ -13,7 +13,7 @@ export const EditAccountHomePage: React.FC = () => {
 
   React.useEffect(() => {
     fetchProfile();
-  }, []);
+  }, [fetchProfile]);
 
   return (
     <PageWrapper>

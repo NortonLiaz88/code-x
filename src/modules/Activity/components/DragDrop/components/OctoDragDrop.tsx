@@ -70,7 +70,6 @@ const OctoDragDrop = React.forwardRef<OctoDragDropRef, OctoDropProps>(
     const {
       words,
       target,
-      extraData,
       renderWord,
       renderLines,
       renderPlaceholder,
@@ -272,12 +271,7 @@ const OctoDragDrop = React.forwardRef<OctoDragDropRef, OctoDropProps>(
           containerHeight={linesContainerHeight}
           lineHeight={lineHeight}
         />
-        <View
-          style={{
-            minHeight: wordBankHeight,
-            marginTop: 62,
-          }}
-        />
+        <View style={[styles.wordBank, {minHeight: wordBankHeight}]} />
         {wordElements.map((child, index) => (
           <Fragment key={`${words[index]}-f-${index}-${uuid.v4()}`}>
             {renderPlaceholder === null ? null : (
@@ -353,27 +347,27 @@ function ComputeWordLayout({
                 children.length
               ) {
                 const numLines = new Set();
-                for (const index in calculatedOffsets.current) {
-                  const {y} = calculatedOffsets.current[index];
-                  numLines.add(y);
+                for (const key in calculatedOffsets.current) {
+                  numLines.add(calculatedOffsets.current[key].y);
                 }
                 const numLinesSize =
                   numLines.size < 3 ? numLines.size + 1 : numLines.size;
                 const linesHeight = numLinesSize * lineHeight;
-                for (const index in calculatedOffsets.current) {
-                  const {x, y, width} = calculatedOffsets.current[index];
-                  const offset = offsets[index];
+                for (const key in calculatedOffsets.current) {
+                  const word = calculatedOffsets.current[key];
+                  const offset = offsets[key];
                   offset.order.value = -1;
-                  offset.width.value = width;
-                  offset.originalX.value = x;
-                  offset.originalY.value = y + linesHeight + wordBankOffsetY;
+                  offset.width.value = word.width;
+                  offset.originalX.value = word.x;
+                  offset.originalY.value =
+                    word.y + linesHeight + wordBankOffsetY;
 
-                  offsetStyles.current[index] = {
+                  offsetStyles.current[key] = {
                     position: 'absolute',
                     height: wordHeight,
-                    top: y + linesHeight + wordBankOffsetY * 2,
-                    left: x + wordGap,
-                    width: width - wordGap * 2,
+                    top: word.y + linesHeight + wordBankOffsetY * 2,
+                    left: word.x + wordGap,
+                    width: word.width - wordGap * 2,
                   };
                 }
                 onLayout({
@@ -391,6 +385,9 @@ function ComputeWordLayout({
 }
 
 const styles = StyleSheet.create({
+  wordBank: {
+    marginTop: 62,
+  },
   container: {
     flex: 1,
     marginTop: 36,

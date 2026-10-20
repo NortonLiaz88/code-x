@@ -7,7 +7,8 @@ export const QuickRepliesWrapper = styled.View`
   padding: 8px 16px;
 `;
 
-export const Chip = styled.TouchableOpacity`
+// Dims slightly when pressed instead of almost vanishing (A-6).
+export const Chip = styled.TouchableOpacity.attrs({activeOpacity: 0.7})`
   border: 1px solid #60b761;
   border-radius: 100px;
   padding: 8px 16px;

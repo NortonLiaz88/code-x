@@ -23,6 +23,7 @@ import {
   Wrapper,
 } from './styles';
 import {t} from '../../i18n';
+import {Fade} from '../../components/Fade';
 
 const ACCOUNT_INPUTS: {
   name: SignUpField;
@@ -107,9 +108,9 @@ export default function SignUp() {
                 </Consent>
               )}
             />
-            {!!errorOf('privacyAccepted') && (
+            <Fade visible={!!errorOf('privacyAccepted')}>
               <ErrorText>{errorOf('privacyAccepted')}</ErrorText>
-            )}
+            </Fade>
           </Fields>
         );
       case 'choice': {
@@ -157,7 +158,9 @@ export default function SignUp() {
                 );
               }}
             />
-            {!!errorOf(name) && <ErrorText>{errorOf(name)}</ErrorText>}
+            <Fade visible={!!errorOf(name)}>
+              <ErrorText>{errorOf(name)}</ErrorText>
+            </Fade>
           </>
         );
       }

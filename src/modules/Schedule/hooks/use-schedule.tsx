@@ -41,6 +41,24 @@ const days = [
 
 export const ScheduleContext = createContext<ScheduleContextData | null>(null);
 
+// Converts an array of dates to the calendar's markedDates format.
+const parseDatesToMarkedDates = (datesArray: string[]) => {
+  return datesArray.reduce((acc, date) => {
+    acc[date] = {
+      selected: true,
+      selectedColor: '#18C6AB',
+    };
+    return acc;
+  }, {} as Record<string, {selected: boolean; selectedColor: string}>);
+};
+
+const parseSelectedDaysToObjects = (
+  picked: string[],
+  options: SelectedDay[],
+) => {
+  return options.filter(day => picked.includes(day.key));
+};
+
 const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
   const [dates, setDates] = React.useState([]);
   const [parsedData, setParsedData] = React.useState({});
@@ -68,7 +86,6 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
   const {
     control,
     reset,
-    setError,
     getValues,
     formState: {errors, isValid},
   } = useForm<ScheduleFormModel>({
@@ -78,20 +95,24 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
     criteriaMode: 'all',
   });
 
-  const loadDates = async (month = new Date().getMonth() + 1) => {
-    try {
-      const response = await api.get(`progress/calendar/${month}`);
-      setDates(response.data.calendar);
-      const markedDates = parseDatesToMarkedDates(response.data.calendar);
-      setParsedData(markedDates);
-      setTimeSlot(response.data.timeSlot);
-      console.log(response.data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+  // Stable, so screens can list them as effect dependencies.
+  const loadDates = React.useCallback(
+    async (month = new Date().getMonth() + 1) => {
+      try {
+        const response = await api.get(`progress/calendar/${month}`);
+        setDates(response.data.calendar);
+        const markedDates = parseDatesToMarkedDates(response.data.calendar);
+        setParsedData(markedDates);
+        setTimeSlot(response.data.timeSlot);
+        console.log(response.data);
+      } catch (error) {
+        console.log(error);
+      }
+    },
+    [],
+  );
 
-  const loadSchedule = async () => {
+  const loadSchedule = React.useCallback(async () => {
     try {
       const response = await api.get('profile/schedule');
       setSchedule(response.data);
@@ -110,7 +131,7 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
     } catch (error) {
       console.log(error);
     }
-  };
+  }, [reset]);
 
   const updateSchedule = async () => {
     try {
@@ -122,28 +143,6 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
       setSendingForm(false);
     }
   };
-
-  // Parser function to convert an array of dates to the markedDates format
-  const parseDatesToMarkedDates = (datesArray: string[]) => {
-    return datesArray.reduce((acc, date) => {
-      acc[date] = {
-        selected: true,
-        selectedColor: '#18C6AB',
-      };
-      return acc;
-    }, {} as Record<string, {selected: boolean; selectedColor: string}>);
-  };
-
-  const parseSelectedDaysToObjects = (
-    selectedDays: string[],
-    days: SelectedDay[],
-  ) => {
-    return days.filter(day => selectedDays.includes(day.key));
-  };
-
-  //   // Example usage
-  //   const dates = ['2024-11-01', '2024-11-02'];
-  //   const markedDates = parseDatesToMarkedDates(dates);
 
   return (
     <ScheduleContext.Provider

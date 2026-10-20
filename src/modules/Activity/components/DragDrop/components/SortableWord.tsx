@@ -191,7 +191,7 @@ const SortableWord = ({
   });
 
   const style = useAnimatedStyle(() => {
-    const style: OctoWordAnimatedStyle & ViewStyle = {
+    const wordStyle: OctoWordAnimatedStyle & ViewStyle = {
       position: 'absolute',
       top: 0,
       left: -1,
@@ -206,8 +206,8 @@ const SortableWord = ({
         {translateY: translateY.value},
       ],
     };
-    return (animatedStyleWorklet?.(style, isGestureActive.value) ||
-      style) as ViewStyle;
+    return (animatedStyleWorklet?.(wordStyle, isGestureActive.value) ||
+      wordStyle) as ViewStyle;
   });
 
   const tapGesture = Gesture.Tap().onStart(() => {

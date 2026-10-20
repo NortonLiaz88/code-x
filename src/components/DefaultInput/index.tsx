@@ -1,7 +1,9 @@
 import React, {useMemo, useState} from 'react';
+import {StyleSheet} from 'react-native';
 import {TextInput, TextInputProps} from 'react-native-paper';
 import {LabelWrapper, MessageHelper} from './styles';
 import {View} from 'react-native-animatable';
+import {Fade} from '../Fade';
 
 interface DefaultInputProps extends TextInputProps {
   customLabel?: string;
@@ -31,22 +33,13 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
     <View>
       <TextInput
         mode="outlined"
-        style={{
-          backgroundColor: '#fff',
-          justifyContent: 'center',
-          height: 62,
-        }}
+        style={styles.input}
         theme={{
           colors: {
             error: '#E71E42',
           },
         }}
-        outlineStyle={{
-          height: 62,
-          borderBottomWidth: 2,
-          borderRadius: 24,
-          borderColor: '#60B761',
-        }}
+        outlineStyle={styles.outline}
         textColor="#212121"
         outlineColor="#60B761"
         activeOutlineColor="#60B761"
@@ -68,7 +61,7 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
               icon={leftIconName}
               color={isError ? '#E71E42' : '#788292'}
               size={20}
-              style={{top: 3}}
+              style={styles.leftIcon}
             />
           )
         }
@@ -83,11 +76,28 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
         }
         {...rest}
       />
-      {isError && !!messageError && (
+      <Fade visible={isError && !!messageError}>
         <MessageHelper isError>{messageError}</MessageHelper>
-      )}
+      </Fade>
     </View>
   );
 };
 
 export default DefaultInput;
+
+const styles = StyleSheet.create({
+  input: {
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    height: 62,
+  },
+  outline: {
+    height: 62,
+    borderBottomWidth: 2,
+    borderRadius: 24,
+    borderColor: '#60B761',
+  },
+  leftIcon: {
+    top: 3,
+  },
+});

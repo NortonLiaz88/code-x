@@ -12,7 +12,8 @@ import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Clock, MessageAdd} from 'iconsax-react-native';
 
 import {STUDENT_ID, useChatProvider} from '../../modules/Chat/hooks/useMessage';
-import {MessageHandler} from '../../modules/Chat/components/MessageHandler';
+import {useArriving} from '../../modules/Chat/hooks/useArriving';
+import {MessageRow} from '../../modules/Chat/components/MessageRow';
 import {InputMessage} from '../../modules/Chat/components/InputMessage';
 import {QuickReplies} from '../../modules/Chat/components/QuickReplies';
 import {
@@ -43,6 +44,8 @@ import {
 import {t} from '../../i18n';
 import {useConfirmDialog} from '../../components/ConfirmDialog';
 import {useMotion} from '../../hooks/useMotion';
+import {useStableCallback} from '../../hooks/useStableCallback';
+import {Fade} from '../../components/Fade';
 
 export default function Chat() {
   const navigation =
@@ -65,8 +68,11 @@ export default function Chat() {
     waitingForTutor,
     setCurrentMessage,
     sendMessage,
+    resendMessage,
     startNewConversation,
   } = useChatProvider();
+  // Stable, so the memoized message rows don't render again on its account.
+  const resend = useStableCallback(resendMessage);
   const {confirm, dialog} = useConfirmDialog();
 
   // Ask before leaving a conversation that has something in it; an empty
@@ -95,18 +101,44 @@ export default function Chat() {
 
   const flatList = React.useRef<any>(null);
   const {reduced} = useMotion();
-  // Jump to the newest message without an animated scroll.
   const scrollToEnd = (animated = false) =>
     flatList?.current?.scrollToEnd({animated});
+
+  // What is on screen when the chat opens appears at once; what comes
+  // after fades in.
+  const opened = React.useRef(false);
+  React.useEffect(() => {
+    opened.current = true;
+  }, []);
+  const arriving = useArriving(messages);
 
   // The list follows new messages only while the student is at the bottom.
   // Further up they are reading, so a new message shows the jump button.
   const atBottom = React.useRef(true);
   const [showJump, setShowJump] = React.useState(false);
   const seen = React.useRef(messages.length);
+  // Only the student's own drags and flings leave the bottom; the list's
+  // smooth scroll to a new message passes over it too. Where a drag or a
+  // fling stops decides; Android doesn't always report the end of a fling.
+  const dragging = React.useRef(false);
+  const flinging = React.useRef(false);
+  const settle = ({nativeEvent}: {nativeEvent: any}) => {
+    atBottom.current = isNearBottom(nativeEvent);
+    if (atBottom.current) {
+      setShowJump(false);
+    }
+  };
+  // A whole conversation landing (the chat opening, a conversation from the
+  // history, starting over) shows its end at once instead of scrolling
+  // through it.
+  const instantUntil = React.useRef(Date.now() + 500);
+  const follow = () =>
+    atBottom.current &&
+    scrollToEnd(!reduced && Date.now() > instantUntil.current);
 
   const goToEnd = (animated = false) => {
     atBottom.current = true;
+    flinging.current = false;
     setShowJump(false);
     scrollToEnd(animated);
   };
@@ -117,11 +149,14 @@ export default function Chat() {
     if (added === 0) {
       return;
     }
-    // A conversation opening or starting over, several messages at once, or
+    // A conversation opening or starting over: its end, at once. A pick or
     // the student's own message: back to the newest message.
     const last = messages[messages.length - 1];
-    if (added !== 1 || last?.author.id === STUDENT_ID) {
+    if (arriving.size === 0) {
+      instantUntil.current = Date.now() + 500;
       goToEnd();
+    } else if (added !== 1 || last?.author.id === STUDENT_ID) {
+      goToEnd(!reduced);
     } else if (!atBottom.current) {
       setShowJump(true);
     }
@@ -166,30 +201,62 @@ export default function Chat() {
           </HeaderActions>
         </HeaderWrapper>
 
-        {!online && (
+        <Fade visible={!online} appear={opened.current}>
           <OfflineNotice accessibilityLiveRegion="polite">
             {t('chat.offline')}
           </OfflineNotice>
-        )}
+        </Fade>
 
         <View style={{flex: 1}}>
           <FlatList
             style={{flex: 1}}
             ref={flatList}
             contentContainerStyle={{paddingVertical: 16}}
-            onContentSizeChange={() => atBottom.current && scrollToEnd()}
+            // New content: a smooth scroll to it (A-5), or at once with
+            // Reduce motion on.
+            onContentSizeChange={follow}
+            // Quick replies or the keyboard take room from the list; the
+            // newest message stays in view. The same scroll as above, so it
+            // takes over one already running towards the old end.
+            onLayout={follow}
+            onScrollBeginDrag={() => {
+              dragging.current = true;
+              flinging.current = false;
+            }}
+            onScrollEndDrag={event => {
+              dragging.current = false;
+              flinging.current = true;
+              settle(event);
+            }}
+            onMomentumScrollEnd={event => {
+              if (flinging.current) {
+                flinging.current = false;
+                settle(event);
+              }
+            }}
             onScroll={({nativeEvent}) => {
-              atBottom.current = isNearBottom(nativeEvent);
-              if (atBottom.current) {
+              if (isNearBottom(nativeEvent)) {
+                atBottom.current = true;
                 setShowJump(false);
+              } else if (dragging.current) {
+                atBottom.current = false;
               }
             }}
             scrollEventThrottle={100}
             data={messages}
-            renderItem={({item}) => <MessageHandler item={item} />}
+            renderItem={({item}) => (
+              <MessageRow
+                item={item}
+                appear={arriving.has(item.id)}
+                onResend={resend}
+              />
+            )}
             keyExtractor={message => message.id}
+            // The reply takes its place, so it goes at once.
             ListFooterComponent={
-              waitingForTutor ? <LoadingBotResponse /> : null
+              <Fade visible={waitingForTutor} exit={false}>
+                <LoadingBotResponse />
+              </Fade>
             }
           />
           <JumpToLatest visible={showJump} onPress={() => goToEnd(!reduced)} />
@@ -197,21 +264,30 @@ export default function Chat() {
 
         <View style={{justifyContent: 'flex-end', marginTop: 8}}>
           {canPickSubject ? (
-            <SubjectPicker onPick={pickSubject} />
+            <Fade key="subject" appear={opened.current}>
+              <SubjectPicker onPick={pickSubject} />
+            </Fade>
           ) : canPickScenario ? (
-            <ScenarioPicker onPick={pickScenario} />
+            <Fade key="scenario" appear={opened.current}>
+              <ScenarioPicker onPick={pickScenario} />
+            </Fade>
           ) : (
-            !loadingResponse && (
-              <>
-                {!!suggestedSubject && (
-                  <SubjectSuggestion
-                    subject={suggestedSubject}
-                    onPress={openSuggestedSubject}
-                  />
-                )}
-                <QuickReplies replies={quickReplies} onSelect={sendMessage} />
-              </>
-            )
+            // In with each reply. They go at once when the student sends: a
+            // fade out frees their room 200 ms later, and the conversation
+            // jumped a second time.
+            <Fade
+              key="replies"
+              visible={!loadingResponse}
+              appear={opened.current}
+              exit={false}>
+              {!!suggestedSubject && (
+                <SubjectSuggestion
+                  subject={suggestedSubject}
+                  onPress={openSuggestedSubject}
+                />
+              )}
+              <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+            </Fade>
           )}
           <InputMessage
             currentMessage={currentMessage}

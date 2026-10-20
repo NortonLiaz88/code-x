@@ -17,7 +17,15 @@ module.exports = {
   rules: {
     // Warnings for now: many unused locals sit in half-built chat and audio
     // code that MVP 1 rewrites, and auto-adding hook deps can cause loops.
-    '@typescript-eslint/no-unused-vars': 'warn',
+    // A rest sibling drops a field on purpose: {password, ...data}.
+    '@typescript-eslint/no-unused-vars': [
+      'warn',
+      {
+        argsIgnorePattern: '^_',
+        destructuredArrayIgnorePattern: '^_',
+        ignoreRestSiblings: true,
+      },
+    ],
     'react-hooks/exhaustive-deps': 'warn',
   },
   overrides: [

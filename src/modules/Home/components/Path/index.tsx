@@ -20,13 +20,6 @@ export interface ItemProps {
   index: number;
 }
 
-// Defina o tipo de parâmetros das suas rotas
-type RootStackParamList = {
-  CodeCompletionExercise: {activity: Activity};
-  MultipleChoiceExercise: {activity: Activity};
-  CodeOrderingExercise: {activity: Activity};
-};
-
 const {width} = Dimensions.get('window');
 const itemWidth = width * 0.6;
 
