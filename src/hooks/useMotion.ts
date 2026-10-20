@@ -82,7 +82,8 @@ export function useMotion() {
   return {
     reduced,
     easing: motion.easing,
-    duration: reduced ? {short: 0, medium: 0} : motion.duration,
+    scrollEasing: motion.scrollEasing,
+    duration: reduced ? {short: 0, medium: 0, long: 0} : motion.duration,
     enterOffset: reduced ? 0 : motion.enterOffset,
     pulse: motion.pulse,
   };

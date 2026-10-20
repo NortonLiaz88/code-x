@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {Animated, StyleProp, ViewStyle} from 'react-native';
 
 import {useMotion} from '../../hooks/useMotion';
+import {motion} from '../../styles/motion';
 
 interface Props {
   /** Fades in when it turns true, and out when it turns false. */
@@ -10,6 +11,8 @@ interface Props {
   appear?: boolean;
   /** Fades out before going away. Off when something else takes its place. */
   exit?: boolean;
+  /** How long the fade takes. */
+  duration?: keyof typeof motion.duration;
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }
@@ -22,10 +25,12 @@ export const Fade: React.FC<Props> = ({
   visible = true,
   appear = true,
   exit = true,
+  duration = 'medium',
   style,
   children,
 }) => {
-  const {duration, easing, enterOffset} = useMotion();
+  const {duration: durations, easing, enterOffset} = useMotion();
+  const ms = durations[duration];
   const progress = useRef(
     new Animated.Value(visible && !appear ? 1 : 0),
   ).current;
@@ -46,7 +51,7 @@ export const Fade: React.FC<Props> = ({
     }
     const animation = Animated.timing(progress, {
       toValue: visible ? 1 : 0,
-      duration: duration.medium,
+      duration: ms,
       easing,
       useNativeDriver: true,
     });
@@ -56,7 +61,7 @@ export const Fade: React.FC<Props> = ({
       }
     });
     return () => animation.stop();
-  }, [visible, exit, duration.medium, easing, progress]);
+  }, [visible, exit, ms, easing, progress]);
 
   if (!mounted) {
     return null;

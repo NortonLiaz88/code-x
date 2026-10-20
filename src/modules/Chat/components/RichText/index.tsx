@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import Markdown, {ASTNode, RenderRules} from 'react-native-markdown-display';
 
 import {tutorMarkdown} from './markdown';
@@ -8,15 +8,27 @@ import {CodeBlock} from '../CodeBlock';
 const trimLastNewline = (content: string) =>
   content.endsWith('\n') ? content.slice(0, -1) : content;
 
+// The library gives every node a new random key each time the text
+// changes, so each streamed sentence mounted the code blocks again: their
+// fade played again and an open sheet closed. Keys by position instead;
+// a reply only grows at its end. Code blocks sit right in the body.
 const codeBlock = (node: ASTNode) => (
   <CodeBlock
-    key={node.key}
+    key={`code-${node.index}`}
     code={trimLastNewline(node.content)}
     language={(node as ASTNode & {sourceInfo?: string}).sourceInfo}
   />
 );
 
-const rules: RenderRules = {fence: codeBlock, code_block: codeBlock};
+const rules: RenderRules = {
+  body: (_node, children, _parent, styles) => (
+    <View key="body" style={styles._VIEW_SAFE_body}>
+      {children}
+    </View>
+  ),
+  fence: codeBlock,
+  code_block: codeBlock,
+};
 
 interface Props {
   text: string;

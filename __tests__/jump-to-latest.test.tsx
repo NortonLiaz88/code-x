@@ -75,7 +75,7 @@ describe('useMotion', () => {
     await act(async () => {
       renderer.create(<Probe />);
     });
-    expect(motion.duration).toEqual({short: 150, medium: 200});
+    expect(motion.duration).toEqual({short: 150, medium: 200, long: 400});
     expect(motion.enterOffset).toBe(8);
   });
 
@@ -87,7 +87,7 @@ describe('useMotion', () => {
       renderer.create(<Probe />);
     });
     expect(motion.reduced).toBe(true);
-    expect(motion.duration).toEqual({short: 0, medium: 0});
+    expect(motion.duration).toEqual({short: 0, medium: 0, long: 0});
     expect(motion.enterOffset).toBe(0);
   });
 });

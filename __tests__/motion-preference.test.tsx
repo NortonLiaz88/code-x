@@ -41,7 +41,7 @@ describe('Animations switch', () => {
     const tree = await mount(false);
     act(() => setAnimationsPreference(false));
     expect(seen?.reduced).toBe(true);
-    expect(seen?.duration).toEqual({short: 0, medium: 0});
+    expect(seen?.duration).toEqual({short: 0, medium: 0, long: 0});
     expect(seen?.enterOffset).toBe(0);
     expect(await AsyncStorage.getItem('codex.motion.animations')).toBe('off');
     act(() => tree.unmount());

@@ -7,8 +7,12 @@ export const motion = {
   duration: {
     short: 150,
     medium: 200,
+    // A chat message coming in, and the scroll that follows it.
+    long: 400,
   },
   easing: Easing.out(Easing.cubic),
+  // The chat's scroll to a new message starts gently and speeds up.
+  scrollEasing: Easing.in(Easing.cubic),
   // How far something rises as it fades in.
   enterOffset: 8,
   // The only motion allowed to loop: a loading pulse, one breath every

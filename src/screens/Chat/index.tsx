@@ -6,6 +6,7 @@ import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
 import {STUDENT_ID, useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {useArriving} from '../../modules/Chat/hooks/useArriving';
+import {useScrollToEnd} from '../../modules/Chat/hooks/useScrollToEnd';
 import {MessageRow} from '../../modules/Chat/components/MessageRow';
 import {InputMessage} from '../../modules/Chat/components/InputMessage';
 import {QuickReplies} from '../../modules/Chat/components/QuickReplies';
@@ -92,12 +93,8 @@ export default function Chat() {
 
   const flatList = React.useRef<any>(null);
   const {reduced} = useMotion();
-  // The scroll view's own end, not FlatList's: FlatList works it out from
-  // the last message's height as last measured, which on Android lags
-  // behind a reply that just grew (a code block landing), so the list
-  // stopped short of it.
-  const scrollToEnd = (animated = false) =>
-    flatList?.current?.getScrollResponder()?.scrollToEnd({animated});
+  const scroll = useScrollToEnd(flatList);
+  const {scrollToEnd} = scroll;
 
   // What is on screen when the chat opens appears at once; what comes
   // after fades in.
@@ -185,12 +182,19 @@ export default function Chat() {
             contentContainerStyle={{paddingVertical: 16}}
             // New content: a smooth scroll to it (A-5), or at once with
             // Reduce motion on.
-            onContentSizeChange={follow}
+            onContentSizeChange={(width, height) => {
+              scroll.onContentSize(width, height);
+              follow();
+            }}
             // Quick replies or the keyboard take room from the list; the
             // newest message stays in view. The same scroll as above, so it
             // takes over one already running towards the old end.
-            onLayout={follow}
+            onLayout={event => {
+              scroll.onLayout(event);
+              follow();
+            }}
             onScrollBeginDrag={() => {
+              scroll.stop();
               dragging.current = true;
               flinging.current = false;
             }}
@@ -205,7 +209,9 @@ export default function Chat() {
                 settle(event);
               }
             }}
-            onScroll={({nativeEvent}) => {
+            onScroll={event => {
+              scroll.onScroll(event);
+              const {nativeEvent} = event;
               if (isNearBottom(nativeEvent)) {
                 atBottom.current = true;
                 setShowJump(false);
@@ -213,7 +219,8 @@ export default function Chat() {
                 atBottom.current = false;
               }
             }}
-            scrollEventThrottle={100}
+            // Every frame: an animated scroll starts from where the list is.
+            scrollEventThrottle={16}
             data={messages}
             renderItem={({item}) => (
               <MessageRow
