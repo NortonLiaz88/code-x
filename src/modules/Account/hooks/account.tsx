@@ -8,6 +8,13 @@ import api from '../../../services/api';
 import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {IEditAccount} from '../../../models/account';
 import {t} from '../../../i18n';
+import Toast from 'react-native-toast-message';
+import {BaseFormError} from '../../../models/base-form-error';
+import {ConnectionError} from '../../../models/connection-error';
+import {saveAccount} from '../service/account-service';
+
+// An empty password field means "keep the current password".
+const emptyToUndefined = (value?: string) => value || undefined;
 import {setAnimationsPreference} from '../../../hooks/useMotion';
 
 interface AccountProviderProps {
@@ -19,7 +26,8 @@ interface AccountContextData {
   loading: boolean;
 
   fetchProfile: () => Promise<void>;
-  handleEditAccount: () => Promise<void>;
+  /** Saves the form; false when something needs fixing first. */
+  handleEditAccount: () => Promise<boolean>;
 
   errors: FieldErrors<IEditAccount>;
   control: Control<IEditAccount, any>;
@@ -42,16 +50,28 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
       .string()
       .email(t('validation.invalidEmail'))
       .required(t('validation.required')),
-    password: yup
+    // The password block is optional: fill it only to change the password.
+    newPassword: yup
       .string()
+      .transform(emptyToUndefined)
       .min(6, t('validation.passwordMin'))
       .max(32, t('validation.passwordMax'))
-      .required(t('validation.required')),
+      .matches(/[0-9]/, t('validation.passwordNumber')),
+    currentPassword: yup
+      .string()
+      .when('newPassword', {
+        is: (value?: string) => !!value,
+        then: rule => rule.required(t('validation.required')),
+      }),
     passwordConfirmation: yup
       .string()
-      .min(6, t('validation.passwordMin'))
-      .max(32, t('validation.passwordMax'))
-      .required(t('validation.required')),
+      .when('newPassword', {
+        is: (value?: string) => !!value,
+        then: rule =>
+          rule
+            .required(t('validation.repeatPassword'))
+            .oneOf([yup.ref('newPassword')], t('validation.passwordsDiffer')),
+      }),
 
     soundEffects: yup.boolean().default(true).required(),
     hapticFeedback: yup.boolean().default(true).required(),
@@ -61,7 +81,8 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
 
   const {
     control,
-    getValues,
+    handleSubmit,
+    setError,
     formState: {errors, isValid},
     reset,
   } = useForm<IEditAccount>({
@@ -76,7 +97,6 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
     try {
       setLoading(true);
       const response = await api.get('/profile/me');
-      console.log('Profile', response.data);
       setProfile(response.data);
       reset({
         email: response.data.email,
@@ -85,6 +105,9 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         hapticFeedback: response.data?.userPreference?.vibration,
         animations: response.data?.userPreference?.chatAnimation,
         notifications: response.data?.userPreference?.notification,
+        currentPassword: '',
+        newPassword: '',
+        passwordConfirmation: '',
       });
       setAnimationsPreference(response.data?.userPreference?.chatAnimation);
     } catch (error) {
@@ -94,20 +117,47 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
     }
   }, [reset]);
 
-  const handleEditAccount = async () => {
-    try {
-      setLoading(true);
-      const {passwordConfirmation: _, ...data} = getValues();
-      console.log('DATA', data);
-      const response = await api.put('/profile/user-preference', data);
-      console.log('RESPONSE', response);
-      setAnimationsPreference(data.animations);
-    } catch (error) {
-      console.log('Error editing account', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const handleEditAccount = () =>
+    new Promise<boolean>(resolve => {
+      handleSubmit(
+        async form => {
+          setLoading(true);
+          try {
+            await saveAccount(form);
+            setAnimationsPreference(form.animations);
+            Toast.show({
+              type: 'customSuccess',
+              text1: t('account.saved'),
+              visibilityTime: 2500,
+            });
+            resolve(true);
+          } catch (err) {
+            if (err instanceof BaseFormError && err.fields.length) {
+              err.fields.forEach(({field, message}) =>
+                setError(field as keyof IEditAccount, {
+                  type: 'server',
+                  message,
+                }),
+              );
+            } else {
+              Toast.show({
+                type: 'customError',
+                text1:
+                  err instanceof ConnectionError
+                    ? t('common.noConnection')
+                    : t('common.error'),
+                text2: t('account.saveFailed'),
+                visibilityTime: 3500,
+              });
+            }
+            resolve(false);
+          } finally {
+            setLoading(false);
+          }
+        },
+        () => resolve(false),
+      )();
+    });
 
   return (
     <AccountContext.Provider

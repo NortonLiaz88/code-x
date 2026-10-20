@@ -35,3 +35,11 @@ export const Footer = styled.View`
   /* background: tomato; */
   justify-content: flex-end;
 `;
+
+export const Hint = styled.Text`
+  color: #616161;
+  font-family: 'Nunito-Regular';
+  font-size: ${RFValue(12)}px;
+  margin-top: -10px;
+  margin-bottom: 14px;
+`;
