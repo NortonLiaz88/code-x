@@ -4,6 +4,7 @@ import React from 'react';
 import {Course} from '../../../models/course';
 import api from '../../../services/api';
 import {ProfileResponseDTO} from '../../../models/profile';
+import {setAnimationsPreference} from '../../../hooks/useMotion';
 
 interface HomeProviderProps {
   children: React.ReactNode;
@@ -44,6 +45,7 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
       const response = await api.get('/profile/me');
       console.log('Profile', response.data);
       setProfile(response.data);
+      setAnimationsPreference(response.data?.userPreference?.chatAnimation);
     } catch (error) {
       console.log('Error fetching profile', error);
     } finally {

@@ -8,6 +8,7 @@ import api from '../../../services/api';
 import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {IEditAccount} from '../../../models/account';
 import {t} from '../../../i18n';
+import {setAnimationsPreference} from '../../../hooks/useMotion';
 
 interface AccountProviderProps {
   children: React.ReactNode;
@@ -85,6 +86,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         animations: response.data?.userPreference?.chatAnimation,
         notifications: response.data?.userPreference?.notification,
       });
+      setAnimationsPreference(response.data?.userPreference?.chatAnimation);
     } catch (error) {
       console.log('Error fetching profile', error);
     } finally {
@@ -99,6 +101,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
       console.log('DATA', data);
       const response = await api.put('/profile/user-preference', data);
       console.log('RESPONSE', response);
+      setAnimationsPreference(data.animations);
     } catch (error) {
       console.log('Error editing account', error);
     } finally {
