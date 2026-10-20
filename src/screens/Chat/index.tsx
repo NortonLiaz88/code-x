@@ -13,7 +13,7 @@ import {Clock, MessageAdd} from 'iconsax-react-native';
 
 import {STUDENT_ID, useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {useArriving} from '../../modules/Chat/hooks/useArriving';
-import {MessageHandler} from '../../modules/Chat/components/MessageHandler';
+import {MessageRow} from '../../modules/Chat/components/MessageRow';
 import {InputMessage} from '../../modules/Chat/components/InputMessage';
 import {QuickReplies} from '../../modules/Chat/components/QuickReplies';
 import {
@@ -44,6 +44,7 @@ import {
 import {t} from '../../i18n';
 import {useConfirmDialog} from '../../components/ConfirmDialog';
 import {useMotion} from '../../hooks/useMotion';
+import {useStableCallback} from '../../hooks/useStableCallback';
 import {Fade} from '../../components/Fade';
 
 export default function Chat() {
@@ -67,8 +68,11 @@ export default function Chat() {
     waitingForTutor,
     setCurrentMessage,
     sendMessage,
+    resendMessage,
     startNewConversation,
   } = useChatProvider();
+  // Stable, so the memoized message rows don't render again on its account.
+  const resend = useStableCallback(resendMessage);
   const {confirm, dialog} = useConfirmDialog();
 
   // Ask before leaving a conversation that has something in it; an empty
@@ -241,9 +245,11 @@ export default function Chat() {
             scrollEventThrottle={100}
             data={messages}
             renderItem={({item}) => (
-              <Fade appear={arriving.has(item.id)}>
-                <MessageHandler item={item} />
-              </Fade>
+              <MessageRow
+                item={item}
+                appear={arriving.has(item.id)}
+                onResend={resend}
+              />
             )}
             keyExtractor={message => message.id}
             // The reply takes its place, so it goes at once.

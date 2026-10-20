@@ -15,7 +15,8 @@ interface Props {
  * Shown when a new message arrives while the student is reading further up.
  * It fades in and rises, and fades out the same way.
  */
-export const JumpToLatest: React.FC<Props> = ({visible, onPress}) => (
+// Memoized: it sits in the chat screen, which renders on every keystroke.
+export const JumpToLatest = React.memo(({visible, onPress}: Props) => (
   <Fade visible={visible} style={styles.wrapper}>
     <TouchableOpacity
       accessibilityRole="button"
@@ -25,7 +26,7 @@ export const JumpToLatest: React.FC<Props> = ({visible, onPress}) => (
       <ArrowDown color="#fff" size={24} />
     </TouchableOpacity>
   </Fade>
-);
+));
 
 /** True when the list is scrolled to (or within 80 px of) its end. */
 export const isNearBottom = ({
