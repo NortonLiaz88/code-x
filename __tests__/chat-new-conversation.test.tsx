@@ -23,10 +23,18 @@ jest.mock('../src/modules/Chat/hooks/useMessage', () => ({
 }));
 
 import {ConfirmDialog} from '../src/components/ConfirmDialog';
+// Loaded once at the top, not inside the first test: the chat screen's
+// module graph is large, and on a cold CI runner loading it took longer
+// than a test's 5 s timeout.
+import Chat from '../src/screens/Chat';
 
 const message = (id: string) => ({id, text: id, author: {id: 'tutor'}});
 
 describe('Chat new conversation button', () => {
+  // The first render still loads the screen's lazy parts (about 4 s cold
+  // here); CI runners can be slower.
+  jest.setTimeout(15000);
+
   let tree: renderer.ReactTestRenderer;
   const render = async (chat: Partial<typeof mockChat>) => {
     mockChat = {
@@ -42,7 +50,6 @@ describe('Chat new conversation button', () => {
       startNewConversation: mockStart,
       ...chat,
     };
-    const Chat = require('../src/screens/Chat').default;
     await act(async () => {
       tree = renderer.create(<Chat />);
     });
