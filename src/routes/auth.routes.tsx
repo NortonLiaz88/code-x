@@ -1,6 +1,7 @@
 import React from 'react';
 
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {useStackOptions} from './useStackOptions';
 import Onboarding from '../screens/Onboarding';
 import SignUp from '../screens/SignUp';
 import Login from '../screens/Login';
@@ -44,12 +45,9 @@ export type StackParamList = {
 const {Navigator, Screen} = createNativeStackNavigator<StackParamList>();
 
 export function AuthRoutes() {
+  const screenOptions = useStackOptions();
   return (
-    <Navigator
-      screenOptions={{
-        headerShown: false,
-      }}
-      initialRouteName="Onboarding">
+    <Navigator screenOptions={screenOptions} initialRouteName="Onboarding">
       <Screen
         name="Onboarding"
         component={Onboarding}
