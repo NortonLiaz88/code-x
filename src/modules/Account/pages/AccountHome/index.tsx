@@ -16,7 +16,7 @@ export const AccountHomePage: React.FC = () => {
 
   React.useEffect(() => {
     fetchProfile();
-  }, []);
+  }, [fetchProfile]);
 
   return (
     <PageWrapper>

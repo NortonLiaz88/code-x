@@ -18,12 +18,7 @@ export default function LocaleSelector({
 }: Props) {
   return (
     <View style={styles.localeContainer}>
-      <Text
-        style={{
-          marginRight: 8,
-        }}>
-        Locale:
-      </Text>
+      <Text style={styles.localeLabel}>Locale:</Text>
       {Locales.map((item, index) => (
         <Pressable
           key={index}
@@ -54,6 +49,9 @@ export default function LocaleSelector({
 }
 
 const styles = StyleSheet.create({
+  localeLabel: {
+    marginRight: 8,
+  },
   localeContainer: {
     flexDirection: 'row',
     alignItems: 'center',

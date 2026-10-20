@@ -23,8 +23,8 @@ jest.mock('react-native-responsive-fontsize', () => ({
 }));
 // The real button pulls in native gradient code jest can't load.
 jest.mock('../src/components/DefaultButton', () => {
-  const DefaultButton = () => null;
-  return {__esModule: true, default: DefaultButton};
+  const MockButton = () => null;
+  return {__esModule: true, default: MockButton};
 });
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({

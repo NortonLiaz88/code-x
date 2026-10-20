@@ -60,15 +60,14 @@ export const DragDrop = ({
 }: Props) => {
   const {setCurrentResult, setResponse} = useActivity();
 
-  const [rtl, setRtl] = useState(false);
-  const [log, setLog] = useState<string[]>([]);
-  const [gradeWords, setGradeWords] = useState<boolean[]>([]);
+  const [rtl] = useState(false);
+  const [, setLog] = useState<string[]>([]);
+  const [gradeWords] = useState<boolean[]>([]);
   const [answeredWords, setAnsweredWords] = useState<string[]>([]);
-  const [shouldUseCustomWorket, setShouldUseCustomWorket] = useState(false);
+  const [shouldUseCustomWorket] = useState(false);
 
   const [isPhrase, setIsPhrase] = useState(false);
   const [items, setItems] = useState<string[]>([]);
-  const [target, setTarget] = useState<string[]>([]);
 
   const styles = StyleSheet.create({
     container: {
@@ -114,6 +113,9 @@ export const DragDrop = ({
         handleResponse('');
       }
     };
+    // Once per word bank: the parent passes a new handleResponse on every
+    // render, and listing it would clear the answer each time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

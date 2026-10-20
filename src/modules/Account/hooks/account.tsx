@@ -60,7 +60,6 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
 
   const {
     control,
-    setError,
     getValues,
     formState: {errors, isValid},
     reset,
@@ -71,7 +70,8 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
     criteriaMode: 'all',
   });
 
-  const fetchProfile = async () => {
+  // Stable, so screens can list it as an effect dependency.
+  const fetchProfile = React.useCallback(async () => {
     try {
       setLoading(true);
       const response = await api.get('/profile/me');
@@ -90,7 +90,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [reset]);
 
   const handleEditAccount = async () => {
     try {

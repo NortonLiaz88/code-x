@@ -36,17 +36,20 @@ export const CodeCompletionChoice: React.FC<Props> = ({route, navigation}) => {
 
   const {course} = useHome();
 
+  const language = course?.language;
+  const activityId = params.activity.referenceId;
+
   useEffect(() => {
-    console.log('CodeCompletionExercise', params.activity);
+    console.log('CodeCompletionExercise', activityId);
     const fetch = async () => {
-      await fetchActivity(course?.language!, params.activity.referenceId);
+      await fetchActivity(language!, activityId);
     };
     fetch();
 
     return () => {
       reset();
     };
-  }, []);
+  }, [language, activityId, fetchActivity, reset]);
 
   useEffect(() => {
     if (activity) {
