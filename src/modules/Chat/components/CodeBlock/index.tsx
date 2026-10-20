@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {
   AccessibilityInfo,
   Modal,
@@ -13,6 +13,8 @@ import {Code1, Copy, CopySuccess, Maximize4} from 'iconsax-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {t} from '../../../../i18n';
+import {Fade} from '../../../../components/Fade';
+import {LiveMessage} from '../MessageRow/live';
 import {codeLanguage} from './languages';
 
 const COPIED_MS = 2000;
@@ -79,8 +81,10 @@ interface Props {
 /**
  * A code sample in a tutor message: a preview with the language, Copy and
  * Open. Open slides up a sheet with the whole sample in a bigger font.
+ * Arriving in a reply, it fades in on its own, quicker than the message.
  */
 export const CodeBlock: React.FC<Props> = ({code, language}) => {
+  const live = useContext(LiveMessage);
   const [open, setOpen] = useState(false);
   const {copied, copy} = useCopy(code);
   const insets = useSafeAreaInsets();
@@ -102,79 +106,81 @@ export const CodeBlock: React.FC<Props> = ({code, language}) => {
   const copyLabel = copied ? t('chat.code.copied') : t('chat.code.copy');
 
   return (
-    <View style={styles.card} accessibilityLabel={t('chat.codeBlock')}>
-      <View style={styles.header}>
-        <View style={styles.title}>
-          {logo(18, CARD_ICON)}
-          <Text style={styles.language}>{name}</Text>
-        </View>
-        <View style={styles.actions}>
-          <Action label={copyLabel} icon={copyIcon} onPress={copy} />
-          <Action
-            label={t('chat.code.open')}
-            icon={<Maximize4 size={18} color="#ECEFF1" />}
-            onPress={() => setOpen(true)}
-          />
-        </View>
-      </View>
-      {/* Code keeps its lines: it scrolls sideways instead of wrapping. */}
-      <ScrollView horizontal contentContainerStyle={styles.preview}>
-        <Text style={styles.code} numberOfLines={8}>
-          {code}
-        </Text>
-      </ScrollView>
-
-      <Modal
-        transparent
-        statusBarTranslucent
-        animationType="slide"
-        visible={open}
-        onRequestClose={() => setOpen(false)}>
-        <View style={styles.backdrop}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            accessible={false}
-            onPress={() => setOpen(false)}
-          />
-          <View
-            style={[styles.sheet, {paddingBottom: 16 + insets.bottom}]}
-            accessibilityViewIsModal>
-            <View style={styles.handle} />
-            <View style={styles.sheetHeader}>
-              {logo(28, SHEET_ICON)}
-              <Text style={styles.sheetTitle} accessibilityRole="header">
-                {name}
-              </Text>
-            </View>
-            <ScrollView style={styles.sheetCode}>
-              <ScrollView horizontal contentContainerStyle={styles.preview}>
-                <Text style={[styles.code, styles.codeLarge]} selectable>
-                  {code}
-                </Text>
-              </ScrollView>
-            </ScrollView>
-            <View style={styles.sheetActions}>
-              <Pressable
-                accessibilityRole="button"
-                style={[styles.sheetButton, styles.closeButton]}
-                onPress={() => setOpen(false)}>
-                <Text style={[styles.sheetButtonText, styles.closeText]}>
-                  {t('chat.code.close')}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                style={[styles.sheetButton, styles.copyButton]}
-                onPress={copy}>
-                <Text style={[styles.sheetButtonText, styles.copyText]}>
-                  {copied ? t('chat.code.copied') : t('chat.code.copyAll')}
-                </Text>
-              </Pressable>
-            </View>
+    <Fade appear={live}>
+      <View style={styles.card} accessibilityLabel={t('chat.codeBlock')}>
+        <View style={styles.header}>
+          <View style={styles.title}>
+            {logo(18, CARD_ICON)}
+            <Text style={styles.language}>{name}</Text>
+          </View>
+          <View style={styles.actions}>
+            <Action label={copyLabel} icon={copyIcon} onPress={copy} />
+            <Action
+              label={t('chat.code.open')}
+              icon={<Maximize4 size={18} color="#ECEFF1" />}
+              onPress={() => setOpen(true)}
+            />
           </View>
         </View>
-      </Modal>
-    </View>
+        {/* Code keeps its lines: it scrolls sideways instead of wrapping. */}
+        <ScrollView horizontal contentContainerStyle={styles.preview}>
+          <Text style={styles.code} numberOfLines={8}>
+            {code}
+          </Text>
+        </ScrollView>
+
+        <Modal
+          transparent
+          statusBarTranslucent
+          animationType="slide"
+          visible={open}
+          onRequestClose={() => setOpen(false)}>
+          <View style={styles.backdrop}>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              accessible={false}
+              onPress={() => setOpen(false)}
+            />
+            <View
+              style={[styles.sheet, {paddingBottom: 16 + insets.bottom}]}
+              accessibilityViewIsModal>
+              <View style={styles.handle} />
+              <View style={styles.sheetHeader}>
+                {logo(28, SHEET_ICON)}
+                <Text style={styles.sheetTitle} accessibilityRole="header">
+                  {name}
+                </Text>
+              </View>
+              <ScrollView style={styles.sheetCode}>
+                <ScrollView horizontal contentContainerStyle={styles.preview}>
+                  <Text style={[styles.code, styles.codeLarge]} selectable>
+                    {code}
+                  </Text>
+                </ScrollView>
+              </ScrollView>
+              <View style={styles.sheetActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.sheetButton, styles.closeButton]}
+                  onPress={() => setOpen(false)}>
+                  <Text style={[styles.sheetButtonText, styles.closeText]}>
+                    {t('chat.code.close')}
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  style={[styles.sheetButton, styles.copyButton]}
+                  onPress={copy}>
+                  <Text style={[styles.sheetButtonText, styles.copyText]}>
+                    {copied ? t('chat.code.copied') : t('chat.code.copyAll')}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      </View>
+    </Fade>
   );
 };
 
