@@ -34,7 +34,7 @@ It reads every frame with its own timestamp, splits the changes on screen into e
 
 Loops and long changes (scrolling, the keyboard, typing) are listed under "Check by eye": a loop is fine only if it is the calm loading pulse. Output goes to `bug-frames-out/<name>-motion/`: `report.md`, `report.json` and a strip of frames per episode in `episodes/`. It exits with 1 when a rule is broken.
 
-Record motion checks at the phone's full frame rate and with **Show taps** off: the tap circles count as motion.
+Record motion checks at the phone's full frame rate and with **Show taps** off: the tap circles count as motion. Android's scroll bar fades out after every scroll; it shows up as a small, slow change at the right edge and can be ignored. A flash can also be content jumping away and back, like a list that scrolls and then snaps back: look at the frames around it.
 
 ## Tests
 

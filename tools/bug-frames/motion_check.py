@@ -51,6 +51,12 @@ MOVING_AREA = 0.0005
 # Still time that ends an episode. Long enough that a pulse, which nearly
 # stops at its brightest and dimmest, stays one episode.
 GAP_SECONDS = 0.25
+# Phone recorders write a frame only when the screen changes: after a pause,
+# a change is taken to start one frame (at 60 fps) before the frame showing it.
+FRAME_GUESS = 1 / 60
+# No frame at all for this long means nothing changed: it ends an episode
+# sooner than GAP_SECONDS, which waits out a pulse's slow moments.
+NO_FRAMES_SECONDS = 0.1
 # Episodes at least this long are loops or long changes, not transitions.
 LONG_SECONDS = 1.0
 # Work frames kept per episode for the overshoot and loop checks.
@@ -182,17 +188,25 @@ def loop_period(crops, ts):
 def find_episodes(path, status_bar):
     """Splits the recording into episodes of change. Also returns per frame
     the brightness of a grid of cells, for the flash check."""
-    episodes, cells, times = [], [], []
+    episodes, cells, thumbs, times = [], [], [], []
     prev = cur = None
     for i, t, frame in read_frames(path):
         work = prepare(frame, status_bar)
         cells.append(cv2.resize(LINEAR[work], FLASH_GRID, interpolation=cv2.INTER_AREA))
+        thumbs.append(cv2.resize(work, (FLASH_GRID[0] * 8, FLASH_GRID[1] * 8),
+                                 interpolation=cv2.INTER_AREA))
         times.append(t)
         if prev is not None:
+            # No frames for a while: the screen was still.
+            if cur is not None and t - prev[1] > NO_FRAMES_SECONDS:
+                episodes.append(cur)
+                cur = None
             area, mask = changed(prev[2], work)
             if area > MOVING_AREA:
                 if cur is None:
-                    cur = {'idx': [prev[0]], 'ts': [prev[1]], 'work': [prev[2]],
+                    paused = t - prev[1] > NO_FRAMES_SECONDS
+                    start = t - FRAME_GUESS if paused else prev[1]
+                    cur = {'idx': [prev[0]], 'ts': [start], 'work': [prev[2]],
                            'union': np.zeros_like(mask), 'steps': 0, 'last': 0}
                 cur['union'] |= mask
                 cur['steps'] += 1
@@ -210,7 +224,7 @@ def find_episodes(path, status_bar):
     if cur is not None:
         cur['unfinished'] = True
         episodes.append(cur)
-    return episodes, np.array(cells), np.array(times)
+    return episodes, np.array(cells), np.array(thumbs), np.array(times)
 
 
 def measure(ep):
@@ -246,26 +260,31 @@ def measure(ep):
     }
 
 
-def find_flashes(cells, times):
+def find_flashes(cells, thumbs, times):
     """Moments where a cell gets brighter and darker again (or the reverse)
-    within FLASH_SECONDS. Returns (start, end, cells) per flash."""
+    within FLASH_SECONDS and ends up as it was. Returns [start, end, cells]
+    per flash."""
     found = []
     rows, cols = cells.shape[1:]
     for r in range(rows):
         for c in range(cols):
             series = cells[:, r, c]
+            patch = thumbs[:, r * 8:(r + 1) * 8, c * 8:(c + 1) * 8].astype(np.float32)
             extreme, direction, swings = series[0], 0, []
-            for v, t in zip(series, times):
+            for i, v in enumerate(series):
                 if (direction >= 0 and v < extreme or direction <= 0 and v > extreme) \
                         and abs(v - extreme) >= FLASH_SWING and min(v, extreme) < 0.8:
-                    swings.append(t)
+                    swings.append(i)
                     direction = 1 if v > extreme else -1
                     extreme = v
                 elif direction > 0 and v > extreme or direction < 0 and v < extreme:
                     extreme = v
             for a, b in zip(swings, swings[1:]):
-                if b - a <= FLASH_SECONDS:
-                    found.append((a, b))
+                # A flash comes back to what was there; a scroll moves on to
+                # other content.
+                back = np.abs(patch[a - 1] - patch[b]).mean() < 12 if a > 0 else True
+                if times[b] - times[a] <= FLASH_SECONDS and back:
+                    found.append((times[a], times[b]))
     # One flash often covers several cells.
     found.sort()
     merged = []
@@ -310,7 +329,7 @@ def main():
     out = args.out or os.path.join('bug-frames-out', f'{label}-motion')
     os.makedirs(os.path.join(out, 'episodes'), exist_ok=True)
 
-    raw, cells, times = find_episodes(args.video, args.status_bar)
+    raw, cells, thumbs, times = find_episodes(args.video, args.status_bar)
     if len(times) < 2:
         sys.exit('No frames could be read.')
     frame_dt = float(np.median(np.diff(times)))
@@ -318,7 +337,7 @@ def main():
 
     long_spans = [(e['start'], e['end']) for e in episodes if e['kind'] == 'long']
     flashes = []
-    for a, b, n in find_flashes(cells, times):
+    for a, b, n in find_flashes(cells, thumbs, times):
         # Scrolling past light and dark content swings brightness too; flashes
         # inside a long change are left to check by eye.
         during_long = any(s <= a and b <= e for s, e in long_spans)
@@ -345,7 +364,7 @@ def main():
         cut = int(round(sample.shape[0] * 270 / sample.shape[1]) * args.status_bar)
         x, y, w, h = e['box']
         box = [int(x * f), int((y + cut) * f), int(w * f), int(h * f)]
-        strip = [annotate(frames[i], box, f'+{round((tmap[i] - e["start"]) * 1000)} ms')
+        strip = [annotate(frames[i], box, f'+{max(0, round((tmap[i] - e["start"]) * 1000))} ms')
                  for i in picks[n - 1] if i in frames]
         file = f'episodes/{n:02d}.png'
         cv2.imwrite(os.path.join(out, file), contact_sheet(strip, cols=6, width=200))
