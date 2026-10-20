@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from 'react';
-import {ActivityIndicator} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
 import RegisterHeader from '../../components/RegisterHeader';
 import DefaultButton from '../../components/DefaultButton';
+import {Pulse} from '../../components/Pulse';
 import {
   fetchPrivacyPolicy,
   PrivacyPolicy as Policy,
@@ -41,7 +41,7 @@ export default function PrivacyPolicy() {
         ) : error ? (
           <Paragraph>{error}</Paragraph>
         ) : (
-          <ActivityIndicator color="#60B761" size="large" />
+          <Pulse color="#60B761" size={24} />
         )}
         {policy && (
           <Paragraph>
