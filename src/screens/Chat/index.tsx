@@ -92,8 +92,12 @@ export default function Chat() {
 
   const flatList = React.useRef<any>(null);
   const {reduced} = useMotion();
+  // The scroll view's own end, not FlatList's: FlatList works it out from
+  // the last message's height as last measured, which on Android lags
+  // behind a reply that just grew (a code block landing), so the list
+  // stopped short of it.
   const scrollToEnd = (animated = false) =>
-    flatList?.current?.scrollToEnd({animated});
+    flatList?.current?.getScrollResponder()?.scrollToEnd({animated});
 
   // What is on screen when the chat opens appears at once; what comes
   // after fades in.
