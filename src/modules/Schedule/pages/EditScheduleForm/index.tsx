@@ -48,7 +48,7 @@ export default function EditScheduleForm() {
       await loadSchedule();
     };
     init();
-  }, []);
+  }, [loadSchedule]);
 
   const handleEditSchedule = async () => {
     await updateSchedule();
@@ -245,8 +245,8 @@ export default function EditScheduleForm() {
               <DayPicker
                 previousDays={selectedDays ?? []}
                 selectAllDays={repeatEveryDay}
-                onDaysChange={selectedDays => {
-                  props.onChange(selectedDays);
+                onDaysChange={days => {
+                  props.onChange(days);
                 }}
                 // onDayChange={selectedDays => {
                 //   control.setValue('days', selectedDays);

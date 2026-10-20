@@ -70,7 +70,7 @@ export const DayPicker = ({
 
   return (
     <View style={styles.container}>
-      {days.map((day, index) => (
+      {days.map(day => (
         <TouchableOpacity
           key={day.key}
           style={[

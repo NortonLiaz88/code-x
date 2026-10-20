@@ -1,5 +1,5 @@
 import React from 'react';
-import {ScrollView} from 'react-native';
+import {ScrollView, StyleSheet} from 'react-native';
 import {Calendar} from 'react-native-calendars';
 import {useScheduleProvider} from '../../hooks/use-schedule';
 import {heightPercentageToDP} from 'react-native-responsive-screen';
@@ -15,26 +15,16 @@ export const SchedulePage: React.FC = () => {
       loadDates();
     };
     init();
-  }, []);
+  }, [loadDates]);
 
   return (
-    <ScrollView
-      style={{
-        padding: 16,
-        height: heightPercentageToDP(100),
-        backgroundColor: '#fff',
-      }}>
+    <ScrollView style={styles.screen}>
       <ScheduleHeader title="Seu cronograma" hasEdit />
       <Calendar
         onDayPress={day => {
           console.log('selected day', day);
         }}
-        style={{
-          borderWidth: 0,
-          borderColor: 'gray',
-          height: 350,
-          borderRadius: 16,
-        }}
+        style={styles.calendar}
         theme={{
           backgroundColor: '#eeee',
           calendarBackground: '#eeee',
@@ -52,3 +42,17 @@ export const SchedulePage: React.FC = () => {
     </ScrollView>
   );
 };
+
+const styles = StyleSheet.create({
+  screen: {
+    padding: 16,
+    height: heightPercentageToDP(100),
+    backgroundColor: '#fff',
+  },
+  calendar: {
+    borderWidth: 0,
+    borderColor: 'gray',
+    height: 350,
+    borderRadius: 16,
+  },
+});

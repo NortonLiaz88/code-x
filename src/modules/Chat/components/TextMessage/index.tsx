@@ -9,12 +9,15 @@ import {
   StatusText,
 } from './styles';
 import {Message, MessageStatus} from '../../../../models/message';
-import {STUDENT_ID, useChatProvider} from '../../hooks/useMessage';
+import {STUDENT_ID} from '../../hooks/useMessage';
 import {RichText} from '../RichText';
 import {t} from '../../../../i18n';
 
 export interface TextMessageProps {
   item: Message;
+  // A prop, not read from the chat context: reading it would render every
+  // message on any change to the chat, a keystroke included.
+  onResend: (message: Message) => void;
 }
 
 // Text appears whole, never typed out letter by letter: the testers asked
@@ -22,8 +25,8 @@ export interface TextMessageProps {
 // text stays plain.
 export const TextMessageComponent: React.FC<TextMessageProps> = ({
   item,
+  onResend,
 }: TextMessageProps) => {
-  const {resendMessage} = useChatProvider();
   const isStudent = item.author.id === STUDENT_ID;
   // Code samples need room: a tutor message with code uses more of the width.
   const hasCode = !isStudent && item.text.includes('```');
@@ -33,7 +36,7 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
       {item?.status === MessageStatus.Failed && (
         <ResendButton
           accessibilityLabel={t('chat.resend')}
-          onPress={() => resendMessage(item)}>
+          onPress={() => onResend(item)}>
           <ArrowRotateRight size="18" color="#fff" variant="Outline" />
         </ResendButton>
       )}

@@ -24,7 +24,8 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
   const [profile, setProfile] = useState<ProfileResponseDTO | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const fetchCourses = async () => {
+  // Stable, so screens can list them as effect dependencies.
+  const fetchCourses = React.useCallback(async () => {
     try {
       setLoading(true);
       const response = await api.get('/courses/active');
@@ -35,9 +36,9 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const fetchProfile = async () => {
+  const fetchProfile = React.useCallback(async () => {
     try {
       setLoading(true);
       const response = await api.get('/profile/me');
@@ -48,7 +49,7 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   return (
     <HomeContext.Provider

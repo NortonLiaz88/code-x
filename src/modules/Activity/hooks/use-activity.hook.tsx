@@ -50,20 +50,24 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
   const [userActivity, setUserActivity] =
     React.useState<UserActivityResponseDto | null>(null);
 
-  const fetchActivity = async (course: string, activityId: string) => {
-    const response = await api.get<ActivityResponseDTO>(
-      `/activities/${course}/${activityId}`,
-    );
-    setActivity(response.data);
+  // Stable, so screens can list them as effect dependencies.
+  const fetchActivity = React.useCallback(
+    async (course: string, activityId: string) => {
+      const response = await api.get<ActivityResponseDTO>(
+        `/activities/${course}/${activityId}`,
+      );
+      setActivity(response.data);
 
-    const currentOptions = (
-      Object.keys(response.data.alternatives) as AlternativeKey[]
-    ).map(key => ({
-      value: key,
-      label: response.data.alternatives[key],
-    }));
-    setOptions(currentOptions);
-  };
+      const currentOptions = (
+        Object.keys(response.data.alternatives) as AlternativeKey[]
+      ).map(key => ({
+        value: key,
+        label: response.data.alternatives[key],
+      }));
+      setOptions(currentOptions);
+    },
+    [],
+  );
 
   const [response, setResponse] = React.useState('');
   const [currentResult, setCurrentResult] = React.useState(false);
@@ -88,13 +92,11 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
     setUserActivity(apiResponse.data);
   };
 
-  const extractAlternatives = (alternatives: Alternatives) => {
+  const extractAlternatives = (source: Alternatives) => {
     // Extrair as palavras e expressões individuais para um array e eliminar itens repetidos
     const alternativeStrings: string[] = Array.from(
       new Set(
-        Object.values(alternatives).flatMap(alternative =>
-          alternative.split(/\s+/),
-        ),
+        Object.values(source).flatMap(alternative => alternative.split(/\s+/)),
       ),
     );
 
@@ -107,13 +109,13 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
     setCurrentOption(null);
   };
 
-  const reset = () => {
+  const reset = React.useCallback(() => {
     setActivity(null);
     setOptions([]);
     setUserResponse(null);
     setUserActivity(null);
     setCurrentOption(null);
-  };
+  }, []);
 
   return (
     <ActivityContext.Provider

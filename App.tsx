@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import {StatusBar} from 'react-native';
+import {StatusBar, StyleSheet} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 
 import {AppProvider} from './src/context';
@@ -41,8 +41,8 @@ function App(): React.JSX.Element {
               The bottom inset is left to the tab bar, which pads itself. */}
           <SafeAreaView
             edges={['top', 'left', 'right']}
-            style={{flex: 1, backgroundColor: '#60B761'}}>
-            <GestureHandlerRootView style={{flex: 1}}>
+            style={styles.safeArea}>
+            <GestureHandlerRootView style={styles.fill}>
               <RoutesSystem />
             </GestureHandlerRootView>
           </SafeAreaView>
@@ -52,5 +52,15 @@ function App(): React.JSX.Element {
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#60B761',
+  },
+  fill: {
+    flex: 1,
+  },
+});
 
 export default App;
