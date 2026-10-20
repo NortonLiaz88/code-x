@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {BackHandler, Platform, StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Controller} from 'react-hook-form';
@@ -24,6 +24,7 @@ import {
 } from './styles';
 import {t} from '../../i18n';
 import {Fade} from '../../components/Fade';
+import {StepSlide} from '../../components/StepSlide';
 
 const ACCOUNT_INPUTS: {
   name: SignUpField;
@@ -43,7 +44,14 @@ const ACCOUNT_INPUTS: {
 
 export default function SignUp() {
   const {goBack, navigate} = useNavigation();
-  const {form, step, progress, isLast, sending, next, back} = useSignUp();
+  const {form, step, stepIndex, progress, isLast, sending, next, back} =
+    useSignUp();
+  // Which way the student is going, for the step's slide.
+  const lastIndex = useRef(stepIndex);
+  const direction: 1 | -1 = stepIndex >= lastIndex.current ? 1 : -1;
+  useEffect(() => {
+    lastIndex.current = stepIndex;
+  }, [stepIndex]);
   const {
     control,
     clearErrors,
@@ -198,8 +206,10 @@ export default function SignUp() {
     <Wrapper behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ProgressBar onGoBack={onGoBack} progress={progress} />
       <Content keyboardShouldPersistTaps="handled">
-        <Interview text={step.question} />
-        {renderStep()}
+        <StepSlide key={stepIndex} direction={direction}>
+          <Interview text={step.question} />
+          {renderStep()}
+        </StepSlide>
       </Content>
       <ButtonWrapper>
         <DefaultButton
