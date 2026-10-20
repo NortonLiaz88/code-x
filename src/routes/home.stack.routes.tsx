@@ -1,4 +1,5 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {useStackOptions} from './useStackOptions';
 import Home from '../screens/Home';
 import {Activity} from '../models/course';
 import {MultipleChoiceWrapper} from '../screens/MultipleChoice';
@@ -17,8 +18,9 @@ export type HomeStackParamList = {
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 // Define o StackNavigator para a tela Home
 export function HomeStackScreen() {
+  const screenOptions = useStackOptions();
   return (
-    <HomeStack.Navigator screenOptions={{headerShown: false}}>
+    <HomeStack.Navigator screenOptions={screenOptions}>
       <HomeStack.Screen name="Home" component={Home} />
       <HomeStack.Screen
         name="CodeCompletionExercise"
