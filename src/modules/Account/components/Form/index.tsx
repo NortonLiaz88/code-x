@@ -35,6 +35,7 @@ export const AccountForm: React.FC = () => {
           render={({field: props}) => (
             <DefaultInput
               label={t('account.username')}
+              icon="user"
               value={props.value}
               onChangeText={e => {
                 props.onChange(e);
