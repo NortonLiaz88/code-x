@@ -1,46 +1,33 @@
-import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
 import theme from '../../../../styles/theme';
 
-export const FormWrapper = styled.ScrollView``;
+export const FormWrapper = styled.ScrollView`
+  flex: 1;
+  background-color: ${theme.colors.ground};
+`;
 
-export const Form = styled.View`
-  width: 100%;
-  margin-top: 64px;
+export const Section = styled.View`
+  gap: 8px;
   margin-bottom: 16px;
-  padding: 0 24px;
 `;
 
-export const FormSectionTitle = styled.Text`
-  color: #212121;
-  font-family: ${theme.fonts.medium};
-  font-size: ${RFValue(14)}px;
-  line-height: ${RFValue(16)}px;
-  margin-bottom: 18px;
-  margin-top: 18px;
+export const SectionTitle = styled.Text`
+  font-family: ${theme.fonts.extraBold};
+  font-size: 14px;
+  line-height: 20px;
+  color: ${theme.colors.muted};
+  margin: 0 4px;
 `;
 
-export const FormSection = styled.Text`
-  color: #212121;
-  font-family: ${theme.fonts.bold};
-  font-size: 20px;
-  line-height: 22px;
-`;
-
-export const InputsWrapper = styled.View`
-  margin-top: 24px;
+// The white card the fields sit in; each field keeps its own margin.
+export const Card = styled.View`
+  padding: 16px 16px 0;
+  border-radius: ${theme.radii.card}px;
+  border: 1px solid ${theme.colors.line};
+  background-color: ${theme.colors.surface};
 `;
 
 export const Footer = styled.View`
-  padding: 0 24px;
-  /* background: tomato; */
-  justify-content: flex-end;
-`;
-
-export const Hint = styled.Text`
-  color: #616161;
-  font-family: ${theme.fonts.regular};
-  font-size: ${RFValue(12)}px;
-  margin-top: -10px;
-  margin-bottom: 14px;
+  margin-top: 8px;
+  margin-bottom: 24px;
 `;

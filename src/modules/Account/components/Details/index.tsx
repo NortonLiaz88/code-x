@@ -1,6 +1,12 @@
 import React from 'react';
+import {useNavigation} from '@react-navigation/native';
+import {format} from 'date-fns';
+import {ptBR} from 'date-fns/locale';
+
 import {
-  DetailsWrapper,
+  Card,
+  EditButton,
+  EditText,
   Initial,
   ProfileImageWrapper,
   Since,
@@ -8,29 +14,27 @@ import {
   UsernameWrapper,
 } from './styles';
 import {useAccount} from '../../hooks/account';
-import {format} from 'date-fns';
-import {ptBR} from 'date-fns/locale';
 import {t} from '../../../../i18n';
 import {initialOf} from '../../../../utils/initial';
 
-export interface DetailsProps {
-  username: string;
-  since: string;
-}
-
+/**
+ * The student's card at the top of Conta: their initial (not the tutor:
+ * this card is about them), name, how long they have been here, and a way
+ * to the settings.
+ */
 export const DetailsComponent: React.FC = () => {
   const {profile} = useAccount();
+  const {navigate} = useNavigation();
 
   return (
-    <DetailsWrapper>
-      {/* The student's initial, not the tutor: this card is about them. */}
+    <Card>
       <ProfileImageWrapper
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants">
         <Initial>{initialOf(profile?.username)}</Initial>
       </ProfileImageWrapper>
       <UsernameWrapper>
-        <Username>{profile?.username}</Username>
+        <Username numberOfLines={1}>{profile?.username}</Username>
         <Since>
           {t('account.since', {
             date: format(
@@ -41,6 +45,12 @@ export const DetailsComponent: React.FC = () => {
           })}
         </Since>
       </UsernameWrapper>
-    </DetailsWrapper>
+      <EditButton
+        accessibilityRole="button"
+        accessibilityLabel={t('account.editLabel')}
+        onPress={() => navigate('AccountEdit')}>
+        <EditText>{t('account.edit')}</EditText>
+      </EditButton>
+    </Card>
   );
 };

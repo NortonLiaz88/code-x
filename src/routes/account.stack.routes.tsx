@@ -2,12 +2,14 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
 import {Account} from '../screens/Account';
 import {AccountForm} from '../screens/AccountForm';
+import {AccountPassword} from '../screens/AccountPassword';
 import PrivacyPolicy from '../screens/PrivacyPolicy';
 
 // Definindo os tipos para o StackNavigator de Home
 export type AccountStackParamList = {
   AccountHome: undefined;
   AccountEdit: undefined;
+  AccountPassword: undefined;
   PrivacyPolicy: undefined;
 };
 
@@ -19,6 +21,7 @@ export function AccountStackScreen() {
     <AccountStack.Navigator screenOptions={screenOptions}>
       <AccountStack.Screen name="AccountHome" component={Account} />
       <AccountStack.Screen name="AccountEdit" component={AccountForm} />
+      <AccountStack.Screen name="AccountPassword" component={AccountPassword} />
       <AccountStack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
     </AccountStack.Navigator>
   );

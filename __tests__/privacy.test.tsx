@@ -10,7 +10,7 @@ import {
   fetchPrivacyPolicy,
 } from '../src/modules/Privacy/service/privacy-service';
 import {PrivacySettings} from '../src/modules/Privacy/components/PrivacySettings';
-import DefaultButton from '../src/components/DefaultButton';
+import {ListRow} from '../src/components/List';
 import {ConfirmDialog} from '../src/components/ConfirmDialog';
 
 jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
@@ -21,11 +21,7 @@ jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
 jest.mock('react-native-responsive-fontsize', () => ({
   RFValue: (size: number) => size,
 }));
-// The real button pulls in native gradient code jest can't load.
-jest.mock('../src/components/DefaultButton', () => {
-  const MockButton = () => null;
-  return {__esModule: true, default: MockButton};
-});
+jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({navigate: mockNavigate}),
@@ -65,7 +61,7 @@ describe('privacy service', () => {
 describe('PrivacySettings', () => {
   let tree: renderer.ReactTestRenderer;
   const button = (title: string) =>
-    tree.root.findAllByType(DefaultButton).find(b => b.props.title === title)!;
+    tree.root.findAllByType(ListRow).find(b => b.props.label === title)!;
   // The confirmation card currently on screen, if any.
   const dialog = () => tree.root.findAllByType(ConfirmDialog)[0]?.props;
 
@@ -126,7 +122,6 @@ describe('PrivacySettings', () => {
   });
 
   it('asks before signing out, and stays signed in on cancel', async () => {
-
     act(() => button('Sair da conta').props.onPress());
     expect(mockLogout).not.toHaveBeenCalled();
 

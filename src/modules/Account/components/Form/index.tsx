@@ -1,12 +1,13 @@
-/* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {Footer, Form, FormSectionTitle, FormWrapper, Hint} from './styles';
-import {Controller} from 'react-hook-form';
+import {Controller, useWatch} from 'react-hook-form';
+import {useNavigation} from '@react-navigation/native';
+import {StyleSheet} from 'react-native';
+
+import {Card, Footer, FormWrapper, SectionTitle, Section} from './styles';
 import DefaultButton from '../../../../components/DefaultButton';
 import DefaultInput from '../../../../components/DefaultInput';
+import {ListGroup, ListRow, SwitchRow} from '../../../../components/List';
 import {useAccount} from '../../hooks/account';
-import {ListGroup, SwitchRow} from '../../../../components/List';
-import {useNavigation} from '@react-navigation/native';
 import {t} from '../../../../i18n';
 import {AccountSwitch} from '../../service/account-service';
 
@@ -33,10 +34,15 @@ const SWITCHES = [
   hint: string;
 }[];
 
+/**
+ * Configurações: the accessibility switches first, so they are reachable
+ * without scrolling and save on tap; then the account details, which save
+ * with their own button; then a way to change the password.
+ */
 export const AccountForm: React.FC = () => {
   const {control, errors, isValid, loading, handleEditAccount, toggleSwitch} =
     useAccount();
-  const {goBack} = useNavigation();
+  const {goBack, navigate} = useNavigation();
 
   // Stays on the screen when something needs fixing.
   const handleSend = async () => {
@@ -46,50 +52,100 @@ export const AccountForm: React.FC = () => {
   };
 
   return (
-    <FormWrapper>
-      <Form>
-        <FormSectionTitle>{t('account.personalData')}</FormSectionTitle>
+    <FormWrapper contentContainerStyle={styles.content}>
+      <ListGroup
+        title={t('account.accessibility')}
+        footnote={t('account.switchesSaveOnTap')}>
+        {SWITCHES.map(({name, label, hint}) => (
+          <Controller
+            key={name}
+            control={control}
+            name={name}
+            render={({field: props}) => (
+              <SwitchRow
+                label={t(label)}
+                hint={t(hint)}
+                value={!!props.value}
+                onValueChange={value => toggleSwitch(name, value)}
+                testID={`switch-${name}`}
+              />
+            )}
+          />
+        ))}
+      </ListGroup>
 
-        <Controller
-          control={control}
-          name={'username'}
-          rules={{required: true}}
-          render={({field: props}) => (
-            <DefaultInput
-              label={t('account.username')}
-              value={props.value}
-              onChangeText={e => {
-                props.onChange(e);
-              }}
-              onBlur={props.onBlur}
-              isError={!!errors?.username?.message}
-              messageError={errors?.username?.message}
-            />
-          )}
+      <Section>
+        <SectionTitle accessibilityRole="header">
+          {t('account.personalData')}
+        </SectionTitle>
+        <Card>
+          <Controller
+            control={control}
+            name={'username'}
+            render={({field: props}) => (
+              <DefaultInput
+                label={t('account.username')}
+                value={props.value}
+                onChangeText={props.onChange}
+                onBlur={props.onBlur}
+                isError={!!errors?.username?.message}
+                messageError={errors?.username?.message}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name={'email'}
+            render={({field: props}) => (
+              <DefaultInput
+                label={t('common.email')}
+                value={props.value}
+                onChangeText={props.onChange}
+                onBlur={props.onBlur}
+                keyboardType="email-address"
+                isError={!!errors?.email?.message}
+                messageError={errors?.email?.message}
+              />
+            )}
+          />
+        </Card>
+      </Section>
+
+      <ListGroup>
+        <ListRow
+          label={t('account.changePassword')}
+          onPress={() => navigate('AccountPassword')}
         />
+      </ListGroup>
 
-        <Controller
-          control={control}
-          name={'email'}
-          rules={{required: true}}
-          render={({field: props}) => (
-            <DefaultInput
-              label={t('common.email')}
-              onChangeText={e => {
-                props.onChange(e);
-              }}
-              value={props.value}
-              onBlur={props.onBlur}
-              keyboardType="email-address"
-              isError={!!errors?.email?.message}
-              messageError={errors?.email?.message}
-            />
-          )}
+      <Footer>
+        <DefaultButton
+          onPress={() => handleSend()}
+          title={t('account.saveChanges')}
+          type={'PRIMARY'}
+          loading={loading}
+          disabled={!isValid || loading}
         />
+      </Footer>
+    </FormWrapper>
+  );
+};
 
-        <FormSectionTitle>{t('account.changePassword')}</FormSectionTitle>
-        <Hint>{t('account.changePasswordHint')}</Hint>
+/** Trocar senha, its own screen: the three fields and one button. */
+export const PasswordForm: React.FC = () => {
+  const {control, errors, isValid, loading, handleEditAccount} = useAccount();
+  const {goBack} = useNavigation();
+  const newPassword = useWatch({control, name: 'newPassword'});
 
+  const handleSend = async () => {
+    if (await handleEditAccount()) {
+      goBack();
+    }
+  };
+
+  return (
+    <FormWrapper contentContainerStyle={styles.content}>
+      <Card>
         <Controller
           control={control}
           name={'currentPassword'}
@@ -105,7 +161,6 @@ export const AccountForm: React.FC = () => {
             />
           )}
         />
-
         <Controller
           control={control}
           name={'newPassword'}
@@ -122,7 +177,6 @@ export const AccountForm: React.FC = () => {
             />
           )}
         />
-
         <Controller
           control={control}
           name={'passwordConfirmation'}
@@ -138,38 +192,20 @@ export const AccountForm: React.FC = () => {
             />
           )}
         />
-
-        <ListGroup
-          title={t('account.accessibility')}
-          footnote={t('account.switchesSaveOnTap')}>
-          {SWITCHES.map(({name, label, hint}) => (
-            <Controller
-              key={name}
-              control={control}
-              name={name}
-              render={({field: props}) => (
-                <SwitchRow
-                  label={t(label)}
-                  hint={t(hint)}
-                  value={!!props.value}
-                  onValueChange={value => toggleSwitch(name, value)}
-                  testID={`switch-${name}`}
-                />
-              )}
-            />
-          ))}
-        </ListGroup>
-      </Form>
+      </Card>
       <Footer>
         <DefaultButton
           onPress={() => handleSend()}
-          title={t('common.continue')}
+          title={t('account.savePassword')}
           type={'PRIMARY'}
           loading={loading}
-          disabled={!isValid || loading}
-          style={{marginBottom: 16}}
+          disabled={!newPassword || !isValid || loading}
         />
       </Footer>
     </FormWrapper>
   );
 };
+
+const styles = StyleSheet.create({
+  content: {padding: 16},
+});

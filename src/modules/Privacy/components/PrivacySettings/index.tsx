@@ -3,11 +3,12 @@ import {Share} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 
-import DefaultButton from '../../../../components/DefaultButton';
+import {DocumentDownload} from 'iconsax-react-native';
+
+import {ListGroup, ListRow} from '../../../../components/List';
 import {useConfirmDialog} from '../../../../components/ConfirmDialog';
 import {useAuthProvider} from '../../../Auth/hooks/use-auth';
 import {deleteMyAccount, exportMyData} from '../../service/privacy-service';
-import {Buttons, Note, SectionTitle, Wrapper} from './styles';
 import {t} from '../../../../i18n';
 
 const showError = (err: unknown) =>
@@ -19,7 +20,10 @@ const showError = (err: unknown) =>
     autoHide: true,
   });
 
-/** Privacy policy, data export, account deletion and sign out (RNF-08). */
+/**
+ * Privacy policy, data export, sign out and account deletion (RNF-08), as
+ * list rows. Deleting sits alone at the bottom in red, away from the rest.
+ */
 export const PrivacySettings: React.FC = () => {
   const {navigate} = useNavigation();
   const {logout} = useAuthProvider();
@@ -86,36 +90,29 @@ export const PrivacySettings: React.FC = () => {
     );
 
   return (
-    <Wrapper>
-      <SectionTitle>{t('privacy.section')}</SectionTitle>
-      <Note>{t('privacy.note')}</Note>
-      <Buttons>
-        <DefaultButton
-          title={t('privacy.policy')}
-          type={'SECONDARY'}
+    <>
+      <ListGroup title={t('privacy.section')} footnote={t('privacy.note')}>
+        <ListRow
+          label={t('privacy.policy')}
           onPress={() => navigate('PrivacyPolicy')}
         />
-        <DefaultButton
-          title={t('privacy.export')}
-          type={'SECONDARY'}
+        <ListRow
+          label={t('privacy.export')}
+          icon={DocumentDownload}
           loading={exporting}
-          disabled={exporting}
           onPress={onExport}
         />
-        <DefaultButton
-          title={t('privacy.signOut')}
-          type={'SECONDARY'}
-          onPress={onSignOut}
-        />
-        <DefaultButton
-          title={t('privacy.delete')}
-          type={'ERROR'}
+      </ListGroup>
+      <ListGroup>
+        <ListRow label={t('privacy.signOut')} onPress={onSignOut} />
+        <ListRow
+          label={t('privacy.delete')}
+          danger
           loading={deleting}
-          disabled={deleting}
           onPress={onDelete}
         />
-      </Buttons>
+      </ListGroup>
       {dialog}
-    </Wrapper>
+    </>
   );
 };
