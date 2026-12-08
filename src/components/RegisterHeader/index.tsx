@@ -1,15 +1,21 @@
 import React from 'react';
-import Icon from 'react-native-vector-icons/Feather';
+import {ArrowLeft2} from 'iconsax-react-native';
 import {HeaderWrapper} from './styles';
+import {t} from '../../i18n';
+import theme from '../../styles/theme';
 
 interface Props {
   onGoBack: () => void;
 }
 
+/** The back chevron of the sign-in, password and privacy screens. */
 export default function RegisterHeader({onGoBack}: Props) {
   return (
-    <HeaderWrapper onPress={onGoBack}>
-      <Icon name={'arrow-left'} size={32} color={'#212121'} />
+    <HeaderWrapper
+      accessibilityRole="button"
+      accessibilityLabel={t('common.back')}
+      onPress={onGoBack}>
+      <ArrowLeft2 size={24} color={theme.colors.text} />
     </HeaderWrapper>
   );
 }

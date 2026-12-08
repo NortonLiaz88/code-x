@@ -1,46 +1,86 @@
 import styled from 'styled-components/native';
-import {RFValue} from 'react-native-responsive-fontsize';
 import theme from '../../styles/theme';
 
 export const Wrapper = styled.View`
   flex: 1;
-  align-items: center;
-  background-color: #fff;
-  padding-top: 72px;
-  padding-bottom: 16px;
+  background-color: ${theme.colors.surface};
+  padding: 56px 24px 28px;
 `;
 
-export const TitleWrapper = styled.View`
+export const Middle = styled.View`
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+`;
+
+export const Greeting = styled.View`
+  padding: 10px 16px;
+  border-radius: 20px;
+  border-bottom-left-radius: 6px;
+  border: 1px solid ${theme.colors.line};
+  background-color: ${theme.colors.ground};
+`;
+
+export const GreetingText = styled.Text`
+  font-family: ${theme.fonts.bold};
+  font-size: 16px;
+  color: ${theme.colors.ink};
+`;
+
+export const LogoImageWrapper = styled.View`
+  width: 220px;
+  height: 220px;
+  border-radius: 110px;
   justify-content: center;
   align-items: center;
-  width: 80%;
-  text-align: center;
+  background-color: #f1f8f2;
 `;
 
 export const Title = styled.Text`
-  font-family: ${theme.fonts.bold};
-  font-size: ${RFValue(48)}px;
-  color: ${theme.colors.primary};
+  margin-top: 8px;
+  font-family: ${theme.fonts.extraBold};
+  font-size: 40px;
+  line-height: 46px;
+  color: ${theme.colors.ink};
 `;
 
 export const SubTitle = styled.Text`
-  font-family: ${theme.fonts.bold};
-  font-size: ${RFValue(20)}px;
-  color: #616161;
+  max-width: 300px;
+  font-family: ${theme.fonts.regular};
+  font-size: 18px;
+  line-height: 26px;
+  color: ${theme.colors.text};
   text-align: center;
 `;
 
 export const ButtonWrapper = styled.View`
-  flex: 1;
-  width: 90%;
-  justify-content: flex-end;
-  align-items: center;
+  gap: 12px;
 `;
 
-export const LogoImageWrapper = styled.View`
-  width: 240px;
-  height: 240px;
-  /* background-color: tomato; */
-  justify-content: center;
+export const TestLogin = styled.TouchableOpacity.attrs({activeOpacity: 0.7})`
+  min-height: 44px;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
+`;
+
+export const BetaTag = styled.View`
+  padding: 2px 6px;
+  border-radius: 6px;
+  background-color: #fff3d6;
+`;
+
+export const BetaText = styled.Text`
+  font-family: ${theme.fonts.extraBold};
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  color: #7a4f00;
+`;
+
+export const TestLoginText = styled.Text`
+  font-family: ${theme.fonts.bold};
+  font-size: 14px;
+  color: ${theme.colors.muted};
 `;
