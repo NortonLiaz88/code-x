@@ -40,6 +40,16 @@ export const sendChatMessage = async (
   return toReply(data);
 };
 
+export type ReportReason = 'offensive' | 'wrong' | 'other';
+
+/** Reports one of the tutor's answers, as the chat showed it. */
+export const reportAnswer = async (
+  referenceId: string,
+  report: {reason: ReportReason; answer: string; question?: string},
+): Promise<void> => {
+  await api.post(`/chat/sessions/${referenceId}/reports`, report);
+};
+
 export const listConversations = async (): Promise<ChatConversation[]> => {
   const {data} = await api.get<ChatConversation[]>('/chat/sessions');
   return data ?? [];

@@ -157,6 +157,16 @@ const ptBR = {
     send: 'Enviar',
     resend: 'Enviar de novo',
     waiting: 'Aguardando conexão para enviar',
+    report: {
+      button: 'Reportar resposta',
+      title: 'Reportar esta resposta?',
+      message: 'Escolha o que houve. A equipe do CodeX vai revisar a resposta.',
+      offensive: 'Ofensiva ou inadequada',
+      wrong: 'Errada ou confusa',
+      other: 'Outro problema',
+      sent: 'Obrigado. Vamos revisar esta resposta.',
+      failed: 'Não foi possível enviar o report.',
+    },
     offline:
       'Sem conexão. Pode continuar perguntando: as perguntas são enviadas quando a conexão voltar.',
     answering: 'O tutor está respondendo…',

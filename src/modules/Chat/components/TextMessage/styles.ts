@@ -28,6 +28,16 @@ export const ResendButton = styled.TouchableOpacity`
   align-self: center;
 `;
 
+// Quiet, beside the answer it reports: an outline icon in the muted colour,
+// with the full 44 dp target.
+export const ReportButton = styled.TouchableOpacity`
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  align-items: center;
+  justify-content: center;
+`;
+
 // Student: soft green with a small corner at the bottom right. Tutor:
 // white with a thin line and the small corner at the bottom left, by Logi.
 export const MessageBubbleWrapper = styled.View<

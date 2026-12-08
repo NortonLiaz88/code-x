@@ -1,10 +1,11 @@
 import * as React from 'react';
-import {ArrowRotateRight} from 'iconsax-react-native';
+import {ArrowRotateRight, Flag} from 'iconsax-react-native';
 
 import {
   MessageWrapper,
   MessageBubbleWrapper,
   MessageText,
+  ReportButton,
   ResendButton,
   StatusText,
 } from './styles';
@@ -20,6 +21,8 @@ export interface TextMessageProps {
   // A prop, not read from the chat context: reading it would render every
   // message on any change to the chat, a keystroke included.
   onResend: (message: Message) => void;
+  // Same: stable, or every message renders again.
+  onReport: (message: Message) => void;
 }
 
 // Text appears whole, never typed out letter by letter: the testers asked
@@ -28,6 +31,7 @@ export interface TextMessageProps {
 export const TextMessageComponent: React.FC<TextMessageProps> = ({
   item,
   onResend,
+  onReport,
 }: TextMessageProps) => {
   const isStudent = item.author.id === STUDENT_ID;
   // Code samples need room: a tutor message with code uses more of the width.
@@ -56,6 +60,15 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
           <StatusText>{t('chat.waiting')}</StatusText>
         )}
       </MessageBubbleWrapper>
+      {/* Google Play asks that AI answers can be reported in the app. */}
+      {item.generated && (
+        <ReportButton
+          accessibilityRole="button"
+          accessibilityLabel={t('chat.report.button')}
+          onPress={() => onReport(item)}>
+          <Flag size="18" color={theme.colors.muted} />
+        </ReportButton>
+      )}
     </MessageWrapper>
   );
 };

@@ -13,6 +13,7 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({navigate: jest.fn()}),
 }));
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
+jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 jest.mock('../src/modules/Chat/components/LoadinBotResponse', () => () => null);
 jest.mock('../src/modules/Chat/components/MessageHandler', () => ({
   MessageHandler: () => null,

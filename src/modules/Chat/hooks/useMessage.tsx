@@ -24,6 +24,8 @@ import {
 } from '../models/chat';
 import {
   getConversationMessages,
+  ReportReason,
+  reportAnswer as postReport,
   sendChatMessage,
   startChatSession,
   streamChatMessage,
@@ -85,12 +87,25 @@ const starters = (scenario: Pickable, subject: TutorSubject | ''): string[] =>
 /** Messages from GET /chat/sessions/:id/messages, as the chat shows them. */
 export const toChatMessages = (history: ChatHistoryMessage[]): Message[] =>
   history.map(item =>
-    textMessage(
-      item.content,
-      item.role === 'user' ? STUDENT_ID : TUTOR_ID,
-      item.role === 'user' ? MessageStatus.Sended : undefined,
-    ),
+    item.role === 'user'
+      ? textMessage(item.content, STUDENT_ID, MessageStatus.Sended)
+      : {...textMessage(item.content, TUTOR_ID), generated: true},
   );
+
+/**
+ * The student's question just before `answer`, to send with a report.
+ * Undefined when the answer opens the conversation.
+ */
+export const questionBefore = (
+  messages: Message[],
+  answer: Message,
+): string | undefined => {
+  const index = messages.findIndex(item => item.id === answer.id);
+  return messages
+    .slice(0, Math.max(index, 0))
+    .reverse()
+    .find(item => item.author.id === STUDENT_ID)?.text;
+};
 
 /** The quick replies of the tutor's last message, if it was the last one. */
 export const lastQuickReplies = (history: ChatHistoryMessage[]): string[] => {
@@ -153,6 +168,8 @@ interface ChatContextData {
   setCurrentMessage: (value: string) => void;
   sendMessage: (text?: string) => Promise<void>;
   resendMessage: (failed: Message) => Promise<void>;
+  /** Reports one of the tutor's answers in the conversation on screen. */
+  reportAnswer: (answer: Message, reason: ReportReason) => Promise<void>;
   pickScenario: (scenario: Pickable) => void;
   pickSubject: (subject: TutorSubject) => void;
   openSuggestedSubject: () => void;
@@ -225,19 +242,22 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   ): Promise<ChatReply> => {
     const tutorMessage = textMessage('', TUTOR_ID);
     const buffer = new SentenceBuffer();
-    const showText = (text: string, replace = false) => {
+    // `whole` is the full answer, which replaces the streamed sentences;
+    // only then can the student report it.
+    const showText = (text: string, whole = false) => {
       if (!text) {
         return;
       }
       setWaitingForTutor(false);
+      const generated = whole || undefined;
       setMessages(old =>
         old.some(item => item.id === tutorMessage.id)
           ? old.map(item =>
               item.id === tutorMessage.id
-                ? {...item, text: replace ? text : item.text + text}
+                ? {...item, text: whole ? text : item.text + text, generated}
                 : item,
             )
-          : [...old, {...tutorMessage, text}],
+          : [...old, {...tutorMessage, text, generated}],
       );
     };
 
@@ -396,6 +416,17 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     if (online) {
       await flush();
     }
+  };
+
+  const reportAnswer = async (answer: Message, reason: ReportReason) => {
+    if (!referenceId) {
+      throw new Error('No conversation to report from');
+    }
+    await postReport(referenceId, {
+      reason,
+      answer: answer.text,
+      question: questionBefore(messages, answer),
+    });
   };
 
   const resendMessage = async (failed: Message) => {
@@ -569,6 +600,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         setCurrentMessage,
         sendMessage,
         resendMessage,
+        reportAnswer,
         pickScenario,
         pickSubject,
         openSuggestedSubject,
