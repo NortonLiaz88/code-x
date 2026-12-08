@@ -1,48 +1,36 @@
+import {StyleSheet} from 'react-native';
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
 
 export const ScreenWrapper = styled.View`
   flex: 1;
-  background-color: #ffffff;
+  background-color: ${theme.colors.ground};
 `;
 
-export const SectionTitle = styled.Text`
-  font-family: ${theme.fonts.bold};
-  font-size: 18px;
-  color: #212121;
-  padding: 16px 16px 8px;
-  background-color: #ffffff;
-`;
-
-export const ConversationItem = styled.TouchableOpacity`
-  padding: 16px;
-  margin: 0 16px 8px;
-  border-radius: 16px;
-  background-color: #f2f2f7;
-`;
-
-export const ConversationDate = styled.Text`
-  font-family: ${theme.fonts.regular};
-  font-size: 16px;
-  color: #212121;
-`;
+export const ListContent = StyleSheet.create({
+  list: {padding: theme.spacing.l},
+}).list;
 
 export const EmptyText = styled.Text`
   font-family: ${theme.fonts.regular};
   font-size: 16px;
-  color: #616161;
+  line-height: 24px;
+  color: ${theme.colors.text};
   text-align: center;
   padding: 24px 16px;
 `;
 
 export const RetryButton = styled.TouchableOpacity`
   align-self: center;
-  padding: 12px 24px;
-  border-radius: 100px;
-  border: 1px solid ${theme.colors.brand};
+  min-height: 48px;
+  justify-content: center;
+  padding: 0 24px;
+  border-radius: 24px;
+  background-color: ${theme.colors.tint};
 `;
 
 export const RetryText = styled.Text`
-  font-family: ${theme.fonts.bold};
-  color: #2e7d32;
+  font-family: ${theme.fonts.extraBold};
+  font-size: 16px;
+  color: ${theme.colors.primary};
 `;

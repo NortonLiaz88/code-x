@@ -1,55 +1,68 @@
 import React from 'react';
-import {SectionList} from 'react-native';
+import {FlatList} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
 import {useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {
   ChatConversation,
+  conversationTitle,
   ConversationSection,
-  groupByTopic,
+  groupByDay,
 } from '../../modules/Chat/models/chat';
 import {listConversations} from '../../modules/Chat/service/chat-service';
 import {ChatStackParamList} from '../../routes/chat.stack.routes';
 import {
-  ConversationDate,
-  ConversationItem,
   EmptyText,
+  ListContent,
   RetryButton,
   RetryText,
   ScreenWrapper,
-  SectionTitle,
 } from './styles';
+import {ListGroup, ListRow} from '../../components/List';
+import {AgentIcon} from '../../components/AgentIcon';
+import Logi from '../../components/Logi';
+import {subjectLabel} from '../../modules/Chat/components/SubjectPicker';
 import {t} from '../../i18n';
 import {AppHeader} from '../../components/AppHeader';
 import {useStableCallback} from '../../hooks/useStableCallback';
 
 type State = 'loading' | 'ready' | 'error';
 
-// One formatter for every row: toLocaleDateString builds a new one on
-// each call, which is slow on Hermes.
-const dateFormat = new Intl.DateTimeFormat('pt-BR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-const formatDate = (value: string) => dateFormat.format(new Date(value));
+// The time of the last message, "14:52". Built by hand: one Intl
+// formatter per row is slow on Hermes.
+const formatTime = (value: string) => {
+  const date = new Date(value);
+  const two = (n: number) => `${n}`.padStart(2, '0');
+  return `${two(date.getHours())}:${two(date.getMinutes())}`;
+};
 
 interface RowProps {
   item: ChatConversation;
   onOpen: (conversation: ChatConversation) => void;
 }
 
-/** One conversation. Memoized: it renders again only when it changes. */
+/**
+ * One conversation: the agent's shape, what the student asked, and the
+ * agent (or topic) with the time. Memoized: it renders again only when it
+ * changes.
+ */
 const ConversationRow = React.memo(({item, onOpen}: RowProps) => {
-  const date = formatDate(item.lastMessageAt);
+  const subject = item.subject || '';
+  const about = subjectLabel(subject) || item.topic?.trim();
+  const caption = [about, formatTime(item.lastMessageAt)]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    <ConversationItem
-      accessibilityRole="button"
-      accessibilityLabel={t('chatHistory.open', {date})}
-      onPress={() => onOpen(item)}>
-      <ConversationDate>{date}</ConversationDate>
-    </ConversationItem>
+    <ListRow
+      leading={
+        subject ? <AgentIcon subject={subject} size={36} /> : <Logi size={36} />
+      }
+      label={conversationTitle(item)}
+      hint={caption}
+      onPress={() => onOpen(item)}
+      testID={`conversation-${item.referenceId}`}
+    />
   );
 });
 
@@ -63,7 +76,7 @@ export function ChatHistory() {
   const load = React.useCallback(async () => {
     setState('loading');
     try {
-      setSections(groupByTopic(await listConversations()));
+      setSections(groupByDay(await listConversations()));
       setState('ready');
     } catch {
       setState('error');
@@ -105,15 +118,22 @@ export function ChatHistory() {
       )}
 
       {state === 'ready' && (
-        <SectionList
-          sections={sections}
-          keyExtractor={item => item.referenceId}
-          renderSectionHeader={({section}) => (
-            <SectionTitle accessibilityRole="header">
-              {section.title}
-            </SectionTitle>
+        // One card per day, its conversations as rows.
+        <FlatList
+          data={sections}
+          keyExtractor={section => section.title}
+          contentContainerStyle={ListContent}
+          renderItem={({item: section}) => (
+            <ListGroup title={section.title}>
+              {section.data.map(conversation => (
+                <ConversationRow
+                  key={conversation.referenceId}
+                  item={conversation}
+                  onOpen={open}
+                />
+              ))}
+            </ListGroup>
           )}
-          renderItem={({item}) => <ConversationRow item={item} onOpen={open} />}
           ListEmptyComponent={<EmptyText>{t('chatHistory.empty')}</EmptyText>}
         />
       )}

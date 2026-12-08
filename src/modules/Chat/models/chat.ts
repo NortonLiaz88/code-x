@@ -52,6 +52,8 @@ export interface ChatConversation {
   topic: string;
   scenario?: TutorScenario | '';
   subject?: TutorSubject | '';
+  /** The student's first message on one line, '' when unknown. */
+  preview?: string;
   createdAt: string;
   lastMessageAt: string;
 }
@@ -70,12 +72,50 @@ export interface ConversationSection {
 
 export const NO_TOPIC = 'Sem tema';
 
+const MONTHS = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+];
+
+const dayKey = (date: Date) =>
+  `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+
 /**
- * Groups conversations by topic. Topics are ordered by their most recent
- * conversation, and so are the conversations inside each topic.
+ * The heading of a day in the conversation list: "Hoje", "Ontem", or the
+ * date in words ("19 de outubro"), with the year when it is not this one.
  */
-export const groupByTopic = (
+export const dayLabel = (date: Date, now: Date = new Date()): string => {
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (dayKey(date) === dayKey(now)) {
+    return 'Hoje';
+  }
+  if (dayKey(date) === dayKey(yesterday)) {
+    return 'Ontem';
+  }
+  const words = `${date.getDate()} de ${MONTHS[date.getMonth()]}`;
+  return date.getFullYear() === now.getFullYear()
+    ? words
+    : `${words} de ${date.getFullYear()}`;
+};
+
+/**
+ * Groups conversations by the day of their last message, newest day first
+ * and newest conversation first inside each day.
+ */
+export const groupByDay = (
   conversations: ChatConversation[],
+  now: Date = new Date(),
 ): ConversationSection[] => {
   const byRecent = [...conversations].sort(
     (a, b) =>
@@ -83,8 +123,12 @@ export const groupByTopic = (
   );
   const sections = new Map<string, ChatConversation[]>();
   for (const conversation of byRecent) {
-    const title = conversation.topic?.trim() || NO_TOPIC;
+    const title = dayLabel(new Date(conversation.lastMessageAt), now);
     sections.set(title, [...(sections.get(title) ?? []), conversation]);
   }
   return Array.from(sections.entries(), ([title, data]) => ({title, data}));
 };
+
+/** A row's main line: what the student asked, else the topic. */
+export const conversationTitle = (conversation: ChatConversation): string =>
+  conversation.preview?.trim() || conversation.topic?.trim() || NO_TOPIC;

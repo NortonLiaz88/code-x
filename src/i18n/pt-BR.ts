@@ -237,7 +237,6 @@ const ptBR = {
     loading: 'Carregando conversas…',
     loadFailed: 'Não foi possível carregar as conversas.',
     empty: 'Você ainda não conversou com o tutor.',
-    open: 'Abrir conversa de {{date}}',
   },
   account: {
     title: 'Conta',

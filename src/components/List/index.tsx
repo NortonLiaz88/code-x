@@ -45,19 +45,24 @@ export const ListGroup: React.FC<GroupProps> = ({
   );
 };
 
-const RowText: React.FC<{label: string; hint?: string; danger?: boolean}> = ({
-  label,
-  hint,
-  danger,
-}) => (
+const RowText: React.FC<{
+  label: string;
+  hint?: string;
+  danger?: boolean;
+  lines?: number;
+}> = ({label, hint, danger, lines}) => (
   <View style={styles.rowText}>
-    <Text style={[styles.label, danger && styles.danger]}>{label}</Text>
+    <Text numberOfLines={lines} style={[styles.label, danger && styles.danger]}>
+      {label}
+    </Text>
     {!!hint && <Text style={styles.hint}>{hint}</Text>}
   </View>
 );
 
 interface RowProps {
   label: string;
+  /** Something before the text, such as an agent's shape. */
+  leading?: React.ReactNode;
   hint?: string;
   onPress: () => void;
   /** An icon after the text instead of the chevron, such as a download. */
@@ -71,6 +76,7 @@ interface RowProps {
 
 export const ListRow: React.FC<RowProps> = ({
   label,
+  leading,
   hint,
   onPress,
   icon: Icon,
@@ -92,7 +98,8 @@ export const ListRow: React.FC<RowProps> = ({
       !!hint && styles.rowWithHint,
       pressed && styles.pressed,
     ]}>
-    <RowText label={label} hint={hint} danger={danger} />
+    {leading}
+    <RowText label={label} hint={hint} danger={danger} lines={2} />
     {loading ? (
       <Pulse color={theme.colors.muted} announce={false} />
     ) : Icon ? (
