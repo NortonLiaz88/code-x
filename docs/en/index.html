@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeX: a calm programming tutor</title>
+<meta name="description" content="CodeX: a calm AI programming tutor for autistic university students. Open-source Android app, presented at SBIE 2024.">
+<link rel="canonical" href="https://nortonliaz88.github.io/code-x/en/">
+<link rel="alternate" hreflang="pt-BR" href="https://nortonliaz88.github.io/code-x/">
+<link rel="alternate" hreflang="en" href="https://nortonliaz88.github.io/code-x/en/">
+<link rel="alternate" hreflang="x-default" href="https://nortonliaz88.github.io/code-x/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CodeX: a calm programming tutor">
+<meta property="og:description" content="CodeX: a calm AI programming tutor for autistic university students. Open-source Android app, presented at SBIE 2024.">
+<meta property="og:url" content="https://nortonliaz88.github.io/code-x/en/">
+<meta property="og:image" content="https://nortonliaz88.github.io/code-x/assets/welcome.jpg">
+<meta property="og:locale" content="en_US">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2E7D32}a:hover{color:#1B5E20}
+@keyframes cx-up{from{opacity:0;translate:0 12px}to{opacity:1;translate:none}}
+@keyframes cx-halo{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes cx-agent{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.85)}to{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}}
+.cx-in{animation:cx-up .45s cubic-bezier(.22,.61,.36,1) both}
+.cx-d1{animation-delay:.08s}.cx-d2{animation-delay:.16s}.cx-d3{animation-delay:.24s}.cx-d4{animation-delay:.36s}.cx-d5{animation-delay:.48s}
+.cx-card{transition:transform .15s ease-out,box-shadow .15s ease-out}.cx-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(8,19,64,.08)}
+.cx-btn{transition:transform .15s ease-out,filter .15s ease-out}.cx-btn:hover{transform:translateY(-1px);filter:brightness(.95)}
+.cx-agent{transform:translate(var(--x),var(--y))}
+@supports (animation-timeline: view()){
+.cx-reveal{animation:cx-up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+.cx-halo{animation:cx-halo linear both;animation-timeline:view();animation-range:entry 20% cover 35%}
+.cx-agent{animation:cx-agent linear both;animation-timeline:view();animation-range:var(--from) var(--to)}}
+@media (max-width: 760px){.cx-navlink{display:none}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div style="font-family: Nunito, system-ui, sans-serif; color: #081340; background: #fff; min-width: 320px">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><radialGradient id="plush" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#EAF6EC"></stop><stop offset="1" stop-color="#A8D7B1"></stop></radialGradient></defs></svg>
+
+<header style="border-bottom: 1px solid #E6EAF2">
+<nav aria-label="Main" style="max-width: 1160px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px">
+<a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #081340; font-size: 22px; font-weight: 800; margin-right: auto">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 120 120"><path d="M60 16c26 0 42 19 42 45v24c0 12-9 21-21 21H39c-12 0-21-9-21-21V61c0-26 16-45 42-45Z" fill="#8CCB98"></path><rect x="30" y="44" width="60" height="44" rx="20" fill="#F8FCF8"></rect><circle cx="49" cy="64" r="6.5" fill="#081340"></circle><circle cx="71" cy="64" r="6.5" fill="#081340"></circle></svg>CodeX</a>
+<a class="cx-navlink" href="#calm" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">Calm by design</a>
+<a class="cx-navlink" href="#tutor" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">The tutor</a>
+<a class="cx-navlink" href="#build" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">How it's built</a>
+<a class="cx-navlink" href="#research" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">Research</a>
+<a class="cx-navlink" href="https://github.com/NortonLiaz88/code-x" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">GitHub</a>
+<span style="display: inline-flex; border: 1px solid #DDE3EF; border-radius: 22px; overflow: hidden" role="group" aria-label="Language">
+<a href="../" lang="pt-BR" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 800; color: #3D4870; text-decoration: none">PT</a>
+<a href="./" aria-current="page" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 800; color: #2E7D32; background: #E8F5E9; text-decoration: none">EN</a>
+</span>
+<a class="cx-btn" href="#beta" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 22px; background: #2E7D32; color: #fff; font-size: 15px; font-weight: 800; text-decoration: none">Join the beta</a>
+</nav>
+</header>
+
+<section id="top" style="background: #F6F8FC">
+<div style="max-width: 1160px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px">
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<span class="cx-in" style="align-self: flex-start; font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #2E7D32; background: #E8F5E9; border-radius: 999px; padding: 6px 14px">Open source · Presented at SBIE 2024</span>
+<h1 class="cx-in cx-d1" style="margin: 0; font-size: clamp(36px, 8vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -0.01em">A calm programming tutor for autistic university students.</h1>
+<p class="cx-in cx-d2" style="margin: 0; font-size: 20px; line-height: 1.55; color: #3D4870; max-width: 560px">CodeX is an Android app where Logi, an AI tutor, teaches programming in Portuguese at the student's pace: short, predictable answers, no surprises on screen, and every effect under the student's control.</p>
+<div class="cx-in cx-d3" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
+<a class="cx-btn" href="#beta" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 26px; background: #2E7D32; color: #fff; font-size: 16px; font-weight: 800; text-decoration: none">Join the beta waitlist</a>
+<a class="cx-btn" href="https://github.com/NortonLiaz88/code-x" style="min-height: 52px; display: inline-flex; align-items: center; gap: 8px; padding: 0 26px; border-radius: 26px; background: #E8F5E9; color: #2E7D32; font-size: 16px; font-weight: 800; text-decoration: none">View the code</a>
+</div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; display: flex; justify-content: center; gap: 20px">
+<img class="cx-in cx-d4" src="../assets/welcome.jpg" alt="CodeX welcome screen with Logi saying hello" style="width: 46%; max-width: 230px; aspect-ratio: 1080 / 2340; object-fit: cover; border-radius: 28px; border: 1px solid #DDE3EF; background: #fff; margin-top: 48px">
+<img class="cx-in cx-d5" src="../assets/conversation.jpg" alt="A conversation with Logi about for loops, with a Python code block" style="width: 46%; max-width: 230px; aspect-ratio: 1080 / 2340; object-fit: cover; border-radius: 28px; border: 1px solid #DDE3EF; background: #fff">
+</div>
+</div>
+</section>
+
+<section id="calm" aria-labelledby="calm-title">
+<div style="max-width: 1160px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 32px">
+<div class="cx-reveal" style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+<h2 id="calm-title" style="margin: 0; font-size: clamp(28px, 6vw, 38px); line-height: 1.15; font-weight: 800">Calm by design</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3D4870">Built around what helps autistic students stay focused: low visual noise, nothing unexpected, and the student deciding what moves and makes sound.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
+<div class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 19px; font-weight: 800">Motion you can switch off</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Transitions take 150 to 250 ms, ease out and never bounce; the only loop is a slow loading pulse. Reduce motion, or the app's own Animations switch, turns all of it into instant changes.</p></div>
+<div class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 19px; font-weight: 800">Each effect has its own switch</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Soft sounds, light vibration and animations each turn on or off with one tap, and the choice is saved at once.</p></div>
+<div class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 19px; font-weight: 800">No typing animation</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Testers asked for it: the tutor's answers appear whole, sentence by sentence, instead of being typed out letter by letter.</p></div>
+<div class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 19px; font-weight: 800">Readable everywhere</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Text colours pass WCAG AA (4.5:1). Fields keep their labels visible, and every button, field and switch on the main screens is named for TalkBack.</p></div>
+<div class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 19px; font-weight: 800">Questions before anything big</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Signing out, exporting data or deleting the account always asks first, with a button named after the action, never just "OK".</p></div>
+<div class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 19px; font-weight: 800">Works offline, quietly</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Without a connection, questions wait on the phone and go out when it returns, with one steady notice instead of alarms.</p></div>
+</div>
+</div>
+</section>
+
+<section id="tutor" aria-labelledby="tutor-title" style="background: #F6F8FC">
+<div style="max-width: 1160px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<h2 id="tutor-title" style="margin: 0; font-size: clamp(28px, 6vw, 38px); line-height: 1.15; font-weight: 800">Logi and four subject agents</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3D4870">The student picks a subject, then what they came to do: understand a concept, read some code, fix an error, plan an exercise or practise. Each agent teaches only its subject, with quick replies that suggest the next step.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div class="cx-card cx-reveal" style="background: #fff; border: 1px solid #E6EAF2; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="14" fill="#7CC489"></rect><circle cx="26" cy="30" r="4" fill="#081340"></circle><circle cx="38" cy="30" r="4" fill="#081340"></circle></svg><span style="display: flex; flex-direction: column"><strong style="font-size: 16px">Fundamentos</strong><span style="font-size: 14px; color: #5B6687">Variables, loops, functions</span></span></div>
+<div class="cx-card cx-reveal" style="background: #fff; border: 1px solid #E6EAF2; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64"><rect x="8" y="32" width="48" height="24" rx="10" fill="#6E9BEA"></rect><rect x="12" y="8" width="40" height="28" rx="11" fill="#9DBCF2"></rect><circle cx="26" cy="21" r="4" fill="#081340"></circle><circle cx="38" cy="21" r="4" fill="#081340"></circle></svg><span style="display: flex; flex-direction: column"><strong style="font-size: 16px">Estruturas de dados</strong><span style="font-size: 14px; color: #5B6687">Lists, stacks, trees, graphs</span></span></div>
+<div class="cx-card cx-reveal" style="background: #fff; border: 1px solid #E6EAF2; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="10" transform="rotate(45 32 32)" fill="#EDB65E"></rect><circle cx="26" cy="31" r="4" fill="#081340"></circle><circle cx="38" cy="31" r="4" fill="#081340"></circle></svg><span style="display: flex; flex-direction: column"><strong style="font-size: 16px">Algoritmos</strong><span style="font-size: 14px; color: #5B6687">Search, sorting, complexity</span></span></div>
+<div class="cx-card cx-reveal" style="background: #fff; border: 1px solid #E6EAF2; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#B39BEA"></circle><circle cx="32" cy="36" r="15" fill="#D3C4F5"></circle><circle cx="26" cy="34" r="3.5" fill="#081340"></circle><circle cx="38" cy="34" r="3.5" fill="#081340"></circle></svg><span style="display: flex; flex-direction: column"><strong style="font-size: 16px">Recursão e PD</strong><span style="font-size: 14px; color: #5B6687">Recursion, memoisation</span></span></div>
+</div>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; justify-content: center; gap: 20px">
+<img src="../assets/topics.jpg" alt="Topic picker with the four agents" style="width: 46%; max-width: 230px; aspect-ratio: 1080 / 2340; object-fit: cover; border-radius: 28px; border: 1px solid #DDE3EF; background: #fff">
+<img src="../assets/conversations.jpg" alt="Conversation list grouped by day, each row with its first question" style="width: 46%; max-width: 230px; aspect-ratio: 1080 / 2340; object-fit: cover; border-radius: 28px; border: 1px solid #DDE3EF; background: #fff; margin-top: 48px">
+</div>
+</div>
+</section>
+
+<section id="build" aria-labelledby="build-title">
+<div style="max-width: 1160px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 32px">
+<div class="cx-reveal" style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+<h2 id="build-title" style="margin: 0; font-size: clamp(28px, 6vw, 38px); line-height: 1.15; font-weight: 800">How it's built</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3D4870">Three open-source repositories, each with its own tests and CI.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px">
+<a class="cx-card cx-reveal" href="https://github.com/NortonLiaz88/code-x" style="flex: 1 1 260px; min-width: 0; text-decoration: none; color: #081340; border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #2E7D32">APP · code-x</span><strong style="font-size: 20px">React Native 0.81</strong><span style="font-size: 15px; line-height: 1.55; color: #3D4870">TypeScript, Reanimated, react-hook-form with yup, a token-based design system, streaming chat with an offline queue.</span></a>
+<div aria-hidden="true" style="align-self: center; font-size: 28px; color: #8792B0">→</div>
+<a class="cx-card cx-reveal" href="https://github.com/NortonLiaz88/code-x-node-api" style="flex: 1 1 260px; min-width: 0; text-decoration: none; color: #081340; border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #2E7D32">API · code-x-node-api</span><strong style="font-size: 20px">NestJS</strong><span style="font-size: 15px; line-height: 1.55; color: #3D4870">Postgres with Prisma, MongoDB for sessions, MinIO for files, rate limits, roles, nightly backups with a tested restore.</span></a>
+<div aria-hidden="true" style="align-self: center; font-size: 28px; color: #8792B0">→</div>
+<a class="cx-card cx-reveal" href="https://github.com/NortonLiaz88/code-x-ai" style="flex: 1 1 260px; min-width: 0; text-decoration: none; color: #081340; border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #2E7D32">TUTOR · code-x-ai</span><strong style="font-size: 20px">Python tutor</strong><span style="font-size: 15px; line-height: 1.55; color: #3D4870">Four subject agents and five learning scenarios over an LLM, answers streamed sentence by sentence.</span></a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<div class="cx-reveal" style="background: #F6F8FC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 32px; font-weight: 800">212</strong><span style="font-size: 15px; color: #3D4870">app tests, plus 169 in the API</span></div>
+<div class="cx-reveal" style="background: #F6F8FC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 32px; font-weight: 800">AA</strong><span style="font-size: 15px; color: #3D4870">contrast on every text colour</span></div>
+<div class="cx-reveal" style="background: #F6F8FC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 32px; font-weight: 800">LGPD</strong><span style="font-size: 15px; color: #3D4870">consent, data export and account deletion</span></div>
+<div class="cx-reveal" style="background: #F6F8FC; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 32px; font-weight: 800">SDK 36</strong><span style="font-size: 15px; color: #3D4870">16 KB pages, edge to edge</span></div>
+</div>
+</div>
+</section>
+
+<section id="research" aria-labelledby="research-title" style="background: #F6F8FC">
+<div style="max-width: 1160px; margin: 0 auto; padding: 80px 24px; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #2E7D32">Research · peer-reviewed</span>
+<h2 id="research-title" style="margin: 0; font-size: clamp(28px, 6vw, 38px); line-height: 1.15; font-weight: 800">Published at SBIE 2024</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3D4870">CodeX started as research at the Brazilian Symposium on Computers in Education. Autistic students face high dropout and failure rates in university computing courses; the paper proposes CodeX, a learning environment with an LLM-based tutor that gives personalised feedback on programming.</p>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3D4870">Tests of the first, partly built version with autistic students were positive, above all about the intelligent tutor, and brought suggestions for new features. This app is the continuation of that work.</p>
+<a href="https://doi.org/10.5753/sbie.2024.242533" style="align-self: flex-start; min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 26px; background: #2E7D32; color: #fff; font-size: 16px; font-weight: 800; text-decoration: none">Read the paper (DOI)</a>
+</div>
+<div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<figure class="cx-reveal" style="margin: 0; background: #fff; border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<figcaption style="font-size: 14px; font-weight: 800; color: #5B6687">How to cite</figcaption>
+<p style="margin: 0; font-size: 16px; line-height: 1.6">NORTON, Vitor; HONDA, Fabrizio; PESSOA, Marcela; PIRES, Fernanda. <strong>CodeX: ambiente virtual de aprendizagem em programação, integrado à LLM, para auxiliar estudantes com TEA</strong>. In: Anais do XXXV Simpósio Brasileiro de Informática na Educação (SBIE 2024). Porto Alegre: Sociedade Brasileira de Computação, 2024. p. 1770–1783. DOI: <a href="https://doi.org/10.5753/sbie.2024.242533">10.5753/sbie.2024.242533</a>.</p>
+</figure>
+<figure class="cx-reveal" style="margin: 0; background: #0F1B3D; border-radius: 20px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; overflow-x: auto">
+<figcaption style="font-size: 14px; font-weight: 800; color: #C9D3F0">BibTeX</figcaption>
+<pre style="margin: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; color: #E6ECFF; white-space: pre-wrap; overflow-wrap: anywhere">@inproceedings{norton2024codex,
+  title     = {CodeX: ambiente virtual de aprendizagem em programação,
+               integrado à LLM, para auxiliar estudantes com TEA},
+  author    = {Norton, Vitor and Honda, Fabrizio and
+               Pessoa, Marcela and Pires, Fernanda},
+  booktitle = {Anais do XXXV Simpósio Brasileiro de
+               Informática na Educação (SBIE 2024)},
+  pages     = {1770--1783},
+  year      = {2024},
+  publisher = {SBC},
+  doi       = {10.5753/sbie.2024.242533}
+}</pre>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="beta" aria-labelledby="beta-title" style="background: #E8F5E9">
+<div style="max-width: 1160px; margin: 0 auto; padding: 72px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px">
+<div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 id="beta-title" style="margin: 0; font-size: clamp(28px, 6vw, 38px); line-height: 1.15; font-weight: 800">Try the beta</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #1E3A24">CodeX is getting ready for closed testing on Google Play. The waitlist opens soon; meanwhile, follow the project on GitHub. iOS comes after.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 24px; border-radius: 26px; border: 2px dashed #2E7D32; color: #1B5E20; font-size: 16px; font-weight: 800">Coming soon</span>
+<a class="cx-btn" href="https://github.com/NortonLiaz88/code-x" style="min-height: 52px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 26px; background: #2E7D32; color: #fff; font-size: 16px; font-weight: 800; text-decoration: none">Follow on GitHub</a>
+</div>
+<div class="cx-scene" aria-hidden="true" style="flex: 0 0 auto; position: relative; width: 300px; height: 300px; margin: 0 auto">
+<div class="cx-halo" style="position: absolute; left: 32px; top: 32px; width: 236px; height: 236px; border-radius: 50%; background: #fff"></div>
+<svg class="cx-agent" style="position: absolute; left: 128px; top: 128px; --x: -84px; --y: -84px; --from: entry 30%; --to: cover 40%" width="44" height="44" viewBox="0 0 64 64"><rect x="8" y="8" width="48" height="48" rx="14" fill="#7CC489"></rect><circle cx="26" cy="30" r="4" fill="#081340"></circle><circle cx="38" cy="30" r="4" fill="#081340"></circle></svg>
+<svg class="cx-agent" style="position: absolute; left: 128px; top: 128px; --x: 84px; --y: -84px; --from: entry 40%; --to: cover 44%" width="44" height="44" viewBox="0 0 64 64"><rect x="8" y="32" width="48" height="24" rx="10" fill="#6E9BEA"></rect><rect x="12" y="8" width="40" height="28" rx="11" fill="#9DBCF2"></rect><circle cx="26" cy="21" r="4" fill="#081340"></circle><circle cx="38" cy="21" r="4" fill="#081340"></circle></svg>
+<svg class="cx-agent" style="position: absolute; left: 128px; top: 128px; --x: 84px; --y: 84px; --from: entry 50%; --to: cover 48%" width="44" height="44" viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="10" transform="rotate(45 32 32)" fill="#EDB65E"></rect><circle cx="26" cy="31" r="4" fill="#081340"></circle><circle cx="38" cy="31" r="4" fill="#081340"></circle></svg>
+<svg class="cx-agent" style="position: absolute; left: 128px; top: 128px; --x: -84px; --y: 84px; --from: entry 60%; --to: cover 52%" width="44" height="44" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#B39BEA"></circle><circle cx="32" cy="36" r="15" fill="#D3C4F5"></circle><circle cx="26" cy="34" r="3.5" fill="#081340"></circle><circle cx="38" cy="34" r="3.5" fill="#081340"></circle></svg>
+<svg style="position: absolute; left: 70px; top: 62px" width="160" height="160" viewBox="0 0 120 120"><path d="M60 8v8" stroke="#5FA86B" stroke-width="3" stroke-linecap="round"></path><circle cx="60" cy="7" r="5" fill="#5FA86B"></circle><path d="M60 16c26 0 42 19 42 45v24c0 12-9 21-21 21H39c-12 0-21-9-21-21V61c0-26 16-45 42-45Z" fill="url(#plush)" stroke="#8CCB98" stroke-width="1.5"></path><rect x="30" y="44" width="60" height="44" rx="20" fill="#F8FCF8"></rect><path d="M44 65q5-6 10 0M66 65q5-6 10 0" stroke="#081340" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M53 74q7 6 14 0" stroke="#081340" stroke-width="2.5" fill="none" stroke-linecap="round"></path></svg>
+</div>
+
+</div>
+</section>
+
+<footer style="border-top: 1px solid #E6EAF2">
+<div style="max-width: 1160px; margin: 0 auto; padding: 32px 24px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; font-size: 15px; color: #5B6687">
+<span style="margin-right: auto">CodeX · made in Brazil</span>
+<a href="https://doi.org/10.5753/sbie.2024.242533">Paper (SBIE 2024)</a>
+<a href="https://github.com/NortonLiaz88/code-x">App</a>
+<a href="https://github.com/NortonLiaz88/code-x-node-api">API</a>
+<a href="https://github.com/NortonLiaz88/code-x-ai">Tutor</a>
+</div>
+</footer>
+</div>
+</body>
+</html>
