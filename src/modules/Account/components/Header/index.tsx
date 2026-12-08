@@ -5,6 +5,7 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import {useNavigation} from '@react-navigation/native';
 import {View} from 'react-native';
 import {HOME_TAB} from '../../../../config/sections';
+import {t} from '../../../../i18n';
 
 interface Props {
   title: string;
@@ -32,10 +33,12 @@ export const ProfileHeader: React.FC<Props> = ({title, hasEdit}) => {
       <HeaderTitle>{title}</HeaderTitle>
       {hasEdit ? (
         <Icon
-          name="plus-circle"
+          name="settings"
           color={'#212121'}
           size={RFValue(24)}
           onPress={handleEdit}
+          accessibilityRole="button"
+          accessibilityLabel={t('account.editTitle')}
         />
       ) : (
         <View />

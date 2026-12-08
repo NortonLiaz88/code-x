@@ -1,8 +1,10 @@
 export type IEditAccount = {
   username: string;
   email: string;
-  password: string;
-  passwordConfirmation: string;
+  // Only to change the password; left empty, it stays as it is.
+  currentPassword?: string;
+  newPassword?: string;
+  passwordConfirmation?: string;
 
   soundEffects: boolean;
   hapticFeedback: boolean;

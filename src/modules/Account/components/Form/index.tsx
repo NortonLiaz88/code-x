@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {Footer, Form, FormSectionTitle, FormWrapper} from './styles';
+import {Footer, Form, FormSectionTitle, FormWrapper, Hint} from './styles';
 import {Controller} from 'react-hook-form';
 import DefaultButton from '../../../../components/DefaultButton';
 import DefaultInput from '../../../../components/DefaultInput';
@@ -14,12 +14,10 @@ export const AccountForm: React.FC = () => {
   const {control, errors, isValid, loading, handleEditAccount} = useAccount();
   const {goBack} = useNavigation();
 
+  // Stays on the screen when something needs fixing.
   const handleSend = async () => {
-    try {
-      await handleEditAccount();
+    if (await handleEditAccount()) {
       goBack();
-    } catch (error) {
-      console.log('error', error);
     }
   };
 
@@ -40,7 +38,9 @@ export const AccountForm: React.FC = () => {
               onChangeText={e => {
                 props.onChange(e);
               }}
+              onBlur={props.onBlur}
               isError={!!errors?.username?.message}
+              messageError={errors?.username?.message}
             />
           )}
         />
@@ -56,24 +56,45 @@ export const AccountForm: React.FC = () => {
                 props.onChange(e);
               }}
               value={props.value}
+              onBlur={props.onBlur}
+              keyboardType="email-address"
               isError={!!errors?.email?.message}
+              messageError={errors?.email?.message}
+            />
+          )}
+        />
+
+        <FormSectionTitle>{t('account.changePassword')}</FormSectionTitle>
+        <Hint>{t('account.changePasswordHint')}</Hint>
+
+        <Controller
+          control={control}
+          name={'currentPassword'}
+          render={({field: props}) => (
+            <DefaultInput
+              secureTextEntry
+              label={t('account.currentPassword')}
+              value={props.value}
+              onChangeText={props.onChange}
+              onBlur={props.onBlur}
+              isError={!!errors?.currentPassword?.message}
+              messageError={errors?.currentPassword?.message}
             />
           )}
         />
 
         <Controller
           control={control}
-          name={'password'}
-          rules={{required: true}}
+          name={'newPassword'}
           render={({field: props}) => (
             <DefaultInput
               secureTextEntry
-              label={t('common.password')}
+              label={t('account.newPassword')}
               value={props.value}
-              onChangeText={e => {
-                props.onChange(e);
-              }}
-              isError={false}
+              onChangeText={props.onChange}
+              onBlur={props.onBlur}
+              isError={!!errors?.newPassword?.message}
+              messageError={errors?.newPassword?.message}
             />
           )}
         />
@@ -81,19 +102,19 @@ export const AccountForm: React.FC = () => {
         <Controller
           control={control}
           name={'passwordConfirmation'}
-          rules={{required: true}}
           render={({field: props}) => (
             <DefaultInput
               secureTextEntry
               label={t('account.confirmPassword')}
-              onChangeText={e => {
-                props.onChange(e);
-              }}
               value={props.value}
-              isError={false}
+              onChangeText={props.onChange}
+              onBlur={props.onBlur}
+              isError={!!errors?.passwordConfirmation?.message}
+              messageError={errors?.passwordConfirmation?.message}
             />
           )}
         />
+
         <FormSectionTitle>{t('account.accessibility')}</FormSectionTitle>
 
         <InlineWrapper>
