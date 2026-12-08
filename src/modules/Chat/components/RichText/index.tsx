@@ -33,13 +33,13 @@ const markdownStyles = StyleSheet.create({
   body: {
     fontFamily: theme.fonts.regular,
     fontSize: 16,
-    lineHeight: 22,
-    color: '#212121',
+    lineHeight: 24,
+    color: theme.colors.ink,
   },
   strong: {fontFamily: theme.fonts.bold, fontWeight: 'normal'},
   code_inline: {
     fontFamily: 'monospace',
-    backgroundColor: '#E0E0E0',
+    backgroundColor: theme.colors.disabled,
     paddingHorizontal: 4,
     borderRadius: 4,
   },

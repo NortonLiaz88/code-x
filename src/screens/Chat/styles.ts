@@ -1,9 +1,10 @@
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
 
+// Soft grey, so the tutor's white bubbles stand out.
 export const ChatWrapper = styled.View`
   flex: 1;
-  background-color: #ffffff;
+  background-color: ${theme.colors.ground};
 `;
 
 export const MessageList = styled.FlatList`
