@@ -1,7 +1,8 @@
 import styled from 'styled-components/native';
+import theme from '../../styles/theme';
 
 export const EmphasisWrapper = styled.Text`
-  font-family: 'Nunito-SemiBold';
+  font-family: ${theme.fonts.semiBold};
   font-size: 16px;
   font-weight: 900;
   text-align: center;
@@ -10,5 +11,5 @@ export const EmphasisWrapper = styled.Text`
 
 export const ComplementEmphasisWrapper = styled.Text`
   color: #959aa6;
-  font-family: 'Nunito-Medium';
+  font-family: ${theme.fonts.medium};
 `;

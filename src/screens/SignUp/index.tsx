@@ -25,6 +25,7 @@ import {
 import {t} from '../../i18n';
 import {Fade} from '../../components/Fade';
 import {StepSlide} from '../../components/StepSlide';
+import theme from '../../styles/theme';
 
 const ACCOUNT_INPUTS: {
   name: SignUpField;
@@ -107,7 +108,7 @@ export default function SignUp() {
                     label={t('signUp.consent')}
                     status={field.value ? 'checked' : 'unchecked'}
                     onPress={() => field.onChange(!field.value)}
-                    color={'#60B761'}
+                    color={theme.colors.primary}
                     position={'leading'}
                     mode={'android'}
                     labelStyle={styles.consentLabel}

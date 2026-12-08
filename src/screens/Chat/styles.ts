@@ -1,4 +1,5 @@
 import styled from 'styled-components/native';
+import theme from '../../styles/theme';
 
 export const ChatWrapper = styled.View`
   flex: 1;
@@ -11,7 +12,7 @@ export const HeaderWrapper = styled.View`
   flex-direction: row;
   padding: 16px 8px;
 
-  background-color: #60b761;
+  background-color: ${theme.colors.primary};
 `;
 
 export const BackButton = styled.TouchableOpacity`
@@ -37,7 +38,7 @@ export const HeaderText = styled.View`
 
 export const HeaderTitle = styled.Text`
   color: #fff;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
 
   text-align: center;
   font-size: 20px;
@@ -49,7 +50,7 @@ export const HeaderTitle = styled.Text`
 export const HeaderSubtitle = styled.Text`
   margin-top: 2px;
   color: #fff;
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: 13px;
 `;
 
@@ -84,5 +85,5 @@ export const OfflineNotice = styled.Text`
   background-color: #f2f2f7;
   color: #2c2c2e;
   font-size: 14px;
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
 `;

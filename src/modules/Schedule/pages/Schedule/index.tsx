@@ -6,6 +6,7 @@ import {heightPercentageToDP} from 'react-native-responsive-screen';
 import {ScheduleHeader} from '../../components/Header';
 import {Motivation} from '../../components/Motivation';
 import {TimeSlotComponent} from '../../components/TimeSlot';
+import theme from '../../../../styles/theme';
 
 export const SchedulePage: React.FC = () => {
   const {loadDates, parsedData, timeSlot} = useScheduleProvider();
@@ -33,7 +34,7 @@ export const SchedulePage: React.FC = () => {
           selectedDayTextColor: '#ffffff',
           todayTextColor: '#2d4150',
           dayTextColor: '#2d4150',
-          textDisabledColor: '#60B761',
+          textDisabledColor: theme.colors.primary,
         }}
         markedDates={parsedData}
       />

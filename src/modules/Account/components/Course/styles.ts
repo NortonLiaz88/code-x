@@ -1,5 +1,6 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 export const CourseDetailsWrapper = styled.View`
   background-color: #fff;
@@ -27,13 +28,13 @@ export const CourseDetailContent = styled.View`
 `;
 
 export const CourseDetailTitle = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(18)}px;
   color: #212121;
 `;
 
 export const CourseDetailSubtitle = styled.Text`
-  font-family: 'Nunito-Medium';
+  font-family: ${theme.fonts.medium};
   font-size: ${RFValue(18)}px;
   color: #212121;
 

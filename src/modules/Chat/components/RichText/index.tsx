@@ -4,6 +4,7 @@ import Markdown, {ASTNode, RenderRules} from 'react-native-markdown-display';
 
 import {tutorMarkdown} from './markdown';
 import {CodeBlock} from '../CodeBlock';
+import theme from '../../../../styles/theme';
 
 const trimLastNewline = (content: string) =>
   content.endsWith('\n') ? content.slice(0, -1) : content;
@@ -30,12 +31,12 @@ export const RichText: React.FC<Props> = ({text}) => (
 
 const markdownStyles = StyleSheet.create({
   body: {
-    fontFamily: 'Nunito-Regular',
+    fontFamily: theme.fonts.regular,
     fontSize: 16,
     lineHeight: 22,
     color: '#212121',
   },
-  strong: {fontFamily: 'Nunito-Bold', fontWeight: 'normal'},
+  strong: {fontFamily: theme.fonts.bold, fontWeight: 'normal'},
   code_inline: {
     fontFamily: 'monospace',
     backgroundColor: '#E0E0E0',

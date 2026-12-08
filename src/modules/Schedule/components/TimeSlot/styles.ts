@@ -1,5 +1,6 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 interface Props {
   active: boolean;
@@ -10,13 +11,13 @@ export const SlotWrapper = styled.View`
 `;
 
 export const SlotTitle = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(16)}px;
   color: #212121;
 `;
 
 export const SlotSubtile = styled.Text`
-  font-family: 'Nunito-Normal';
+  font-family: ${theme.fonts.regular};
   font-size: ${RFValue(12)}px;
   color: #212121;
   max-width: 200px;

@@ -4,6 +4,7 @@ import {StyleSheet, Text, TouchableOpacityProps} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {Container} from './styles';
 import {Pulse} from '../Pulse';
+import theme from '../../styles/theme';
 
 interface Props extends TouchableOpacityProps {
   title: string;
@@ -63,7 +64,7 @@ const DefaultButton: React.FC<Props> = ({
   disabled,
   ...rest
 }: Props) => {
-  const primaryColors = ['#60B761', '#60B761'];
+  const primaryColors = [theme.colors.primary, theme.colors.primary];
   const secondaryColors = ['#FFFFFF', '#FFFFFF'];
   const disabledColors = ['#D9D9D9', '#D9D9D9'];
 

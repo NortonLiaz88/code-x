@@ -1,76 +1,70 @@
-export default {
-  colors: {
-    header: '#1A2A6E',
-    headerTitle: '#EDF8FF',
-    backgroundPrimary: '#FFFFFF',
-    backgroundSecondary: '#F6F8FC',
-    placeholder: '#8897B5',
-    backgroundModal: '#DFE8FF',
-    inactive: '#798BBA',
-    active: '#4daa67',
-    textPrimary: '#081340',
-    text: '#4d4d4d',
-    text_detail: '#AEAEB3',
-    title: '#47474D',
-    textNotification: '#7F7F7F',
-    button: '#336FC5',
+// CodeX design tokens, from the "Components, refreshed" board of the UI
+// refresh canvas. Every colour pair used for text passes WCAG AA (4.5:1);
+// `brand` is only for tints, decoration and large shapes, never for text or
+// for text on top of it (it is about 2.5:1 on white).
+const colors = {
+  /** Green for text, icons, filled buttons and the active state. */
+  primary: '#2E7D32',
+  /** The CodeX green: decoration, progress and loading marks. */
+  brand: '#60B761',
+  /** Soft green behind selected items and secondary buttons. */
+  tint: '#E8F5E9',
+  tintBorder: '#C8E6C9',
+  danger: '#B3261E',
 
-    line: '#EBEBF0',
-    tabBarBorder: '#CCCCCC',
+  /** Headings and main text. */
+  ink: '#081340',
+  /** Body text that is not a heading. */
+  text: '#3D4870',
+  /** Captions, hints and inactive icons (5.6:1 on white). */
+  muted: '#5B6687',
+  /** Text on primary or danger. */
+  onPrimary: '#FFFFFF',
 
-    mainLight: '#FDEDEF',
+  /** Screen background. */
+  ground: '#F6F8FC',
+  /** Cards, sheets, headers. */
+  surface: '#FFFFFF',
+  line: '#E6EAF2',
+  /** Field borders. */
+  lineStrong: '#DDE3EF',
+  disabled: '#EDF1F7',
+  backdrop: '#121320bb',
+} as const;
 
-    shapeDark: '#29292E',
+// Nunito is the only family; these are the font files in src/assets/fonts.
+const fonts = {
+  regular: 'Nunito-Regular',
+  medium: 'Nunito-Medium',
+  semiBold: 'Nunito-SemiBold',
+  bold: 'Nunito-Bold',
+  extraBold: 'Nunito-ExtraBold',
+} as const;
 
-    success: '#4daa67',
-    alertPrimary: '#459140',
-    alarm: '#FF4040',
-    fail: 'rgba(153, 35, 35, 0.8)',
+/** Type scale: size, line height and font. */
+const type = {
+  title: {fontSize: 22, lineHeight: 28, fontFamily: fonts.extraBold},
+  heading: {fontSize: 17, lineHeight: 24, fontFamily: fonts.extraBold},
+  body: {fontSize: 16, lineHeight: 24, fontFamily: fonts.regular},
+  label: {fontSize: 14, lineHeight: 20, fontFamily: fonts.bold},
+  caption: {fontSize: 13, lineHeight: 18, fontFamily: fonts.semiBold},
+} as const;
 
-    cardHeader: '#ff8c19',
-    cardBackground: '#dcdcdc',
+const radii = {
+  small: 6,
+  field: 12,
+  card: 16,
+  bubble: 20,
+  pill: 999,
+} as const;
 
-    consumptionProjected: '#F1BE2B',
-    consumptionPlanned: '#C22026',
+const spacing = {
+  xs: 4,
+  s: 8,
+  m: 12,
+  l: 16,
+  xl: 24,
+  xxl: 32,
+} as const;
 
-    error: '#C22026',
-
-    chartMarker: '#E6E6E6',
-    chartLegend: '#B3B3B3',
-
-    initialGradientColor: '#A30A10',
-    endGradientColor: '#ED7D39',
-
-    initialGradientColorSecondary: '#a30a101a',
-    endGradientColorSecondary: '#ed7d391a',
-    initialGradientColorAlternative: '#D6E2F3',
-    endGradientColorSecondaryAlternative: '#DAE9D9',
-
-    tickLabel: '#A3A3A3',
-
-    unfiled: 'rgba(0, 0, 0, 0.2)',
-    radio: 'rgba(0, 0, 0, 0.7)',
-
-    apparentEnergy: '#4E4187',
-    apparentEnergyUnfilled: 'rgba(78, 65, 135, 0.5)',
-
-    activeEnergy: '#336FC5',
-    activeEnergyUnfilled: 'rgba(51, 111, 197, 0.2)',
-
-    radioActive: 'rgba(69, 145, 64, 0.2)',
-
-    main: '#60B761',
-    shape: '#fff',
-    skeletonHighlight: '#ffffff1a',
-    backdrop: '#121320bb',
-  },
-  fonts: {
-    regular: 'Poppins-Regular',
-    medium: 'Poppins-SemiBold',
-    bold: 'Poppins-Bold',
-
-    regularSecondary: 'Roboto-Regular',
-    mediumSecondary: 'Roboto-Medium',
-    boldSecondary: 'Roboto-Bold',
-  },
-};
+export default {colors, fonts, type, radii, spacing};

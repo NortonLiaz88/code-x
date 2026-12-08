@@ -38,7 +38,7 @@ const tabIcon =
       <Icon
         variant="Bold"
         size={RFValue(24)}
-        color={focused ? theme.colors.main : theme.colors.text}
+        color={focused ? theme.colors.primary : theme.colors.muted}
       />
     );
 
@@ -47,15 +47,15 @@ export const AppStackRoutes = () => {
     <Tab.Navigator
       screenOptions={() => ({
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.main,
-        tabBarInactiveTintColor: 'gray',
+        tabBarActiveTintColor: theme.colors.primary,
+        tabBarInactiveTintColor: theme.colors.muted,
         tabBarLabelStyle: {
           fontSize: RFValue(12),
           fontFamily: theme.fonts.bold,
           paddingTop: 0, // remove o espaçamento entre o ícone e o label
         },
         tabBarBadgeStyle: {
-          backgroundColor: theme.colors.main,
+          backgroundColor: theme.colors.primary,
         },
         tabBarStyle: {
           height: heightPercentageToDP(8),

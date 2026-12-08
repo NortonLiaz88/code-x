@@ -1,6 +1,7 @@
 import {getStatusBarHeight} from 'react-native-iphone-x-helper';
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
+import theme from '../../styles/theme';
 
 export const Container = styled.View`
   background-color: #fff;
@@ -32,7 +33,7 @@ export const TitleWrapper = styled.View`
 
 export const Title = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(28)}px;
   padding: 16px;
 
@@ -41,7 +42,7 @@ export const Title = styled.Text`
 
 export const SubTitle = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(15)}px;
   line-height: ${RFValue(25)}px;
 `;
@@ -55,7 +56,7 @@ export const Form = styled.View`
 
 export const FormSection = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: 20px;
   line-height: 22px;
 `;

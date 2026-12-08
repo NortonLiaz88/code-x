@@ -1,5 +1,6 @@
 import {css} from 'styled-components';
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 export interface TextMessageProps {
   isAuthor: boolean;
@@ -68,7 +69,7 @@ export const MessageText = styled.Text`
   color: #2c2c2e;
   font-size: 16px;
   font-style: normal;
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   line-height: 24px; /* 150% */
 `;
 
@@ -76,5 +77,5 @@ export const StatusText = styled.Text`
   margin-top: 4px;
   color: #48484a;
   font-size: 13px;
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
 `;

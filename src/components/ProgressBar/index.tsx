@@ -4,6 +4,7 @@ import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import {IconWrapper, ProgressWrapper, SizedBox} from './styles';
 import Icon from 'react-native-vector-icons/Feather';
 import {useMotion} from '../../hooks/useMotion';
+import theme from '../../styles/theme';
 
 interface IProgress {
   progress: number;
@@ -21,7 +22,7 @@ const ProgressBar: React.FC<IProgress> = ({progress, onGoBack}: IProgress) => {
       </IconWrapper>
       <Progress.Bar
         height={12}
-        color={'#60B761'}
+        color={theme.colors.primary}
         unfilledColor="#EEEEEE"
         progress={progress}
         width={wp(70)}

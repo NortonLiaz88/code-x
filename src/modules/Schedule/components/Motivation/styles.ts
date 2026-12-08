@@ -1,5 +1,6 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 export const MotivationWrapper = styled.View`
   margin-top: 20px;
@@ -16,7 +17,7 @@ export const MotivationWrapper = styled.View`
 `;
 
 export const TextMotivation = styled.Text`
-  font-family: 'Nunito';
+  font-family: ${theme.fonts.regular};
   font-size: ${RFValue(14)}px;
   color: #212121;
   flex: 3;

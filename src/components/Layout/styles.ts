@@ -1,4 +1,5 @@
 import styled from 'styled-components/native';
+import theme from '../../styles/theme';
 
 export const HeaderWrapper = styled.View`
   justify-content: space-between;
@@ -9,7 +10,7 @@ export const HeaderWrapper = styled.View`
 
 export const HeaderTitle = styled.Text`
   color: #fff;
-  font-family: 'Nunito-ExtraBold';
+  font-family: ${theme.fonts.extraBold};
   text-align: center;
   font-size: 20px;
   letter-spacing: 1px;

@@ -10,6 +10,7 @@ import {
 } from '../../modules/Privacy/service/privacy-service';
 import {Body, Container, Footer, Heading, Paragraph, Title} from './styles';
 import {useTranslation} from 'react-i18next';
+import theme from '../../styles/theme';
 
 export default function PrivacyPolicy() {
   const {goBack} = useNavigation();
@@ -41,7 +42,7 @@ export default function PrivacyPolicy() {
         ) : error ? (
           <Paragraph>{error}</Paragraph>
         ) : (
-          <Pulse color="#60B761" size={24} />
+          <Pulse color={theme.colors.brand} size={24} />
         )}
         {policy && (
           <Paragraph>

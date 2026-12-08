@@ -1,4 +1,5 @@
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 export const LoadingWrapper = styled.View`
   flex-direction: row;
@@ -8,7 +9,7 @@ export const LoadingWrapper = styled.View`
 `;
 
 export const LoadingText = styled.Text`
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: 14px;
   color: #616161;
 `;

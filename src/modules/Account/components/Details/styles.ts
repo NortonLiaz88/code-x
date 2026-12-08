@@ -1,6 +1,7 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import {widthPercentageToDP} from 'react-native-responsive-screen';
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 export const DetailsWrapper = styled.View`
   background-color: #fff;
@@ -25,13 +26,13 @@ export const UsernameWrapper = styled.View`
 `;
 
 export const Username = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(20)}px;
   color: #212121;
 `;
 
 export const Since = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(14)}px;
   color: #212121;
 `;

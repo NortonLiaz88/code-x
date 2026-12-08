@@ -11,6 +11,7 @@ import {Call, Eye, EyeSlash, Lock, Sms, User} from 'iconsax-react-native';
 import {Fade} from '../Fade';
 import {t} from '../../i18n';
 import {MessageHelper} from './styles';
+import theme from '../../styles/theme';
 
 export type InputIcon = 'user' | 'email' | 'password' | 'phone';
 
@@ -27,11 +28,11 @@ interface DefaultInputProps extends TextInputProps {
 const ICONS = {user: User, email: Sms, password: Lock, phone: Call};
 
 export const inputColors = {
-  accent: '#60B761',
-  error: '#E71E42',
-  fill: '#FAFAFA',
-  text: '#212121',
-  hint: '#9E9E9E',
+  accent: theme.colors.primary,
+  error: theme.colors.danger,
+  fill: theme.colors.ground,
+  text: theme.colors.ink,
+  hint: theme.colors.muted,
 };
 
 function iconFor({
@@ -179,7 +180,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 0,
     color: inputColors.text,
-    fontFamily: 'Nunito-SemiBold',
+    fontFamily: theme.fonts.semiBold,
     fontSize: 14,
   },
   inputMultiline: {
