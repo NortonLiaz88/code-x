@@ -43,3 +43,31 @@ export const Hint = styled.Text`
   margin-top: -10px;
   margin-bottom: 14px;
 `;
+
+export const SwitchRow = styled.View`
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 18px;
+`;
+
+export const SwitchText = styled.View`
+  flex: 1;
+  margin-right: 16px;
+`;
+
+export const SwitchLabel = styled.Text`
+  color: #212121;
+  font-family: 'Nunito-Medium';
+  font-size: ${RFValue(14)}px;
+  line-height: ${RFValue(18)}px;
+`;
+
+export const SwitchHint = styled.Text`
+  color: #616161;
+  font-family: 'Nunito-Regular';
+  font-size: ${RFValue(12)}px;
+  line-height: ${RFValue(16)}px;
+  margin-top: 2px;
+`;

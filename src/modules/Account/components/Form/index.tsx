@@ -1,17 +1,52 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {Footer, Form, FormSectionTitle, FormWrapper, Hint} from './styles';
+import {
+  Footer,
+  Form,
+  FormSectionTitle,
+  FormWrapper,
+  Hint,
+  SwitchHint,
+  SwitchLabel,
+  SwitchRow,
+  SwitchText,
+} from './styles';
 import {Controller} from 'react-hook-form';
 import DefaultButton from '../../../../components/DefaultButton';
 import DefaultInput from '../../../../components/DefaultInput';
 import {useAccount} from '../../hooks/account';
-import {InlineWrapper} from '../../../Schedule/pages/EditScheduleForm/styles';
 import {Switch} from 'react-native-paper';
 import {useNavigation} from '@react-navigation/native';
 import {t} from '../../../../i18n';
+import theme from '../../../../styles/theme';
+import {AccountSwitch} from '../../service/account-service';
+
+// Each switch saves as soon as it is tapped; the hint says what it changes.
+const SWITCHES = [
+  {
+    name: 'soundEffects',
+    label: 'account.soundEffects',
+    hint: 'account.soundEffectsHint',
+  },
+  {
+    name: 'hapticFeedback',
+    label: 'account.haptics',
+    hint: 'account.hapticsHint',
+  },
+  {
+    name: 'animations',
+    label: 'account.animations',
+    hint: 'account.animationsHint',
+  },
+] as const satisfies readonly {
+  name: AccountSwitch;
+  label: string;
+  hint: string;
+}[];
 
 export const AccountForm: React.FC = () => {
-  const {control, errors, isValid, loading, handleEditAccount} = useAccount();
+  const {control, errors, isValid, loading, handleEditAccount, toggleSwitch} =
+    useAccount();
   const {goBack} = useNavigation();
 
   // Stays on the screen when something needs fixing.
@@ -117,41 +152,28 @@ export const AccountForm: React.FC = () => {
 
         <FormSectionTitle>{t('account.accessibility')}</FormSectionTitle>
 
-        <InlineWrapper>
-          <FormSectionTitle>{t('account.soundEffects')}</FormSectionTitle>
+        {SWITCHES.map(({name, label, hint}) => (
           <Controller
+            key={name}
             control={control}
-            name={'soundEffects'}
-            rules={{required: true}}
+            name={name}
             render={({field: props}) => (
-              <Switch value={props.value} onValueChange={props.onChange} />
+              <SwitchRow>
+                <SwitchText>
+                  <SwitchLabel>{t(label)}</SwitchLabel>
+                  <SwitchHint>{t(hint)}</SwitchHint>
+                </SwitchText>
+                <Switch
+                  value={props.value}
+                  color={theme.colors.main}
+                  accessibilityLabel={t(label)}
+                  accessibilityHint={t(hint)}
+                  onValueChange={value => toggleSwitch(name, value)}
+                />
+              </SwitchRow>
             )}
           />
-        </InlineWrapper>
-
-        <InlineWrapper>
-          <FormSectionTitle>{t('account.haptics')}</FormSectionTitle>
-          <Controller
-            control={control}
-            name={'hapticFeedback'}
-            rules={{required: true}}
-            render={({field: props}) => (
-              <Switch value={props.value} onValueChange={props.onChange} />
-            )}
-          />
-        </InlineWrapper>
-
-        <InlineWrapper>
-          <FormSectionTitle>{t('account.animations')}</FormSectionTitle>
-          <Controller
-            control={control}
-            name={'animations'}
-            rules={{required: true}}
-            render={({field: props}) => (
-              <Switch value={props.value} onValueChange={props.onChange} />
-            )}
-          />
-        </InlineWrapper>
+        ))}
       </Form>
       <Footer>
         <DefaultButton
