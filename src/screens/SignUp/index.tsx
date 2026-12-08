@@ -6,7 +6,7 @@ import {Checkbox} from 'react-native-paper';
 
 import ProgressBar from '../../components/ProgressBar';
 import Interview from '../../components/Interview';
-import DefaultInput from '../../components/DefaultInput';
+import DefaultInput, {InputIcon} from '../../components/DefaultInput';
 import DefaultButton from '../../components/DefaultButton';
 import {SelectButton, SelectText} from '../../components/Select/styles';
 import {useSignUp} from '../../modules/SignUp/hooks/use-sign-up';
@@ -31,8 +31,9 @@ const ACCOUNT_INPUTS: {
   label: string;
   keyboardType?: 'email-address' | 'phone-pad';
   secure?: boolean;
+  icon?: InputIcon;
 }[] = [
-  {name: 'username', label: t('signUp.username')},
+  {name: 'username', label: t('signUp.username'), icon: 'user'},
   {name: 'email', label: t('common.email'), keyboardType: 'email-address'},
   {
     name: 'phoneNumber',
@@ -90,6 +91,7 @@ export default function SignUp() {
                     onBlur={field.onBlur}
                     keyboardType={input.keyboardType}
                     secureTextEntry={input.secure}
+                    icon={input.icon}
                     isError={!!errorOf(input.name)}
                     messageError={errorOf(input.name)}
                   />
@@ -186,8 +188,6 @@ export default function SignUp() {
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
                   multiline
-                  style={styles.motivation}
-                  outlineStyle={styles.motivationOutline}
                   maxLength={MOTIVATION_MAX}
                   autoCapitalize="sentences"
                   isError={!!errorOf(name)}
@@ -226,11 +226,4 @@ export default function SignUp() {
 
 const styles = StyleSheet.create({
   consentLabel: {textAlign: 'left', color: '#212121'},
-  motivation: {backgroundColor: '#fff', height: 140},
-  motivationOutline: {
-    height: 140,
-    borderBottomWidth: 2,
-    borderRadius: 24,
-    borderColor: '#60B761',
-  },
 });

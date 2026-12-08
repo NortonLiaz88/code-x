@@ -6,6 +6,8 @@ const ptBR = {
     back: 'Voltar',
     cancel: 'Cancelar',
     tryAgain: 'Tentar de novo',
+    showPassword: 'Mostrar senha',
+    hidePassword: 'Esconder senha',
     error: 'Erro',
     noConnection: 'Sem conexão',
     connectionError: 'Erro de conexão com servidor',
