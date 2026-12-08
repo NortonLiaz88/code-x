@@ -1,24 +1,13 @@
 /* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {
-  Footer,
-  Form,
-  FormSectionTitle,
-  FormWrapper,
-  Hint,
-  SwitchHint,
-  SwitchLabel,
-  SwitchRow,
-  SwitchText,
-} from './styles';
+import {Footer, Form, FormSectionTitle, FormWrapper, Hint} from './styles';
 import {Controller} from 'react-hook-form';
 import DefaultButton from '../../../../components/DefaultButton';
 import DefaultInput from '../../../../components/DefaultInput';
 import {useAccount} from '../../hooks/account';
-import {Switch} from 'react-native-paper';
+import {ListGroup, SwitchRow} from '../../../../components/List';
 import {useNavigation} from '@react-navigation/native';
 import {t} from '../../../../i18n';
-import theme from '../../../../styles/theme';
 import {AccountSwitch} from '../../service/account-service';
 
 // Each switch saves as soon as it is tapped; the hint says what it changes.
@@ -150,30 +139,26 @@ export const AccountForm: React.FC = () => {
           )}
         />
 
-        <FormSectionTitle>{t('account.accessibility')}</FormSectionTitle>
-
-        {SWITCHES.map(({name, label, hint}) => (
-          <Controller
-            key={name}
-            control={control}
-            name={name}
-            render={({field: props}) => (
-              <SwitchRow>
-                <SwitchText>
-                  <SwitchLabel>{t(label)}</SwitchLabel>
-                  <SwitchHint>{t(hint)}</SwitchHint>
-                </SwitchText>
-                <Switch
-                  value={props.value}
-                  color={theme.colors.primary}
-                  accessibilityLabel={t(label)}
-                  accessibilityHint={t(hint)}
+        <ListGroup
+          title={t('account.accessibility')}
+          footnote={t('account.switchesSaveOnTap')}>
+          {SWITCHES.map(({name, label, hint}) => (
+            <Controller
+              key={name}
+              control={control}
+              name={name}
+              render={({field: props}) => (
+                <SwitchRow
+                  label={t(label)}
+                  hint={t(hint)}
+                  value={!!props.value}
                   onValueChange={value => toggleSwitch(name, value)}
+                  testID={`switch-${name}`}
                 />
-              </SwitchRow>
-            )}
-          />
-        ))}
+              )}
+            />
+          ))}
+        </ListGroup>
       </Form>
       <Footer>
         <DefaultButton
