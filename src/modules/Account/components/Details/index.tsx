@@ -35,15 +35,19 @@ export const DetailsComponent: React.FC = () => {
       </ProfileImageWrapper>
       <UsernameWrapper>
         <Username numberOfLines={1}>{profile?.username}</Username>
-        <Since>
-          {t('account.since', {
-            date: format(
-              new Date(profile?.profile.createdAt ?? new Date()),
-              t('account.dateFormat'),
-              {locale: ptBR},
-            ),
-          })}
-        </Since>
+        {/* Only once the profile has loaded: a stand-in date would show
+            today and then jump to the real one. */}
+        {!!profile?.profile?.createdAt && (
+          <Since>
+            {t('account.since', {
+              date: format(
+                new Date(profile.profile.createdAt),
+                t('account.dateFormat'),
+                {locale: ptBR},
+              ),
+            })}
+          </Since>
+        )}
       </UsernameWrapper>
       <EditButton
         accessibilityRole="button"

@@ -133,16 +133,17 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       }
       return true;
     } catch (err) {
-      let message = '';
-      let code = '';
+      // The toast's title is always Portuguese: the errors' own names
+      // ('Form error', 'Network Error') are for the code, not for people.
+      let message = t('common.serverError');
+      let title = t('common.error');
       if (err instanceof BaseFormError) {
         const httpError = err.code;
         console.log('Code', err.code);
         if (httpError === 422 || httpError === 400) {
           message = err.message;
-          code = err.name;
+          title = t('login.failedTitle');
 
-          console.log('CREDENTIALS', message, code);
           err.fields.forEach(key => {
             setError(key.field as keyof ILoginForm, {
               message: key.message,
@@ -153,12 +154,12 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       } else if (err instanceof ConnectionError) {
         console.log('Connection Error', err);
         message = err.message;
-        code = err.name;
+        title = t('common.noConnection');
       }
       Toast.show({
         type: 'customError',
         visibilityTime: 3500,
-        text1: code,
+        text1: title,
         text2: message,
         autoHide: true,
       });

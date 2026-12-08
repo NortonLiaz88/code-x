@@ -62,7 +62,8 @@ const ptBR = {
     noAccount: 'Ainda não tem conta?',
     createAccount: 'Criar conta',
     forgotPassword: 'Esqueci minha senha',
-    invalidCredentials: 'Credenciais inválidas',
+    invalidCredentials: 'E-mail ou senha não conferem.',
+    failedTitle: 'Não deu para entrar',
   },
   signUp: {
     step: 'Passo {{step}} de {{total}}',
