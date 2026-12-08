@@ -149,7 +149,14 @@ export const Logi: React.FC<Props> = ({
           <Circle cx={60} cy={7} r={5} fill={ANTENNA} />
         </>
       )}
-      <Path d={BODY} fill={simple ? BODY_FLAT : `url(#${gradient})`} />
+      <Path
+        d={BODY}
+        fill={simple ? BODY_FLAT : `url(#${gradient})`}
+        // A soft edge, the same as the app icon's, so Logi stays clear on
+        // white.
+        stroke={simple ? undefined : BODY_FLAT}
+        strokeWidth={simple ? undefined : 1.5}
+      />
       <Rect x={30} y={44} width={60} height={44} rx={20} fill={FACE} />
       <Eyes expression={expression} simple={simple} />
       {!simple && (
