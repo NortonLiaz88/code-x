@@ -36,7 +36,7 @@ const render = (element: React.ReactElement) => {
 describe('TextMessage', () => {
   it('puts Logi beside the tutor, hidden from screen readers', () => {
     const tree = render(
-      <TextMessageComponent item={message('tutor')} onResend={jest.fn()} />,
+      <TextMessageComponent item={message('tutor')} onResend={jest.fn()} onReport={jest.fn()} />,
     );
     const logi = tree.root.findAllByType(Logi);
     expect(logi).toHaveLength(1);
@@ -45,7 +45,7 @@ describe('TextMessage', () => {
 
   it('shows no Logi beside the student', () => {
     const tree = render(
-      <TextMessageComponent item={message('student')} onResend={jest.fn()} />,
+      <TextMessageComponent item={message('student')} onResend={jest.fn()} onReport={jest.fn()} />,
     );
     expect(tree.root.findAllByType(Logi)).toHaveLength(0);
   });
@@ -54,7 +54,11 @@ describe('TextMessage', () => {
     const onResend = jest.fn();
     const item = message('student', MessageStatus.Failed);
     const tree = render(
-      <TextMessageComponent item={item} onResend={onResend} />,
+      <TextMessageComponent
+        item={item}
+        onResend={onResend}
+        onReport={jest.fn()}
+      />,
     );
     const resend = tree.root.findAll(
       n =>
@@ -64,6 +68,42 @@ describe('TextMessage', () => {
     expect(resend.props.accessibilityRole).toBe('button');
     act(() => resend.props.onPress());
     expect(onResend).toHaveBeenCalledWith(item);
+  });
+
+  const reportButtons = (tree: renderer.ReactTestRenderer) =>
+    tree.root.findAll(
+      n =>
+        n.props.accessibilityLabel === 'Reportar resposta' &&
+        typeof n.props.onPress === 'function',
+    );
+
+  it("offers a named report button on the model's answers", () => {
+    const onReport = jest.fn();
+    const item = {...message('tutor'), generated: true};
+    const tree = render(
+      <TextMessageComponent
+        item={item}
+        onResend={jest.fn()}
+        onReport={onReport}
+      />,
+    );
+    const [report] = reportButtons(tree);
+    expect(report.props.accessibilityRole).toBe('button');
+    act(() => report.props.onPress());
+    expect(onReport).toHaveBeenCalledWith(item);
+  });
+
+  it("offers no report on the app's own lines or the student's", () => {
+    for (const item of [message('tutor'), message('student')]) {
+      const tree = render(
+        <TextMessageComponent
+          item={item}
+          onResend={jest.fn()}
+          onReport={jest.fn()}
+        />,
+      );
+      expect(reportButtons(tree)).toHaveLength(0);
+    }
   });
 });
 

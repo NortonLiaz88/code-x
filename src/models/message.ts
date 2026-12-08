@@ -19,4 +19,6 @@ export interface Message {
   author: Author;
   createdAt?: number;
   status?: MessageStatus;
+  /** A whole answer from the tutor's model, which the student can report. */
+  generated?: boolean;
 }

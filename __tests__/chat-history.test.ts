@@ -13,6 +13,7 @@ jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
 import {
   lastQuickReplies,
   STUDENT_ID,
+  questionBefore,
   toChatMessages,
   TUTOR_ID,
 } from '../src/modules/Chat/hooks/useMessage';
@@ -34,6 +35,19 @@ describe('reopening a conversation', () => {
       [STUDENT_ID, 'O que é uma pilha?'],
       [TUTOR_ID, 'Uma pilha guarda itens em ordem LIFO.'],
     ]);
+  });
+
+  it("lets the student report the tutor's answers, not their own", () => {
+    const messages = toChatMessages(history);
+
+    expect(messages.map(m => !!m.generated)).toEqual([false, true]);
+  });
+
+  it('finds the question before an answer, for a report', () => {
+    const messages = toChatMessages([...history, ...history]);
+
+    expect(questionBefore(messages, messages[3])).toBe('O que é uma pilha?');
+    expect(questionBefore(messages.slice(1), messages[1])).toBeUndefined();
   });
 
   it("offers the tutor's last quick replies", () => {

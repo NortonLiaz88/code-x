@@ -28,6 +28,17 @@ export const ResendButton = styled.TouchableOpacity`
   align-self: center;
 `;
 
+// Quiet, in the answer's bottom corner: an outline icon in the muted colour.
+// The negative margins tuck it into the bubble's padding.
+export const ReportButton = styled.TouchableOpacity`
+  align-self: flex-end;
+  width: 36px;
+  height: 32px;
+  margin: 2px -10px -8px 0;
+  align-items: center;
+  justify-content: center;
+`;
+
 // Student: soft green with a small corner at the bottom right. Tutor:
 // white with a thin line and the small corner at the bottom left, by Logi.
 export const MessageBubbleWrapper = styled.View<

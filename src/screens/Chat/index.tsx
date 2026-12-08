@@ -1,5 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
-import React from 'react';
+import React, {useState} from 'react';
+import Toast from 'react-native-toast-message';
 import {FlatList, KeyboardAvoidingView, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -31,6 +32,10 @@ import {useConfirmDialog} from '../../components/ConfirmDialog';
 import {useMotion} from '../../hooks/useMotion';
 import {useStableCallback} from '../../hooks/useStableCallback';
 import {Fade} from '../../components/Fade';
+import {ReportAnswerDialog} from '../../modules/Chat/components/ReportAnswer';
+import {ReportReason} from '../../modules/Chat/service/chat-service';
+import {Message} from '../../models/message';
+import {ConnectionError} from '../../models/connection-error';
 
 export default function Chat() {
   const navigation =
@@ -54,10 +59,40 @@ export default function Chat() {
     setCurrentMessage,
     sendMessage,
     resendMessage,
+    reportAnswer,
     startNewConversation,
   } = useChatProvider();
   // Stable, so the memoized message rows don't render again on its account.
   const resend = useStableCallback(resendMessage);
+  // The answer whose report dialog is open.
+  const [reporting, setReporting] = useState<Message | null>(null);
+  const report = useStableCallback((message: Message) => setReporting(message));
+
+  const sendReport = async (reason: ReportReason) => {
+    const answer = reporting;
+    setReporting(null);
+    if (!answer) {
+      return;
+    }
+    try {
+      await reportAnswer(answer, reason);
+      Toast.show({
+        type: 'customSuccess',
+        text1: t('chat.report.sent'),
+        visibilityTime: 2500,
+      });
+    } catch (err) {
+      Toast.show({
+        type: 'customError',
+        text1:
+          err instanceof ConnectionError
+            ? t('common.noConnection')
+            : t('common.error'),
+        text2: t('chat.report.failed'),
+        visibilityTime: 3500,
+      });
+    }
+  };
   const {confirm, dialog} = useConfirmDialog();
 
   // Ask before leaving a conversation that has something in it; an empty
@@ -221,6 +256,7 @@ export default function Chat() {
                 item={item}
                 appear={arriving.has(item.id)}
                 onResend={resend}
+                onReport={report}
               />
             )}
             keyExtractor={message => message.id}
@@ -271,6 +307,11 @@ export default function Chat() {
         </View>
       </ChatWrapper>
       {dialog}
+      <ReportAnswerDialog
+        visible={!!reporting}
+        onChoose={sendReport}
+        onCancel={() => setReporting(null)}
+      />
     </KeyboardAvoidingView>
   );
 }

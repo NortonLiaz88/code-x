@@ -1,10 +1,11 @@
 import * as React from 'react';
-import {ArrowRotateRight} from 'iconsax-react-native';
+import {ArrowRotateRight, Flag} from 'iconsax-react-native';
 
 import {
   MessageWrapper,
   MessageBubbleWrapper,
   MessageText,
+  ReportButton,
   ResendButton,
   StatusText,
 } from './styles';
@@ -15,11 +16,16 @@ import theme from '../../../../styles/theme';
 import {t} from '../../../../i18n';
 import Logi from '../../../../components/Logi';
 
+// With the button's 36 x 32, a 48 x 44 target.
+const REPORT_HIT_SLOP = {top: 6, bottom: 6, left: 6, right: 6};
+
 export interface TextMessageProps {
   item: Message;
   // A prop, not read from the chat context: reading it would render every
   // message on any change to the chat, a keystroke included.
   onResend: (message: Message) => void;
+  // Same: stable, or every message renders again.
+  onReport: (message: Message) => void;
 }
 
 // Text appears whole, never typed out letter by letter: the testers asked
@@ -28,6 +34,7 @@ export interface TextMessageProps {
 export const TextMessageComponent: React.FC<TextMessageProps> = ({
   item,
   onResend,
+  onReport,
 }: TextMessageProps) => {
   const isStudent = item.author.id === STUDENT_ID;
   // Code samples need room: a tutor message with code uses more of the width.
@@ -54,6 +61,17 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
         )}
         {item?.status === MessageStatus.Waiting && (
           <StatusText>{t('chat.waiting')}</StatusText>
+        )}
+        {/* Google Play asks that AI answers can be reported in the app.
+            Inside the bubble, so code answers keep their whole width. */}
+        {item.generated && (
+          <ReportButton
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.report.button')}
+            hitSlop={REPORT_HIT_SLOP}
+            onPress={() => onReport(item)}>
+            <Flag size="18" color={theme.colors.muted} />
+          </ReportButton>
         )}
       </MessageBubbleWrapper>
     </MessageWrapper>
