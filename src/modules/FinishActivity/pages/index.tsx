@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {StyleSheet} from 'react-native';
 import {Wrapper} from '../components/Header/styles';
 import {Header} from '../components/Header';
@@ -7,11 +7,16 @@ import {MultipleWrapper} from './styles';
 import DefaultButton from '../../../components/DefaultButton';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {HomeStackParamList} from '../../../routes/home.stack.routes';
+import {feedback} from '../../../hooks/useFeedback';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Finish'>;
 
 export const FinishActivity: React.FC<Props> = ({route, navigation}) => {
   const {params} = route;
+
+  useEffect(() => {
+    feedback('activityDone');
+  }, []);
 
   const handleNavigate = () => {
     navigation.navigate('Home');
