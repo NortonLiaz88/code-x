@@ -16,6 +16,7 @@ import {saveAccount} from '../service/account-service';
 // An empty password field means "keep the current password".
 const emptyToUndefined = (value?: string) => value || undefined;
 import {setAnimationsPreference} from '../../../hooks/useMotion';
+import {setFeedbackPreferences} from '../../../hooks/useFeedback';
 
 interface AccountProviderProps {
   children: React.ReactNode;
@@ -110,6 +111,10 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         passwordConfirmation: '',
       });
       setAnimationsPreference(response.data?.userPreference?.chatAnimation);
+      setFeedbackPreferences({
+        soundEffects: response.data?.userPreference?.soundEffects,
+        hapticFeedback: response.data?.userPreference?.vibration,
+      });
     } catch (error) {
       console.log('Error fetching profile', error);
     } finally {
@@ -125,6 +130,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
           try {
             await saveAccount(form);
             setAnimationsPreference(form.animations);
+            setFeedbackPreferences(form);
             Toast.show({
               type: 'customSuccess',
               text1: t('account.saved'),

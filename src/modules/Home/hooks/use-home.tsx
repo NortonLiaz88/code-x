@@ -5,6 +5,7 @@ import {Course} from '../../../models/course';
 import api from '../../../services/api';
 import {ProfileResponseDTO} from '../../../models/profile';
 import {setAnimationsPreference} from '../../../hooks/useMotion';
+import {setFeedbackPreferences} from '../../../hooks/useFeedback';
 
 interface HomeProviderProps {
   children: React.ReactNode;
@@ -46,6 +47,10 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
       console.log('Profile', response.data);
       setProfile(response.data);
       setAnimationsPreference(response.data?.userPreference?.chatAnimation);
+      setFeedbackPreferences({
+        soundEffects: response.data?.userPreference?.soundEffects,
+        hapticFeedback: response.data?.userPreference?.vibration,
+      });
     } catch (error) {
       console.log('Error fetching profile', error);
     } finally {
