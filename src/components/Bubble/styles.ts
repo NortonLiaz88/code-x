@@ -1,6 +1,7 @@
 import styled from 'styled-components/native';
 import {RFValue} from 'react-native-responsive-fontsize';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import theme from '../../styles/theme';
 
 export const BubbleWrapper = styled.View`
   border: 2px solid #eee;
@@ -11,7 +12,7 @@ export const BubbleWrapper = styled.View`
 `;
 
 export const BubbleText = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(18)}px;
   color: #212121;
 `;

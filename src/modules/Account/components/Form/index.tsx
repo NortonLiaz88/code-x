@@ -165,7 +165,7 @@ export const AccountForm: React.FC = () => {
                 </SwitchText>
                 <Switch
                   value={props.value}
-                  color={theme.colors.main}
+                  color={theme.colors.primary}
                   accessibilityLabel={t(label)}
                   accessibilityHint={t(hint)}
                   onValueChange={value => toggleSwitch(name, value)}

@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.active,
+    backgroundColor: theme.colors.primary,
     elevation: 3,
     shadowColor: '#000',
     shadowOpacity: 0.15,

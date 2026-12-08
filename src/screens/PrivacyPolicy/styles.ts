@@ -1,5 +1,6 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
+import theme from '../../styles/theme';
 
 export const Container = styled.View`
   flex: 1;
@@ -9,7 +10,7 @@ export const Container = styled.View`
 
 export const Title = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(26)}px;
   padding: 16px 24px 8px;
 `;
@@ -22,7 +23,7 @@ export const Body = styled.ScrollView.attrs({
 
 export const Heading = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(18)}px;
   margin-top: 16px;
   margin-bottom: 4px;
@@ -30,7 +31,7 @@ export const Heading = styled.Text`
 
 export const Paragraph = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: ${RFValue(16)}px;
   line-height: ${RFValue(24)}px;
 `;

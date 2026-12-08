@@ -1,4 +1,5 @@
 import styled from 'styled-components/native';
+import theme from '../../styles/theme';
 
 export const ScreenWrapper = styled.View`
   flex: 1;
@@ -10,18 +11,18 @@ export const HeaderWrapper = styled.View`
   align-items: center;
   gap: 12px;
   padding: 16px 8px;
-  background-color: #60b761;
+  background-color: ${theme.colors.primary};
 `;
 
 export const HeaderTitle = styled.Text`
   color: #fff;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: 20px;
   line-height: 22px;
 `;
 
 export const SectionTitle = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: 18px;
   color: #212121;
   padding: 16px 16px 8px;
@@ -36,13 +37,13 @@ export const ConversationItem = styled.TouchableOpacity`
 `;
 
 export const ConversationDate = styled.Text`
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: 16px;
   color: #212121;
 `;
 
 export const EmptyText = styled.Text`
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: 16px;
   color: #616161;
   text-align: center;
@@ -53,10 +54,10 @@ export const RetryButton = styled.TouchableOpacity`
   align-self: center;
   padding: 12px 24px;
   border-radius: 100px;
-  border: 1px solid #60b761;
+  border: 1px solid ${theme.colors.brand};
 `;
 
 export const RetryText = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   color: #2e7d32;
 `;

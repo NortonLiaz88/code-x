@@ -1,5 +1,6 @@
 import LinearGradient from 'react-native-linear-gradient';
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 export const InputMessageWrapper = styled.View`
   width: 100%;
@@ -20,7 +21,7 @@ export const InputTextMessage = styled.TextInput`
   flex: 1;
   color: #212121;
   background-color: #fff;
-  border: 1px solid #60b761;
+  border: 1px solid ${theme.colors.brand};
   border-top-right-radius: 32px;
   border-top-left-radius: 32px;
 

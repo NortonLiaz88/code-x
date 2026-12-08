@@ -1,5 +1,6 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 export const FormWrapper = styled.ScrollView``;
 
@@ -12,7 +13,7 @@ export const Form = styled.View`
 
 export const FormSectionTitle = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Medium';
+  font-family: ${theme.fonts.medium};
   font-size: ${RFValue(14)}px;
   line-height: ${RFValue(16)}px;
   margin-bottom: 18px;
@@ -21,7 +22,7 @@ export const FormSectionTitle = styled.Text`
 
 export const FormSection = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: 20px;
   line-height: 22px;
 `;
@@ -38,7 +39,7 @@ export const Footer = styled.View`
 
 export const Hint = styled.Text`
   color: #616161;
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: ${RFValue(12)}px;
   margin-top: -10px;
   margin-bottom: 14px;
@@ -59,14 +60,14 @@ export const SwitchText = styled.View`
 
 export const SwitchLabel = styled.Text`
   color: #212121;
-  font-family: 'Nunito-Medium';
+  font-family: ${theme.fonts.medium};
   font-size: ${RFValue(14)}px;
   line-height: ${RFValue(18)}px;
 `;
 
 export const SwitchHint = styled.Text`
   color: #616161;
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: ${RFValue(12)}px;
   line-height: ${RFValue(16)}px;
   margin-top: 2px;

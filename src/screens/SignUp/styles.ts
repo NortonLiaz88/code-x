@@ -1,5 +1,6 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
+import theme from '../../styles/theme';
 
 export const Wrapper = styled.KeyboardAvoidingView`
   flex: 1;
@@ -23,7 +24,7 @@ export const Options = styled.View`
 `;
 
 export const Hint = styled.Text`
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: ${RFValue(14)}px;
   color: #616161;
   padding: 0 24px;
@@ -31,7 +32,7 @@ export const Hint = styled.Text`
 `;
 
 export const ErrorText = styled.Text`
-  font-family: 'Nunito-Regular';
+  font-family: ${theme.fonts.regular};
   font-size: 12px;
   color: #e71e42;
   padding: 8px 24px 0;
@@ -47,9 +48,9 @@ export const Consent = styled.View`
 `;
 
 export const ConsentLink = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(14)}px;
-  color: #60b761;
+  color: ${theme.colors.primary};
   text-decoration-line: underline;
   padding: 0 16px 0 72px;
 `;

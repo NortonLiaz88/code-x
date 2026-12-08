@@ -16,33 +16,35 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import AppToast from './src/components/AppToast';
 import {registerHaptics} from './src/services/feedback/haptics';
 import {registerSound} from './src/services/feedback/sound';
+import tokens from './src/styles/theme';
 
 registerHaptics();
 registerSound();
 
-const theme = {
+// Paper's colours come from the app tokens, so its checkboxes, switches and
+// segmented buttons keep text above 4.5:1.
+const paperTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: '#60B761',
-    secondary: '#E6FFEF',
-    error: '#F75555',
-    secondaryContainer: '#60B761',
-    onSecondaryContainer: '#fafafa',
-    text: '#E6FFEF',
-    onSurface: '#60B761',
-    outline: '#60B761',
+    primary: tokens.colors.primary,
+    secondary: tokens.colors.tint,
+    error: tokens.colors.danger,
+    secondaryContainer: tokens.colors.tint,
+    onSecondaryContainer: tokens.colors.primary,
+    onSurface: tokens.colors.ink,
+    outline: tokens.colors.brand,
   },
 };
 
 function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
-      <PaperProvider theme={theme}>
+      <PaperProvider theme={paperTheme}>
         <StatusBar animated={true} barStyle="light-content" />
         <AppProvider>
           {/* The app draws edge to edge (Android 15+ enforces it), so the top
-              inset is padded here and painted green behind the status bar.
+              inset is padded here and painted primary green behind the status bar.
               The bottom inset is left to the tab bar, which pads itself. */}
           <SafeAreaView
             edges={['top', 'left', 'right']}
@@ -61,7 +63,7 @@ function App(): React.JSX.Element {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#60B761',
+    backgroundColor: tokens.colors.primary,
   },
   fill: {
     flex: 1,

@@ -2,6 +2,7 @@
 import React, {useEffect, useState} from 'react';
 import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
 import {DayOfWeek} from '../../enums';
+import theme from '../../styles/theme';
 
 export const Days = DayOfWeek;
 export type Days = DayOfWeek;
@@ -77,12 +78,14 @@ export const DayPicker = ({
             styles.day,
             {
               backgroundColor: selectedDays.includes(day.key)
-                ? '#60B761'
+                ? theme.colors.primary
                 : 'white',
             },
             {
               borderWidth: 2,
-              borderColor: selectedDays.includes(day.key) ? 'white' : '#60B761',
+              borderColor: selectedDays.includes(day.key)
+                ? 'white'
+                : theme.colors.primary,
             },
           ]}
           onPress={() => toggleDay(day.key)}>
@@ -90,7 +93,9 @@ export const DayPicker = ({
             style={[
               styles.text,
               {
-                color: selectedDays.includes(day.key) ? 'white' : '#60B761',
+                color: selectedDays.includes(day.key)
+                  ? 'white'
+                  : theme.colors.primary,
               },
             ]}>
             {day.label}

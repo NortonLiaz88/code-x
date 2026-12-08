@@ -1,5 +1,6 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled, {css} from 'styled-components/native';
+import theme from '../../styles/theme';
 
 interface Props {
   active: boolean;
@@ -16,8 +17,8 @@ export const SelectButton = styled.TouchableOpacity<Props>`
   ${({active}) =>
     active &&
     css`
-      border: 4px solid #60b761;
-      background-color: #60b76117;
+      border: 4px solid ${theme.colors.brand};
+      background-color: ${theme.colors.tint};
     `}
 
   ${({active}) =>
@@ -28,7 +29,7 @@ export const SelectButton = styled.TouchableOpacity<Props>`
 `;
 
 export const SelectText = styled.Text`
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   font-size: ${RFValue(18)}px;
   color: #212121;
 `;

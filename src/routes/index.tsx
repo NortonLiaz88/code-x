@@ -17,7 +17,7 @@ export const RoutesSystem: React.FC = () => {
   if (restoring) {
     return (
       <View style={styles.loading}>
-        <Pulse color={theme.colors.main} size={24} />
+        <Pulse color={theme.colors.brand} size={24} />
       </View>
     );
   }

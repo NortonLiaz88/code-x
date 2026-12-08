@@ -1,4 +1,5 @@
 import styled from 'styled-components/native';
+import theme from '../../../../styles/theme';
 
 interface ScoreProps {
   color: string;
@@ -33,7 +34,7 @@ export const ScoreHeader = styled.View<ScoreProps>`
 
 export const ScoreText = styled.Text`
   font-size: 24px;
-  font-family: 'Nunito-Bold';
+  font-family: ${theme.fonts.bold};
   color: #fff;
 `;
 

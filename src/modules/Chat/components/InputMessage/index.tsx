@@ -4,6 +4,7 @@ import {Send} from 'iconsax-react-native';
 
 import {InputMessageWrapper, InputTextMessage} from './styles';
 import {t} from '../../../../i18n';
+import theme from '../../../../styles/theme';
 
 interface Props {
   handleAddNewMessage: () => void;
@@ -39,7 +40,7 @@ export const InputMessage: React.FC<Props> = ({
         onPress={handleAddNewMessage}
         disabled={!canSend}>
         {/* Without `size` the icon has no dimensions and fills its parent. */}
-        <Send color={canSend ? '#60B761' : '#BDBDBD'} size={32} />
+        <Send color={canSend ? theme.colors.primary : '#BDBDBD'} size={32} />
       </Pressable>
     </InputMessageWrapper>
   );
