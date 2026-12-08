@@ -122,7 +122,9 @@ export default function SignUp() {
                     mode={'android'}
                     labelStyle={styles.consentLabel}
                   />
-                  <ConsentLink onPress={() => navigate('PrivacyPolicy')}>
+                  <ConsentLink
+                    accessibilityRole="link"
+                    onPress={() => navigate('PrivacyPolicy')}>
                     {t('signUp.readPolicy')}
                   </ConsentLink>
                 </Consent>
