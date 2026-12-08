@@ -36,9 +36,12 @@ import {
   SPLASH_FADE_MS,
   SPLASH_LOGI_SIZE,
   SPLASH_SMILE_MS,
+  SPLASH_STEP_MS,
   StartupSplash,
 } from '../src/components/StartupSplash';
 import {Logi} from '../src/components/Logi';
+import {AgentIcon} from '../src/components/AgentIcon';
+import {TUTOR_SUBJECTS} from '../src/modules/Chat/models/chat';
 
 // The fade starts one animation frame after the smile is drawn.
 const nextFrame = () =>
@@ -55,11 +58,16 @@ const mount = async (ready: boolean, reduced: boolean) => {
     tree = renderer.create(<StartupSplash ready={ready} />);
   });
   await nextFrame();
+  await nextFrame();
   return tree;
 };
 
 const splash = (tree: renderer.ReactTestRenderer) =>
   tree.root.findAll(n => n.props.testID === 'startup-splash');
+
+const durations = () =>
+  mockTiming.mock.calls.map(call => (call[1] as {duration: number}).duration);
+const delays = () => mockDelay.mock.calls.map(call => call[0]);
 
 describe('StartupSplash', () => {
   afterEach(() => {
@@ -68,7 +76,7 @@ describe('StartupSplash', () => {
     mockDelay.mockClear();
   });
 
-  it('holds the start-up screen, Logi 144 dp tall, until the app is ready', async () => {
+  it('plays the intro while the app loads, then holds, Logi 144 dp tall', async () => {
     const tree = await mount(false, false);
     expect(splash(tree).length).toBeGreaterThan(0);
     const logi = tree.root.findByType(Logi);
@@ -76,24 +84,27 @@ describe('StartupSplash', () => {
     // The body is 104 of the 120 units Logi's box holds.
     expect((logi.props.size * 104) / 120).toBeCloseTo(144);
     expect(SPLASH_LOGI_SIZE).toBeCloseTo(166.15, 1);
-    expect(mockTiming).not.toHaveBeenCalled();
+    // The circle, then the four agents in course order, 90 ms apart.
+    expect(durations()).toEqual(Array(5).fill(SPLASH_STEP_MS));
+    expect(delays()).toEqual([120, 210, 300, 390]);
+    expect(
+      tree.root.findAllByType(AgentIcon).map(icon => icon.props.subject),
+    ).toEqual([...TUTOR_SUBJECTS]);
   });
 
-  it('goes at once, with no animation, when motion is reduced', async () => {
+  it('plays nothing and goes at once when motion is reduced', async () => {
     const tree = await mount(true, true);
     expect(splash(tree)).toHaveLength(0);
     expect(mockTiming).not.toHaveBeenCalled();
   });
 
-  it('smiles, then fades and rises in 250 ms, ease-out, when ready', async () => {
+  it('after the intro, smiles, then fades and rises', async () => {
     const tree = await mount(true, false);
     // The stand-in finishes at once, so the splash is already gone.
     expect(splash(tree)).toHaveLength(0);
-    expect(mockDelay).toHaveBeenCalledWith(SPLASH_SMILE_MS);
-    const durations = mockTiming.mock.calls.map(
-      call => (call[1] as {duration: number}).duration,
-    );
-    expect(durations).toEqual([SPLASH_FADE_MS, SPLASH_FADE_MS]);
+    // Intro (circle and four agents), then the rise and the fade.
+    expect(durations()).toEqual(Array(7).fill(SPLASH_STEP_MS));
+    expect(delays().slice(-2)).toEqual([SPLASH_SMILE_MS, SPLASH_SMILE_MS]);
     expect(SPLASH_FADE_MS).toBeLessThanOrEqual(250);
   });
 
@@ -109,6 +120,7 @@ describe('StartupSplash', () => {
         </React.StrictMode>,
       );
     });
+    await nextFrame();
     await nextFrame();
     expect(splash(tree)).toHaveLength(0);
   });
