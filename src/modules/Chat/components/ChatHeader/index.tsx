@@ -1,17 +1,9 @@
 import React from 'react';
-import {TouchableOpacity} from 'react-native';
 import {Clock, MessageAdd} from 'iconsax-react-native';
 
-import {
-  AvatarWrapper,
-  HeaderActions,
-  HeaderSubtitle,
-  HeaderText,
-  HeaderTitle,
-  HeaderWrapper,
-} from '../../../../screens/Chat/styles';
-import {t} from '../../../../i18n';
+import {AppHeader} from '../../../../components/AppHeader';
 import Logi from '../../../../components/Logi';
+import {t} from '../../../../i18n';
 
 interface Props {
   topic: string;
@@ -22,38 +14,26 @@ interface Props {
 }
 
 /**
- * The chat's green header. Memoized: typing, streamed sentences and new
+ * The chat's header. Memoized: typing, streamed sentences and new
  * messages render the chat again, but the header only when its own props
  * change. The handlers must be stable.
  */
 export const ChatHeader = React.memo(
   ({topic, subtitle, newDisabled, onHistory, onNewConversation}: Props) => (
-    <HeaderWrapper>
-      <AvatarWrapper>
-        {/* Decoration: the title already says who is talking. */}
-        <Logi size={32} />
-      </AvatarWrapper>
-      <HeaderText>
-        <HeaderTitle numberOfLines={1}>{topic || t('chat.title')}</HeaderTitle>
-        {!!subtitle && (
-          <HeaderSubtitle numberOfLines={1}>{subtitle}</HeaderSubtitle>
-        )}
-      </HeaderText>
-      <HeaderActions>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={t('chat.history')}
-          onPress={onHistory}>
-          <Clock color="#fff" size={28} />
-        </TouchableOpacity>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={t('chat.newConversation')}
-          disabled={newDisabled}
-          onPress={onNewConversation}>
-          <MessageAdd color="#fff" size={28} />
-        </TouchableOpacity>
-      </HeaderActions>
-    </HeaderWrapper>
+    <AppHeader
+      title={topic || t('chat.title')}
+      subtitle={subtitle}
+      // Decoration: the title already says who is talking.
+      leading={<Logi size={36} />}
+      actions={[
+        {icon: Clock, label: t('chat.history'), onPress: onHistory},
+        {
+          icon: MessageAdd,
+          label: t('chat.newConversation'),
+          onPress: onNewConversation,
+          disabled: newDisabled,
+        },
+      ]}
+    />
   ),
 );

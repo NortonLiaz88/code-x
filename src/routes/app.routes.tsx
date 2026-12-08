@@ -1,4 +1,5 @@
 import React from 'react';
+import {StyleSheet, View} from 'react-native';
 import {ChatStackScreen} from './chat.stack.routes';
 
 import theme from '../styles/theme';
@@ -31,16 +32,33 @@ export type AppTabParamList = {
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
+// The active tab gets a soft pill and a filled icon, so it differs by
+// shape as well as by colour.
 const tabIcon =
   (Icon: typeof HomeIcon) =>
   ({focused}: {focused: boolean}) =>
     (
-      <Icon
-        variant="Bold"
-        size={RFValue(24)}
-        color={focused ? theme.colors.primary : theme.colors.muted}
-      />
+      <View style={[styles.pill, focused && styles.pillActive]}>
+        <Icon
+          variant={focused ? 'Bold' : 'Linear'}
+          size={RFValue(22)}
+          color={focused ? theme.colors.primary : theme.colors.muted}
+        />
+      </View>
     );
+
+const styles = StyleSheet.create({
+  pill: {
+    width: 64,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pillActive: {
+    backgroundColor: theme.colors.tint,
+  },
+});
 
 export const AppStackRoutes = () => {
   return (
@@ -52,7 +70,7 @@ export const AppStackRoutes = () => {
         tabBarLabelStyle: {
           fontSize: RFValue(12),
           fontFamily: theme.fonts.bold,
-          paddingTop: 0, // remove o espaçamento entre o ícone e o label
+          paddingTop: 2,
         },
         tabBarBadgeStyle: {
           backgroundColor: theme.colors.primary,
@@ -62,8 +80,9 @@ export const AppStackRoutes = () => {
           paddingBottom: 10,
           alignContent: 'center',
           alignItems: 'center',
-          backgroundColor: '#fff',
-          borderTopColor: 'transparent',
+          backgroundColor: theme.colors.surface,
+          borderTopColor: theme.colors.line,
+          borderTopWidth: 1,
         },
       })}
       initialRouteName={HOME_TAB}>
