@@ -1,42 +1,34 @@
-import LinearGradient from 'react-native-linear-gradient';
 import styled from 'styled-components/native';
 import theme from '../../../../styles/theme';
 
+// A white bar under the chat: the field and a round send button.
 export const InputMessageWrapper = styled.View`
   width: 100%;
-  background-color: #f6f6f6;
-  padding: 8px;
-
   flex-direction: row;
-  border-top-width: 1px;
-  border-top-color: #e0e0e0;
-
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background-color: ${theme.colors.surface};
+  border-top-width: 1px;
+  border-top-color: ${theme.colors.line};
 `;
 
 export const InputTextMessage = styled.TextInput`
-  padding: 14px 24px;
-  margin: 0 8px;
   flex: 1;
-  color: #212121;
-  background-color: #fff;
-  border: 1px solid ${theme.colors.brand};
-  border-top-right-radius: 32px;
-  border-top-left-radius: 32px;
-
-  border-bottom-left-radius: 32px;
-  border-bottom-right-radius: 32px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 24px;
+  border: 1px solid ${theme.colors.lineStrong};
+  background-color: ${theme.colors.ground};
+  color: ${theme.colors.ink};
+  font-family: ${theme.fonts.regular};
+  font-size: 16px;
 `;
 
-export const SendButtonWrapper = styled(LinearGradient).attrs({
-  colors: ['#4CBBFF', '#006DBC'],
-  locations: [0.21, 0.73],
-})`
-  padding: 16px;
-  border-radius: 100px;
-  /* transform: rotate(60deg); */
-
-  justify-content: center;
+export const SendButton = styled.Pressable`
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
   align-items: center;
+  justify-content: center;
 `;

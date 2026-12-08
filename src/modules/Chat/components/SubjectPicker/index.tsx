@@ -1,5 +1,4 @@
 import React from 'react';
-import {Book1, Hierarchy, Flash, Repeat} from 'iconsax-react-native';
 
 import {t} from '../../../../i18n';
 import {TUTOR_SUBJECTS, TutorSubject} from '../../models/chat';
@@ -10,16 +9,7 @@ import {
   PickerWrapper,
 } from '../ScenarioPicker/styles';
 import {ChoiceHint, ChoiceTexts} from './styles';
-
-const ICON_COLOR = '#2e7d32';
-const ICON_SIZE = 22;
-
-const ICONS: Record<TutorSubject, typeof Book1> = {
-  fundamentals: Book1,
-  data_structures: Hierarchy,
-  algorithms: Flash,
-  recursion_dp: Repeat,
-};
+import {AgentIcon} from '../../../../components/AgentIcon';
 
 /** The name the student sees for a subject agent, or '' for none. */
 export const subjectLabel = (subject: TutorSubject | ''): string =>
@@ -36,7 +26,6 @@ export const SubjectPicker: React.FC<Props> = ({onPick}) => (
       {t('chat.subject.pick')}
     </PickerTitle>
     {TUTOR_SUBJECTS.map(subject => {
-      const Icon = ICONS[subject];
       return (
         <Choice
           key={subject}
@@ -44,7 +33,8 @@ export const SubjectPicker: React.FC<Props> = ({onPick}) => (
           accessibilityLabel={subjectLabel(subject)}
           accessibilityHint={t(`chat.subject.${subject}.hint`)}
           onPress={() => onPick(subject)}>
-          <Icon color={ICON_COLOR} size={ICON_SIZE} />
+          {/* Each agent's own shape, so it is known at a glance. */}
+          <AgentIcon subject={subject} size={44} />
           <ChoiceTexts>
             <ChoiceText>{subjectLabel(subject)}</ChoiceText>
             <ChoiceHint numberOfLines={1}>
@@ -67,7 +57,6 @@ export const SubjectSuggestion: React.FC<SuggestionProps> = ({
   subject,
   onPress,
 }) => {
-  const Icon = ICONS[subject];
   const label = t('chat.subject.open', {subject: subjectLabel(subject)});
   return (
     <PickerWrapper>
@@ -75,7 +64,7 @@ export const SubjectSuggestion: React.FC<SuggestionProps> = ({
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={onPress}>
-        <Icon color={ICON_COLOR} size={ICON_SIZE} />
+        <AgentIcon subject={subject} size={36} />
         <ChoiceText>{label}</ChoiceText>
       </Choice>
     </PickerWrapper>

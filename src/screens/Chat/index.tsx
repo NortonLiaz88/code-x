@@ -167,6 +167,7 @@ export default function Chat() {
         <ChatHeader
           topic={topic}
           subtitle={subtitle}
+          subject={subject}
           newDisabled={loadingResponse}
           onHistory={openHistory}
           onNewConversation={newConversation}

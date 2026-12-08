@@ -19,6 +19,8 @@ interface Props {
   title: string;
   /** A second line under the title, such as what the student came to do. */
   subtitle?: string;
+  /** A small mark before the subtitle, such as the topic agent's shape. */
+  subtitleIcon?: React.ReactNode;
   /** Shows a back chevron that calls this. Tab roots have none. */
   onBack?: () => void;
   /** Something before the title, such as Logi. */
@@ -38,6 +40,7 @@ const TOUCH = 44;
 export const AppHeader: React.FC<Props> = ({
   title,
   subtitle,
+  subtitleIcon,
   onBack,
   leading,
   actions = [],
@@ -62,9 +65,12 @@ export const AppHeader: React.FC<Props> = ({
         {title}
       </Text>
       {!!subtitle && (
-        <Text numberOfLines={1} style={styles.subtitle}>
-          {subtitle}
-        </Text>
+        <View style={styles.subtitleRow}>
+          {subtitleIcon}
+          <Text numberOfLines={1} style={styles.subtitle}>
+            {subtitle}
+          </Text>
+        </View>
       )}
     </View>
     {actions.slice(0, 2).map(action => {
@@ -125,7 +131,13 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: theme.colors.ink,
   },
+  subtitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   subtitle: {
+    flexShrink: 1,
     ...theme.type.caption,
     color: theme.colors.muted,
   },
