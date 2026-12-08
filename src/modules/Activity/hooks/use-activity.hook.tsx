@@ -2,6 +2,7 @@ import {createContext, useContext} from 'react';
 import React from 'react';
 import {ActivityResponseDTO, AlternativeKey} from '../../../models/course';
 import api from '../../../services/api';
+import {feedback} from '../../../hooks/useFeedback';
 import {Select} from '../../../models/select';
 import {
   Alternatives,
@@ -90,6 +91,7 @@ const ActivityProvider: React.FC<ActivityProviderProps> = ({children}) => {
     });
     console.log('RESPONSE  ==>', apiResponse.data);
     setUserActivity(apiResponse.data);
+    feedback(apiResponse.data?.correct ? 'correct' : 'wrong');
   };
 
   const extractAlternatives = (source: Alternatives) => {

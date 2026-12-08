@@ -10,6 +10,7 @@ import NetInfo from '@react-native-community/netinfo';
 import jwtDecode from 'jwt-decode';
 import uuid from 'react-native-uuid';
 
+import {feedback} from '../../../hooks/useFeedback';
 import {Message, MessageStatus, MessageType} from '../../../models/message';
 import {useAuthProvider} from '../../Auth/hooks/use-auth';
 import {
@@ -325,6 +326,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
           updateQueue(queue.current.filter(item => item.id !== question.id));
           if (conversation.current === id) {
             setStatus(question.id, MessageStatus.Sended);
+            feedback('messageReceived');
             setQuickReplies(reply.quickReplies);
             if (reply.topic) {
               setTopic(current => current || reply.topic);
@@ -384,6 +386,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         question.id,
       ),
     ]);
+    feedback('messageSent');
     setCurrentMessage('');
     setQuickReplies([]);
     setSuggestedSubject('');

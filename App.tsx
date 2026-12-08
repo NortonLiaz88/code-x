@@ -14,6 +14,9 @@ import {RoutesSystem} from './src/routes';
 import {DefaultTheme, PaperProvider} from 'react-native-paper';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import AppToast from './src/components/AppToast';
+import {registerHaptics} from './src/services/feedback/haptics';
+
+registerHaptics();
 
 const theme = {
   ...DefaultTheme,
