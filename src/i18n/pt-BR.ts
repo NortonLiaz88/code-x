@@ -51,13 +51,21 @@ const ptBR = {
     start: 'Começar',
     haveAccount: 'Já tenho uma conta',
     testLogin: 'Entrar como aluno de teste',
+    // Marks the test sign-in, which only dev and beta builds show.
+    beta: 'BETA',
   },
   login: {
-    title: 'Olá, seja bem vindo de volta 👋',
+    // No emoji and no gendered word, so it fits every student.
+    title: 'Que bom te ver de novo',
+    subtitle: 'Entre com seu e-mail e sua senha.',
+    submit: 'Entrar',
+    noAccount: 'Ainda não tem conta?',
+    createAccount: 'Criar conta',
     forgotPassword: 'Esqueci minha senha',
     invalidCredentials: 'Credenciais inválidas',
   },
   signUp: {
+    step: 'Passo {{step}} de {{total}}',
     username: 'Nome de usuário',
     phone: 'Celular (opcional)',
     consent: 'Li e aceito a política de privacidade',

@@ -4,13 +4,18 @@ import {useNavigation} from '@react-navigation/native';
 import {Controller} from 'react-hook-form';
 import {Checkbox} from 'react-native-paper';
 
-import ProgressBar from '../../components/ProgressBar';
+import StepProgress from '../../components/StepProgress';
 import Interview from '../../components/Interview';
 import DefaultInput from '../../components/DefaultInput';
 import DefaultButton from '../../components/DefaultButton';
-import {SelectButton, SelectText} from '../../components/Select/styles';
+import {
+  SelectButton,
+  SelectMark,
+  SelectMarkFill,
+  SelectText,
+} from '../../components/Select/styles';
 import {useSignUp} from '../../modules/SignUp/hooks/use-sign-up';
-import {MOTIVATION_MAX, SignUpField} from '../../modules/SignUp/steps';
+import {MOTIVATION_MAX, SignUpField, STEPS} from '../../modules/SignUp/steps';
 import {
   ButtonWrapper,
   Consent,
@@ -51,8 +56,7 @@ const ACCOUNT_INPUTS: {
 
 export default function SignUp() {
   const {goBack, navigate} = useNavigation();
-  const {form, step, stepIndex, progress, isLast, sending, next, back} =
-    useSignUp();
+  const {form, step, stepIndex, isLast, sending, next, back} = useSignUp();
   // Which way the student is going, for the step's slide.
   const lastIndex = useRef(stepIndex);
   const direction: 1 | -1 = stepIndex >= lastIndex.current ? 1 : -1;
@@ -167,6 +171,13 @@ export default function SignUp() {
                           checked: chosen.includes(option.value),
                         }}
                         onPress={() => toggle(option.value)}>
+                        <SelectMark
+                          active={chosen.includes(option.value)}
+                          square={step.multiple}>
+                          {chosen.includes(option.value) && (
+                            <SelectMarkFill square={step.multiple} />
+                          )}
+                        </SelectMark>
                         <SelectText>{option.label}</SelectText>
                       </SelectButton>
                     ))}
@@ -210,7 +221,11 @@ export default function SignUp() {
 
   return (
     <Wrapper behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ProgressBar onGoBack={onGoBack} progress={progress} />
+      <StepProgress
+        step={stepIndex + 1}
+        total={STEPS.length}
+        onGoBack={onGoBack}
+      />
       <Content keyboardShouldPersistTaps="handled">
         <StepSlide key={stepIndex} direction={direction}>
           <Interview text={step.question} />
@@ -231,5 +246,10 @@ export default function SignUp() {
 }
 
 const styles = StyleSheet.create({
-  consentLabel: {textAlign: 'left', color: '#212121'},
+  consentLabel: {
+    textAlign: 'left',
+    color: theme.colors.ink,
+    fontFamily: theme.fonts.bold,
+    fontSize: 15,
+  },
 });

@@ -1,22 +1,22 @@
 import React from 'react';
 
-import Bubble from '../Bubble';
 import Logi from '../Logi';
-import {InterviewImageWrapper, InterviewWrapper} from './styles';
+import {InterviewQuestion, InterviewWrapper} from './styles';
 
 interface Props {
   text: string;
 }
 
+/**
+ * A sign-up question: small Logi beside it, the question as the screen's
+ * heading. The question gets the room; Logi stays small.
+ */
 export default function Interview({text}: Props) {
   return (
     <InterviewWrapper>
-      <InterviewImageWrapper>
-        {/* Decoration: the bubble beside it carries the words. */}
-        <Logi size={112} />
-      </InterviewImageWrapper>
-
-      <Bubble text={text} />
+      {/* Decoration: the question is what screen readers need. */}
+      <Logi size={44} />
+      <InterviewQuestion accessibilityRole="header">{text}</InterviewQuestion>
     </InterviewWrapper>
   );
 }

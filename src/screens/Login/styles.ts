@@ -1,72 +1,69 @@
-import {getStatusBarHeight} from 'react-native-iphone-x-helper';
-import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
 
+// Shared by sign-in and the two password reset screens.
 export const Container = styled.View`
-  background-color: #fff;
-  justify-content: space-between;
-  height: 100%;
-  padding: 16px 0px;
+  flex: 1;
+  background-color: ${theme.colors.surface};
+  padding-bottom: 28px;
 `;
 
-export const Header = styled.View`
-  margin-top: ${getStatusBarHeight() + 31}px;
-  width: 100%;
-
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-
-  padding: 0 12px;
-`;
-
-export const Steps = styled.View`
-  flex-direction: row;
-  align-items: center;
-`;
-
-export const TitleWrapper = styled.View`
-  padding: 0 24px;
-  margin-top: 48px;
+export const Intro = styled.View`
+  gap: 12px;
+  padding: 16px 20px 0;
 `;
 
 export const Title = styled.Text`
-  color: #212121;
-  font-family: ${theme.fonts.bold};
-  font-size: ${RFValue(28)}px;
-  padding: 16px;
-
-  margin-bottom: 16px;
+  font-family: ${theme.fonts.extraBold};
+  font-size: 28px;
+  line-height: 34px;
+  color: ${theme.colors.ink};
+  padding: 8px 20px 0;
 `;
 
-export const SubTitle = styled.Text`
-  color: #212121;
-  font-family: ${theme.fonts.bold};
-  font-size: ${RFValue(15)}px;
-  line-height: ${RFValue(25)}px;
+export const Subtitle = styled.Text`
+  font-family: ${theme.fonts.regular};
+  font-size: 16px;
+  line-height: 24px;
+  color: ${theme.colors.text};
 `;
 
 export const Form = styled.View`
   width: 100%;
-  margin-top: 64px;
-  margin-bottom: 16px;
-  padding: 0 24px;
+  margin-top: 28px;
+  padding: 0 20px;
 `;
 
-export const FormSection = styled.Text`
-  color: #212121;
+export const ForgotLink = styled.TouchableOpacity`
+  align-self: flex-end;
+  min-height: 44px;
+  justify-content: center;
+  margin-top: -8px;
+`;
+
+export const LinkText = styled.Text`
   font-family: ${theme.fonts.bold};
-  font-size: 20px;
-  line-height: 22px;
-`;
-
-export const InputsWrapper = styled.View`
-  margin-top: 24px;
+  font-size: 15px;
+  color: ${theme.colors.primary};
 `;
 
 export const Footer = styled.View`
-  padding: 0 24px;
-  /* background: tomato; */
+  flex: 1;
   justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 20px 0;
+`;
+
+export const SignUpRow = styled.View`
+  min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+`;
+
+export const SignUpText = styled.Text`
+  font-family: ${theme.fonts.regular};
+  font-size: 15px;
+  color: ${theme.colors.text};
 `;
