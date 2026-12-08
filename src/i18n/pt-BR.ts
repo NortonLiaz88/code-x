@@ -263,6 +263,7 @@ const ptBR = {
     animations: 'Animações',
     animationsHint: 'Movimentos suaves nas telas e no chat.',
     switchFailed: 'Não deu para salvar. A opção voltou como estava.',
+    switchesSaveOnTap: 'Cada opção é salva assim que você toca nela.',
   },
 };
 
