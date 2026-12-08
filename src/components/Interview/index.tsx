@@ -1,8 +1,7 @@
-/* eslint-disable react-native/no-inline-styles */
 import React from 'react';
-import {Image} from 'react-native';
 
 import Bubble from '../Bubble';
+import Logi from '../Logi';
 import {InterviewImageWrapper, InterviewWrapper} from './styles';
 
 interface Props {
@@ -13,10 +12,8 @@ export default function Interview({text}: Props) {
   return (
     <InterviewWrapper>
       <InterviewImageWrapper>
-        <Image
-          style={{flex: 1, aspectRatio: 1.5, resizeMode: 'contain'}}
-          source={require('../../assets/images/logo/logo.png')}
-        />
+        {/* Decoration: the bubble beside it carries the words. */}
+        <Logi size={112} />
       </InterviewImageWrapper>
 
       <Bubble text={text} />

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Image, StyleSheet, TouchableOpacity} from 'react-native';
+import {TouchableOpacity} from 'react-native';
 import {Clock, MessageAdd} from 'iconsax-react-native';
 
 import {
@@ -11,6 +11,7 @@ import {
   HeaderWrapper,
 } from '../../../../screens/Chat/styles';
 import {t} from '../../../../i18n';
+import Logi from '../../../../components/Logi';
 
 interface Props {
   topic: string;
@@ -29,10 +30,8 @@ export const ChatHeader = React.memo(
   ({topic, subtitle, newDisabled, onHistory, onNewConversation}: Props) => (
     <HeaderWrapper>
       <AvatarWrapper>
-        <Image
-          style={styles.avatar}
-          source={require('../../../../assets/images/chat/avatar.png')}
-        />
+        {/* Decoration: the title already says who is talking. */}
+        <Logi size={32} />
       </AvatarWrapper>
       <HeaderText>
         <HeaderTitle numberOfLines={1}>{topic || t('chat.title')}</HeaderTitle>
@@ -58,7 +57,3 @@ export const ChatHeader = React.memo(
     </HeaderWrapper>
   ),
 );
-
-const styles = StyleSheet.create({
-  avatar: {flex: 1, resizeMode: 'center', borderRadius: 32},
-});

@@ -1,17 +1,17 @@
 import React from 'react';
 import {
   DetailsWrapper,
+  Initial,
   ProfileImageWrapper,
   Since,
   Username,
   UsernameWrapper,
 } from './styles';
-import {Image, StyleSheet} from 'react-native';
-import {widthPercentageToDP} from 'react-native-responsive-screen';
 import {useAccount} from '../../hooks/account';
 import {format} from 'date-fns';
 import {ptBR} from 'date-fns/locale';
 import {t} from '../../../../i18n';
+import {initialOf} from '../../../../utils/initial';
 
 export interface DetailsProps {
   username: string;
@@ -23,11 +23,11 @@ export const DetailsComponent: React.FC = () => {
 
   return (
     <DetailsWrapper>
-      <ProfileImageWrapper>
-        <Image
-          style={styles.photo}
-          source={require('../../../../assets/images/account/placeholder.png')}
-        />
+      {/* The student's initial, not the tutor: this card is about them. */}
+      <ProfileImageWrapper
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants">
+        <Initial>{initialOf(profile?.username)}</Initial>
       </ProfileImageWrapper>
       <UsernameWrapper>
         <Username>{profile?.username}</Username>
@@ -44,12 +44,3 @@ export const DetailsComponent: React.FC = () => {
     </DetailsWrapper>
   );
 };
-
-const styles = StyleSheet.create({
-  photo: {
-    flex: 1,
-    width: widthPercentageToDP(20),
-    height: widthPercentageToDP(20),
-    borderRadius: widthPercentageToDP(20),
-  },
-});

@@ -1,8 +1,7 @@
-/* eslint-disable react-native/no-inline-styles */
 /* eslint-disable react/self-closing-comp */
 import React from 'react';
 import {Container, LogoImageWrapper, TopicWrapper} from './styles';
-import {Image, StyleSheet, View} from 'react-native';
+import {StyleSheet, View} from 'react-native';
 import {ActivityResponseDTO} from '../../../../models/course';
 import {translateConcepts} from '../../../../utils/programming';
 import SvgBackground from '../../../../assets/vectors/activity/bubble.svg';
@@ -10,6 +9,7 @@ import {BubbleText} from '../../../../components/Bubble/styles';
 import {widthPercentageToDP} from 'react-native-responsive-screen';
 import {RFValue} from 'react-native-responsive-fontsize';
 import Markdown from 'react-native-markdown-display';
+import Logi from '../../../../components/Logi';
 
 interface Props {
   activity: ActivityResponseDTO;
@@ -35,10 +35,7 @@ export const Header: React.FC<Props> = ({activity}) => {
     <Container>
       <TopicWrapper>
         <LogoImageWrapper>
-          <Image
-            style={{flex: 1, aspectRatio: 1.5, resizeMode: 'contain'}}
-            source={require('../../../../assets/images/logo/logo.png')}
-          />
+          <Logi size={widthPercentageToDP(28)} />
         </LogoImageWrapper>
         <Bubble
           text={`Nosso tópico é: \n${translateConcepts(
