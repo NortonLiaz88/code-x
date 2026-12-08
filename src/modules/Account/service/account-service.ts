@@ -68,3 +68,25 @@ export const saveAccount = async (form: IEditAccount): Promise<void> => {
     throw formError(err);
   }
 };
+
+/** The Account switches that save as soon as they are tapped. */
+export type AccountSwitch = 'soundEffects' | 'hapticFeedback' | 'animations';
+
+// Account form switch -> API field.
+const SWITCH_FIELDS: Record<AccountSwitch, string> = {
+  soundEffects: 'soundEffects',
+  hapticFeedback: 'vibration',
+  animations: 'chatAnimation',
+};
+
+/** Saves one switch on its own, without the password or other fields. */
+export const saveSwitch = async (
+  name: AccountSwitch,
+  value: boolean,
+): Promise<void> => {
+  try {
+    await api.patch('/profile/me', {[SWITCH_FIELDS[name]]: value});
+  } catch (err) {
+    throw formError(err);
+  }
+};

@@ -11,7 +11,11 @@ import {t} from '../../../i18n';
 import Toast from 'react-native-toast-message';
 import {BaseFormError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
-import {saveAccount} from '../service/account-service';
+import {
+  AccountSwitch,
+  saveAccount,
+  saveSwitch,
+} from '../service/account-service';
 
 // An empty password field means "keep the current password".
 const emptyToUndefined = (value?: string) => value || undefined;
@@ -29,6 +33,11 @@ interface AccountContextData {
   fetchProfile: () => Promise<void>;
   /** Saves the form; false when something needs fixing first. */
   handleEditAccount: () => Promise<boolean>;
+  /**
+   * Flips a switch and saves it right away. A failed save flips it back
+   * and says so.
+   */
+  toggleSwitch: (name: AccountSwitch, value: boolean) => Promise<void>;
 
   errors: FieldErrors<IEditAccount>;
   control: Control<IEditAccount, any>;
@@ -58,21 +67,17 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
       .min(6, t('validation.passwordMin'))
       .max(32, t('validation.passwordMax'))
       .matches(/[0-9]/, t('validation.passwordNumber')),
-    currentPassword: yup
-      .string()
-      .when('newPassword', {
-        is: (value?: string) => !!value,
-        then: rule => rule.required(t('validation.required')),
-      }),
-    passwordConfirmation: yup
-      .string()
-      .when('newPassword', {
-        is: (value?: string) => !!value,
-        then: rule =>
-          rule
-            .required(t('validation.repeatPassword'))
-            .oneOf([yup.ref('newPassword')], t('validation.passwordsDiffer')),
-      }),
+    currentPassword: yup.string().when('newPassword', {
+      is: (value?: string) => !!value,
+      then: rule => rule.required(t('validation.required')),
+    }),
+    passwordConfirmation: yup.string().when('newPassword', {
+      is: (value?: string) => !!value,
+      then: rule =>
+        rule
+          .required(t('validation.repeatPassword'))
+          .oneOf([yup.ref('newPassword')], t('validation.passwordsDiffer')),
+    }),
 
     soundEffects: yup.boolean().default(true).required(),
     hapticFeedback: yup.boolean().default(true).required(),
@@ -84,6 +89,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: {errors, isValid},
     reset,
   } = useForm<IEditAccount>({
@@ -91,6 +97,26 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
     mode: 'onChange',
     reValidateMode: 'onChange',
     criteriaMode: 'all',
+  });
+
+  // The switches as the server last saved them, to flip back to.
+  const confirmed = React.useRef<Record<AccountSwitch, boolean>>({
+    soundEffects: true,
+    hapticFeedback: true,
+    animations: true,
+  });
+  // Saves of one switch go out one after another, so the server ends up
+  // with the last tap and `confirmed` knows what it holds.
+  const saves = React.useRef<Record<AccountSwitch, Promise<void>>>({
+    soundEffects: Promise.resolve(),
+    hapticFeedback: Promise.resolve(),
+    animations: Promise.resolve(),
+  });
+  // The latest tap on each switch; an older save must not undo it.
+  const taps = React.useRef<Record<AccountSwitch, number>>({
+    soundEffects: 0,
+    hapticFeedback: 0,
+    animations: 0,
   });
 
   // Stable, so screens can list it as an effect dependency.
@@ -110,6 +136,14 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         newPassword: '',
         passwordConfirmation: '',
       });
+      const preference = response.data?.userPreference;
+      confirmed.current = {
+        soundEffects:
+          preference?.soundEffects ?? confirmed.current.soundEffects,
+        hapticFeedback:
+          preference?.vibration ?? confirmed.current.hapticFeedback,
+        animations: preference?.chatAnimation ?? confirmed.current.animations,
+      };
       setAnimationsPreference(response.data?.userPreference?.chatAnimation);
       setFeedbackPreferences({
         soundEffects: response.data?.userPreference?.soundEffects,
@@ -131,6 +165,11 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
             await saveAccount(form);
             setAnimationsPreference(form.animations);
             setFeedbackPreferences(form);
+            confirmed.current = {
+              soundEffects: form.soundEffects,
+              hapticFeedback: form.hapticFeedback,
+              animations: form.animations,
+            };
             Toast.show({
               type: 'customSuccess',
               text1: t('account.saved'),
@@ -165,11 +204,48 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
       )();
     });
 
+  const toggleSwitch = async (name: AccountSwitch, value: boolean) => {
+    const tap = ++taps.current[name];
+    const apply = (on: boolean) => {
+      setValue(name, on);
+      if (name === 'animations') {
+        setAnimationsPreference(on);
+      } else {
+        setFeedbackPreferences({[name]: on});
+      }
+    };
+
+    // The switch and its effect change at once; the save follows.
+    apply(value);
+    const save = saves.current[name].then(() => saveSwitch(name, value));
+    saves.current[name] = save.catch(() => {});
+    try {
+      await save;
+      confirmed.current[name] = value;
+    } catch (err) {
+      // Only the latest tap flips back, to what the server last saved.
+      if (tap !== taps.current[name]) {
+        return;
+      }
+      apply(confirmed.current[name]);
+      Toast.show({
+        type: 'customError',
+        text1:
+          err instanceof ConnectionError
+            ? t('common.noConnection')
+            : t('common.error'),
+        text2: t('account.switchFailed'),
+        visibilityTime: 3500,
+      });
+    }
+  };
+
   return (
     <AccountContext.Provider
       value={{
         fetchProfile,
         handleEditAccount,
+        toggleSwitch,
         profile,
         loading,
 

@@ -253,8 +253,12 @@ const ptBR = {
     checkFields: 'Confira os campos',
     accessibility: 'Acessibilidade',
     soundEffects: 'Efeitos sonoros',
+    soundEffectsHint: 'Sons baixos em mensagens e respostas.',
     haptics: 'Resposta tátil',
+    hapticsHint: 'Vibração leve em mensagens e respostas.',
     animations: 'Animações',
+    animationsHint: 'Movimentos suaves nas telas e no chat.',
+    switchFailed: 'Não deu para salvar. A opção voltou como estava.',
   },
 };
 
