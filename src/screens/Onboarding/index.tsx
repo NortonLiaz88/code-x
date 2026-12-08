@@ -15,9 +15,8 @@ import {
   TitleWrapper,
   Wrapper,
 } from './styles';
-import {Image} from 'react-native';
 import {t} from '../../i18n';
-// import image  from '../../assets/images/logo/logo.png'
+import Logi from '../../components/Logi';
 
 export default function Onboarding() {
   const {navigate} = useNavigation();
@@ -27,10 +26,7 @@ export default function Onboarding() {
     <Wrapper>
       <Bubble text={t('onboarding.greeting')} />
       <LogoImageWrapper>
-        <Image
-          style={{flex: 1, aspectRatio: 1.5, resizeMode: 'contain'}}
-          source={require('../../assets/images/logo/logo.png')}
-        />
+        <Logi size={200} accessibilityLabel={t('logi.label')} />
       </LogoImageWrapper>
       <TitleWrapper>
         <Title>{t('onboarding.title')}</Title>

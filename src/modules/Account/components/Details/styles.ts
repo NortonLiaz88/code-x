@@ -16,6 +16,13 @@ export const ProfileImageWrapper = styled.View`
   border-radius: ${widthPercentageToDP(20)}px;
   justify-content: center;
   align-items: center;
+  background-color: ${theme.colors.tint};
+`;
+
+export const Initial = styled.Text`
+  font-family: ${theme.fonts.extraBold};
+  font-size: ${RFValue(30)}px;
+  color: ${theme.colors.primary};
 `;
 
 export const UsernameWrapper = styled.View`

@@ -37,9 +37,13 @@ const ptBR = {
     chat: 'Tutor',
     account: 'Conta',
   },
+  // Logi is the tutor mascot; the app itself stays CodeX.
+  logi: {
+    label: 'Logi, o tutor do CodeX',
+    gladLabel: 'Logi, o tutor do CodeX, sorrindo',
+  },
   onboarding: {
-    // The mascot's name is still a placeholder.
-    greeting: 'Olá! Me chamo X!',
+    greeting: 'Olá! Eu sou o Logi.',
     title: 'CodeX',
     subtitle: 'Aprenda a programar, no seu ritmo e aonde quiser.',
     start: 'Começar',
