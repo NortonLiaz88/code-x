@@ -47,6 +47,21 @@ export function setAnimationsPreference(enabled: boolean | undefined) {
 }
 
 /**
+ * Resolves once the saved Animations switch and the system Reduce motion
+ * setting have both been read, with whether motion is reduced. For things
+ * that run once at start-up, before any screen has asked.
+ */
+export async function motionReady(): Promise<boolean> {
+  await loadStored();
+  try {
+    systemReduced = await AccessibilityInfo.isReduceMotionEnabled();
+  } catch {
+    // Keep the last known setting.
+  }
+  return isReduced();
+}
+
+/**
  * The motion values to animate with. With the system Reduce motion setting
  * on, or the Animations switch in Account off, durations and offsets are
  * zero, so every change is instant.

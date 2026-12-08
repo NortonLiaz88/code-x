@@ -17,6 +17,8 @@ import AppToast from './src/components/AppToast';
 import {registerHaptics} from './src/services/feedback/haptics';
 import {registerSound} from './src/services/feedback/sound';
 import tokens from './src/styles/theme';
+import {StartupSplash} from './src/components/StartupSplash';
+import {useAuthProvider} from './src/modules/Auth/hooks/use-auth';
 
 registerHaptics();
 registerSound();
@@ -37,6 +39,13 @@ const paperTheme = {
   },
 };
 
+// Over the whole window (edge to edge), like Android's start-up screen,
+// until the saved session is known.
+function Splash() {
+  const {restoring} = useAuthProvider();
+  return <StartupSplash ready={!restoring} />;
+}
+
 function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
@@ -53,6 +62,7 @@ function App(): React.JSX.Element {
               <RoutesSystem />
             </GestureHandlerRootView>
           </SafeAreaView>
+          <Splash />
           <AppToast />
         </AppProvider>
       </PaperProvider>
