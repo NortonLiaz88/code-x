@@ -5,11 +5,11 @@ export const LoadingWrapper = styled.View`
   flex-direction: row;
   align-items: center;
   column-gap: 8px;
-  padding: 8px 16px;
+  padding: 4px 16px 12px;
 `;
 
 export const LoadingText = styled.Text`
   font-family: ${theme.fonts.regular};
   font-size: 14px;
-  color: #616161;
+  color: ${theme.colors.muted};
 `;

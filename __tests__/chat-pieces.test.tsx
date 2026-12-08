@@ -1,0 +1,105 @@
+import React from 'react';
+import renderer, {act} from 'react-test-renderer';
+import {StyleSheet, Text} from 'react-native';
+import {describe, expect, it, jest} from '@jest/globals';
+
+jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
+jest.mock('../src/modules/Chat/hooks/useMessage', () => ({
+  STUDENT_ID: 'student',
+}));
+jest.mock('../src/modules/Chat/components/RichText', () => {
+  const {Text: RNText} = require('react-native');
+  return {RichText: ({text}: {text: string}) => <RNText>{text}</RNText>};
+});
+
+import {TextMessageComponent} from '../src/modules/Chat/components/TextMessage';
+import {QuickReplies} from '../src/modules/Chat/components/QuickReplies';
+import {Logi} from '../src/components/Logi';
+import {Message, MessageStatus, MessageType} from '../src/models/message';
+
+const message = (author: string, status?: MessageStatus): Message => ({
+  id: '1',
+  text: 'Use um for com range.',
+  type: MessageType.Text,
+  author: {id: author},
+  status,
+});
+
+const render = (element: React.ReactElement) => {
+  let tree!: renderer.ReactTestRenderer;
+  act(() => {
+    tree = renderer.create(element);
+  });
+  return tree;
+};
+
+describe('TextMessage', () => {
+  it('puts Logi beside the tutor, hidden from screen readers', () => {
+    const tree = render(
+      <TextMessageComponent item={message('tutor')} onResend={jest.fn()} />,
+    );
+    const logi = tree.root.findAllByType(Logi);
+    expect(logi).toHaveLength(1);
+    expect(logi[0].props.accessibilityLabel).toBeUndefined();
+  });
+
+  it('shows no Logi beside the student', () => {
+    const tree = render(
+      <TextMessageComponent item={message('student')} onResend={jest.fn()} />,
+    );
+    expect(tree.root.findAllByType(Logi)).toHaveLength(0);
+  });
+
+  it('offers a named resend button when sending failed', () => {
+    const onResend = jest.fn();
+    const item = message('student', MessageStatus.Failed);
+    const tree = render(
+      <TextMessageComponent item={item} onResend={onResend} />,
+    );
+    const resend = tree.root.findAll(
+      n =>
+        n.props.accessibilityLabel === 'Enviar de novo' &&
+        typeof n.props.onPress === 'function',
+    )[0];
+    expect(resend.props.accessibilityRole).toBe('button');
+    act(() => resend.props.onPress());
+    expect(onResend).toHaveBeenCalledWith(item);
+  });
+});
+
+describe('QuickReplies', () => {
+  it('draws one named chip per reply, each big enough to tap', () => {
+    const onSelect = jest.fn();
+    const tree = render(
+      <QuickReplies
+        replies={['Entendi', 'Mostre outro exemplo']}
+        onSelect={onSelect}
+      />,
+    );
+    const chips = tree.root.findAll(
+      n =>
+        n.props.accessibilityRole === 'button' &&
+        typeof n.props.onPress === 'function',
+    );
+    const names = Array.from(
+      new Set(chips.map(c => c.props.accessibilityLabel)),
+    );
+    expect(names).toEqual(['Entendi', 'Mostre outro exemplo']);
+    // The styled chip's inner element carries the drawn style.
+    const drawn = chips.find(c => c.props.style)!;
+    const style = StyleSheet.flatten(drawn.props.style);
+    expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    act(() => chips[0].props.onPress());
+    expect(onSelect).toHaveBeenCalledWith('Entendi');
+    const labels = tree.root.findAllByType(Text).map(n => n.props.children);
+    expect(Array.from(new Set(labels))).toEqual([
+      'Entendi',
+      'Mostre outro exemplo',
+    ]);
+  });
+
+  it('draws nothing without replies', () => {
+    const tree = render(<QuickReplies replies={[]} onSelect={jest.fn()} />);
+    expect(tree.toJSON()).toBeNull();
+  });
+});

@@ -6,76 +6,62 @@ export interface TextMessageProps {
   isAuthor: boolean;
 }
 
+// The student's messages sit on the right, the tutor's on the left with
+// Logi beside them; both end at the bottom so Logi lines up with the end
+// of the answer.
 export const MessageWrapper = styled.View<TextMessageProps>`
   flex-direction: row;
-  margin-bottom: 16px;
-
-  align-items: center;
-  justify-content: center;
-
-  ${({isAuthor}) =>
-    isAuthor
-      ? css`
-          justify-content: flex-end;
-          margin-right: 16px;
-        `
-      : css`
-          padding-left: 16px;
-          justify-content: flex-start;
-        `}
-`;
-
-export const MessageLogoWrapper = styled.View`
-  justify-content: center;
-  align-items: center;
-
-  height: 60px;
-  width: 60px;
-  border-radius: 60px;
-  border: 1px solid #1ea0e7;
-
-  background: rgba(30, 160, 231, 0.27);
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 0 16px;
+  justify-content: ${({isAuthor}) => (isAuthor ? 'flex-end' : 'flex-start')};
 `;
 
 export const ResendButton = styled.TouchableOpacity`
-  padding: 8px;
-  background-color: #d7265b;
-  border-radius: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  align-items: center;
+  justify-content: center;
+  background-color: ${theme.colors.danger};
+  align-self: center;
 `;
 
+// Student: soft green with a small corner at the bottom right. Tutor:
+// white with a thin line and the small corner at the bottom left, by Logi.
 export const MessageBubbleWrapper = styled.View<
   TextMessageProps & {wide?: boolean}
 >`
-  max-width: ${({wide}) => (wide ? '88%' : '70%')};
-  ${({wide}) => (wide ? 'flex-shrink: 1;' : '')}
-  padding: 20px;
-  border-radius: 24px;
-
-  margin-left: 14px;
+  max-width: ${({wide}) => (wide ? '88%' : '75%')};
+  flex-shrink: 1;
+  padding: 12px 16px;
+  border-radius: ${theme.radii.bubble}px;
+  border-width: 1px;
   ${({isAuthor}) =>
     isAuthor
       ? css`
-          border-top-right-radius: 0px;
-          background-color: #81e299;
+          border-bottom-right-radius: 6px;
+          background-color: ${theme.colors.tint};
+          border-color: ${theme.colors.tintBorder};
         `
       : css`
-          border-top-left-radius: 0px;
-          background-color: #f2f2f7;
+          border-bottom-left-radius: 6px;
+          background-color: ${theme.colors.surface};
+          border-color: ${theme.colors.line};
         `}
 `;
 
 export const MessageText = styled.Text`
-  color: #2c2c2e;
+  color: ${theme.colors.ink};
   font-size: 16px;
-  font-style: normal;
   font-family: ${theme.fonts.regular};
-  line-height: 24px; /* 150% */
+  line-height: 24px;
 `;
 
 export const StatusText = styled.Text`
   margin-top: 4px;
-  color: #48484a;
+  color: ${theme.colors.muted};
   font-size: 13px;
   font-family: ${theme.fonts.regular};
 `;

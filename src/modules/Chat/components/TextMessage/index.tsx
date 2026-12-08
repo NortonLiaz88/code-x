@@ -11,7 +11,9 @@ import {
 import {Message, MessageStatus} from '../../../../models/message';
 import {STUDENT_ID} from '../../hooks/useMessage';
 import {RichText} from '../RichText';
+import theme from '../../../../styles/theme';
 import {t} from '../../../../i18n';
+import Logi from '../../../../components/Logi';
 
 export interface TextMessageProps {
   item: Message;
@@ -33,11 +35,14 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
 
   return (
     <MessageWrapper isAuthor={isStudent}>
+      {/* Decoration: Logi marks the tutor's side, screen readers skip it. */}
+      {!isStudent && <Logi size={28} />}
       {item?.status === MessageStatus.Failed && (
         <ResendButton
+          accessibilityRole="button"
           accessibilityLabel={t('chat.resend')}
           onPress={() => onResend(item)}>
-          <ArrowRotateRight size="18" color="#fff" variant="Outline" />
+          <ArrowRotateRight size="18" color={theme.colors.onPrimary} />
         </ResendButton>
       )}
 
