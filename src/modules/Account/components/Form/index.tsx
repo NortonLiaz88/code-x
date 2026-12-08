@@ -68,7 +68,6 @@ export const AccountForm: React.FC = () => {
           render={({field: props}) => (
             <DefaultInput
               label={t('account.username')}
-              icon="user"
               value={props.value}
               onChangeText={e => {
                 props.onChange(e);
@@ -125,6 +124,7 @@ export const AccountForm: React.FC = () => {
             <DefaultInput
               secureTextEntry
               label={t('account.newPassword')}
+              hint={t('common.passwordRule')}
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}

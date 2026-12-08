@@ -6,7 +6,7 @@ import {Checkbox} from 'react-native-paper';
 
 import ProgressBar from '../../components/ProgressBar';
 import Interview from '../../components/Interview';
-import DefaultInput, {InputIcon} from '../../components/DefaultInput';
+import DefaultInput from '../../components/DefaultInput';
 import DefaultButton from '../../components/DefaultButton';
 import {SelectButton, SelectText} from '../../components/Select/styles';
 import {useSignUp} from '../../modules/SignUp/hooks/use-sign-up';
@@ -32,16 +32,21 @@ const ACCOUNT_INPUTS: {
   label: string;
   keyboardType?: 'email-address' | 'phone-pad';
   secure?: boolean;
-  icon?: InputIcon;
+  hint?: string;
 }[] = [
-  {name: 'username', label: t('signUp.username'), icon: 'user'},
+  {name: 'username', label: t('signUp.username')},
   {name: 'email', label: t('common.email'), keyboardType: 'email-address'},
   {
     name: 'phoneNumber',
     label: t('signUp.phone'),
     keyboardType: 'phone-pad',
   },
-  {name: 'password', label: t('common.password'), secure: true},
+  {
+    name: 'password',
+    label: t('common.password'),
+    secure: true,
+    hint: t('common.passwordRule'),
+  },
 ];
 
 export default function SignUp() {
@@ -92,7 +97,7 @@ export default function SignUp() {
                     onBlur={field.onBlur}
                     keyboardType={input.keyboardType}
                     secureTextEntry={input.secure}
-                    icon={input.icon}
+                    hint={input.hint}
                     isError={!!errorOf(input.name)}
                     messageError={errorOf(input.name)}
                   />
