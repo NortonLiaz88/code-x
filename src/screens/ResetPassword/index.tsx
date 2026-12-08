@@ -105,7 +105,6 @@ export default function ResetPassword() {
             </>
           ) : (
             <>
-              <Message>{t('passwordReset.newHint')}</Message>
               {FIELDS.map(input => (
                 <Controller
                   key={input.name}
@@ -114,6 +113,11 @@ export default function ResetPassword() {
                   render={({field}) => (
                     <DefaultInput
                       label={t(input.label)}
+                      hint={
+                        input.name === 'password'
+                          ? t('common.passwordRule')
+                          : undefined
+                      }
                       secureTextEntry
                       value={field.value}
                       onChangeText={field.onChange}

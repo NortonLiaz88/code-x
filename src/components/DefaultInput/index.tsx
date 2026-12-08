@@ -1,31 +1,31 @@
 import React, {useState} from 'react';
 import {
   StyleSheet,
+  Text,
   TextInput,
   TextInputProps,
   TouchableOpacity,
   View,
 } from 'react-native';
-import {Call, Eye, EyeSlash, Lock, Sms, User} from 'iconsax-react-native';
+import {Eye, EyeSlash} from 'iconsax-react-native';
 
 import {Fade} from '../Fade';
 import {t} from '../../i18n';
 import {MessageHelper} from './styles';
 import theme from '../../styles/theme';
 
-export type InputIcon = 'user' | 'email' | 'password' | 'phone';
-
 interface DefaultInputProps extends TextInputProps {
-  /** Shown inside the field while it is empty, and read by screen readers. */
+  /**
+   * Shown above the field at all times, so a filled field still says what
+   * it is, and read by screen readers as the field's name.
+   */
   label?: string;
-  /** The icon at the start. Email, phone and password fields get theirs. */
-  icon?: InputIcon;
+  /** A short rule or tip under the field, such as the password rule. */
+  hint?: string;
   messageError?: string | undefined;
   value: any;
   isError: boolean;
 }
-
-const ICONS = {user: User, email: Sms, password: Lock, phone: Call};
 
 export const inputColors = {
   accent: theme.colors.primary,
@@ -35,39 +35,19 @@ export const inputColors = {
   hint: theme.colors.muted,
 };
 
-function iconFor({
-  icon,
-  secureTextEntry,
-  keyboardType,
-}: Pick<DefaultInputProps, 'icon' | 'secureTextEntry' | 'keyboardType'>) {
-  if (icon) {
-    return icon;
-  }
-  if (secureTextEntry) {
-    return 'password';
-  }
-  if (keyboardType === 'email-address') {
-    return 'email';
-  }
-  if (keyboardType === 'phone-pad') {
-    return 'phone';
-  }
-  return undefined;
-}
-
 /**
- * A filled field with its icon at the start: grey while waiting, green
- * while typing, red with a message under it when something is wrong.
- * Password fields get a button to show what was typed.
+ * A labelled field: the label above, a soft grey box, and one line under
+ * it for the hint, which the error replaces while something is wrong. The
+ * box turns green while typing and red with an error. Password fields get
+ * a button to show what was typed.
  */
 const DefaultInput: React.FC<DefaultInputProps> = ({
   label,
-  icon,
+  hint,
   isError,
   messageError,
   value,
   secureTextEntry,
-  keyboardType,
   multiline,
   placeholder,
   style,
@@ -78,20 +58,20 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
   const [focus, setFocus] = useState(false);
   const [revealed, setRevealed] = useState(false);
 
-  const filled = value !== undefined && value !== null && `${value}` !== '';
-  const color = isError
-    ? inputColors.error
-    : focus
-    ? inputColors.accent
-    : filled
-    ? inputColors.text
-    : inputColors.hint;
-  const Icon = ICONS[iconFor({icon, secureTextEntry, keyboardType}) ?? 'user'];
-  const hasIcon = !!iconFor({icon, secureTextEntry, keyboardType});
+  const showError = isError && !!messageError;
   const RevealIcon = revealed ? Eye : EyeSlash;
 
   return (
     <View style={styles.wrapper}>
+      {!!label && (
+        // The field already carries the label for screen readers.
+        <Text
+          style={styles.label}
+          importantForAccessibility="no"
+          accessibilityElementsHidden>
+          {label}
+        </Text>
+      )}
       <View
         style={[
           styles.field,
@@ -99,19 +79,17 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
           focus && styles.focused,
           isError && styles.error,
         ]}>
-        {hasIcon && (
-          <Icon color={color} size={20} variant="Bold" style={styles.icon} />
-        )}
         <TextInput
           style={[styles.input, multiline && styles.inputMultiline, style]}
           value={value}
-          placeholder={placeholder ?? label}
+          placeholder={placeholder}
           placeholderTextColor={inputColors.hint}
           accessibilityLabel={label ?? placeholder}
+          // Read after the name: the error while there is one, else the hint.
+          accessibilityHint={showError ? messageError : hint}
           selectionColor={inputColors.accent}
           cursorColor={inputColors.accent}
           autoCapitalize="none"
-          keyboardType={keyboardType}
           multiline={multiline}
           textAlignVertical={multiline ? 'top' : 'center'}
           secureTextEntry={secureTextEntry && !revealed}
@@ -133,12 +111,18 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
             }
             hitSlop={12}
             onPress={() => setRevealed(shown => !shown)}>
-            <RevealIcon color={color} size={20} variant="Bold" />
+            <RevealIcon
+              color={isError ? inputColors.error : inputColors.hint}
+              size={20}
+            />
           </TouchableOpacity>
         )}
       </View>
-      <Fade visible={isError && !!messageError}>
-        <MessageHelper isError>{messageError}</MessageHelper>
+      {!!hint && !showError && <MessageHelper>{hint}</MessageHelper>}
+      <Fade visible={showError}>
+        <MessageHelper isError accessibilityLiveRegion="polite">
+          {messageError}
+        </MessageHelper>
       </Fade>
     </View>
   );
@@ -148,40 +132,48 @@ export default DefaultInput;
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginBottom: 16,
+    marginBottom: theme.spacing.l,
+  },
+  label: {
+    ...theme.type.label,
+    color: theme.colors.ink,
+    marginBottom: 6,
   },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 56,
-    paddingHorizontal: 20,
-    borderRadius: 16,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    borderRadius: theme.radii.field,
     borderWidth: 1,
-    borderColor: 'transparent',
+    borderColor: theme.colors.lineStrong,
     backgroundColor: inputColors.fill,
   },
   multiline: {
     alignItems: 'flex-start',
     minHeight: 140,
-    paddingVertical: 16,
+    paddingVertical: theme.spacing.m,
   },
+  // Thicker borders on focus and error, so the state shows by more than
+  // colour. Padding shrinks by the extra width so the text does not move.
   focused: {
+    borderWidth: 2,
+    paddingHorizontal: 13,
     borderColor: inputColors.accent,
-    backgroundColor: 'rgba(96, 183, 97, 0.08)',
+    backgroundColor: theme.colors.surface,
   },
   error: {
+    borderWidth: 2,
+    paddingHorizontal: 13,
     borderColor: inputColors.error,
-    backgroundColor: 'rgba(231, 30, 66, 0.08)',
-  },
-  icon: {
-    marginRight: 12,
+    backgroundColor: theme.colors.surface,
   },
   input: {
     flex: 1,
     paddingVertical: 0,
     color: inputColors.text,
-    fontFamily: theme.fonts.semiBold,
-    fontSize: 14,
+    fontFamily: theme.fonts.regular,
+    fontSize: 16,
   },
   inputMultiline: {
     minHeight: 108,

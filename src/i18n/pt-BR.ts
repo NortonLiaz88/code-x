@@ -8,6 +8,8 @@ const ptBR = {
     tryAgain: 'Tentar de novo',
     showPassword: 'Mostrar senha',
     hidePassword: 'Esconder senha',
+    // Under every field where a new password is chosen.
+    passwordRule: 'Pelo menos 6 caracteres e um número.',
     error: 'Erro',
     noConnection: 'Sem conexão',
     connectionError: 'Erro de conexão com servidor',
@@ -70,8 +72,7 @@ const ptBR = {
     checkData: 'Confira os dados',
     checkDataMessage: 'Alguns campos precisam de ajuste.',
     questions: {
-      account:
-        'Vamos criar sua conta. A senha precisa de pelo menos 6 caracteres e um número.',
+      account: 'Vamos criar sua conta.',
       language: 'Qual linguagem de programação você quer aprender?',
       knowledge: 'Quanto você já sabe de programação?',
       interests: 'Quais tópicos te interessam? Pode escolher mais de um.',
@@ -103,7 +104,6 @@ const ptBR = {
     checkEmail: 'Confira o email',
     checkPassword: 'Confira a senha',
     newTitle: 'Crie uma nova senha',
-    newHint: 'Use pelo menos 6 caracteres e um número.',
     newPassword: 'Nova senha',
     repeatPassword: 'Repita a nova senha',
     save: 'Salvar nova senha',
