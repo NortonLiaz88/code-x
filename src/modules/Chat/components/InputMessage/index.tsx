@@ -1,8 +1,7 @@
 import React from 'react';
-import {Pressable} from 'react-native';
-import {Send} from 'iconsax-react-native';
+import {ArrowRight} from 'iconsax-react-native';
 
-import {InputMessageWrapper, InputTextMessage} from './styles';
+import {InputMessageWrapper, InputTextMessage, SendButton} from './styles';
 import {t} from '../../../../i18n';
 import theme from '../../../../styles/theme';
 
@@ -31,17 +30,31 @@ export const InputMessage: React.FC<Props> = ({
         onChangeText={value => handleMessageChange(value)}
         onSubmitEditing={() => canSend && handleAddNewMessage()}
         placeholder={t('chat.placeholder')}
-        placeholderTextColor={'#757575'}
+        placeholderTextColor={theme.colors.muted}
+        accessibilityLabel={t('chat.placeholder')}
+        cursorColor={theme.colors.primary}
+        selectionColor={theme.colors.primary}
+        multiline={false}
       />
 
-      <Pressable
+      {/* Filled green when there is something to send, grey before. */}
+      <SendButton
         accessibilityRole="button"
         accessibilityLabel={t('chat.send')}
+        accessibilityState={{disabled: !canSend}}
         onPress={handleAddNewMessage}
-        disabled={!canSend}>
+        disabled={!canSend}
+        style={{
+          backgroundColor: canSend
+            ? theme.colors.primary
+            : theme.colors.disabled,
+        }}>
         {/* Without `size` the icon has no dimensions and fills its parent. */}
-        <Send color={canSend ? theme.colors.primary : '#BDBDBD'} size={32} />
-      </Pressable>
+        <ArrowRight
+          color={canSend ? theme.colors.onPrimary : theme.colors.muted}
+          size={22}
+        />
+      </SendButton>
     </InputMessageWrapper>
   );
 };

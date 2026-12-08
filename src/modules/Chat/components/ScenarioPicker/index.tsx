@@ -3,12 +3,19 @@ import {Award, Book1, Code1, Routing, Warning2} from 'iconsax-react-native';
 
 import {t} from '../../../../i18n';
 import {PICKABLE_SCENARIOS, TutorScenario} from '../../models/chat';
-import {Choice, ChoiceText, PickerTitle, PickerWrapper} from './styles';
+import {
+  Choice,
+  ChoiceIcon,
+  ChoiceText,
+  PickerTitle,
+  PickerWrapper,
+} from './styles';
+import theme from '../../../../styles/theme';
 
 type Pickable = (typeof PICKABLE_SCENARIOS)[number];
 
-const ICON_COLOR = '#2e7d32';
-const ICON_SIZE = 22;
+const ICON_COLOR = theme.colors.primary;
+const ICON_SIZE = 20;
 
 const ICONS: Record<Pickable, typeof Book1> = {
   concept: Book1,
@@ -42,7 +49,9 @@ export const ScenarioPicker: React.FC<Props> = ({onPick}) => (
           accessibilityRole="button"
           accessibilityLabel={scenarioLabel(scenario)}
           onPress={() => onPick(scenario)}>
-          <Icon color={ICON_COLOR} size={ICON_SIZE} />
+          <ChoiceIcon>
+            <Icon color={ICON_COLOR} size={ICON_SIZE} />
+          </ChoiceIcon>
           <ChoiceText>{scenarioLabel(scenario)}</ChoiceText>
         </Choice>
       );
