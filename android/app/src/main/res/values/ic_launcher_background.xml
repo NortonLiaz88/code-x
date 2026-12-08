@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- The soft green tint of the app (theme.colors.tint) behind Logi. -->
+    <color name="ic_launcher_background">#E8F5E9</color>
+    <!-- The start-up screen, white like the first screens of the app. -->
+    <color name="splash_background">#FFFFFF</color>
 </resources>
