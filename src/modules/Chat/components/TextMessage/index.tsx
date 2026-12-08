@@ -16,6 +16,9 @@ import theme from '../../../../styles/theme';
 import {t} from '../../../../i18n';
 import Logi from '../../../../components/Logi';
 
+// With the button's 36 x 32, a 48 x 44 target.
+const REPORT_HIT_SLOP = {top: 6, bottom: 6, left: 6, right: 6};
+
 export interface TextMessageProps {
   item: Message;
   // A prop, not read from the chat context: reading it would render every
@@ -59,16 +62,18 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
         {item?.status === MessageStatus.Waiting && (
           <StatusText>{t('chat.waiting')}</StatusText>
         )}
+        {/* Google Play asks that AI answers can be reported in the app.
+            Inside the bubble, so code answers keep their whole width. */}
+        {item.generated && (
+          <ReportButton
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.report.button')}
+            hitSlop={REPORT_HIT_SLOP}
+            onPress={() => onReport(item)}>
+            <Flag size="18" color={theme.colors.muted} />
+          </ReportButton>
+        )}
       </MessageBubbleWrapper>
-      {/* Google Play asks that AI answers can be reported in the app. */}
-      {item.generated && (
-        <ReportButton
-          accessibilityRole="button"
-          accessibilityLabel={t('chat.report.button')}
-          onPress={() => onReport(item)}>
-          <Flag size="18" color={theme.colors.muted} />
-        </ReportButton>
-      )}
     </MessageWrapper>
   );
 };

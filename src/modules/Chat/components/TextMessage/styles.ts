@@ -28,12 +28,13 @@ export const ResendButton = styled.TouchableOpacity`
   align-self: center;
 `;
 
-// Quiet, beside the answer it reports: an outline icon in the muted colour,
-// with the full 44 dp target.
+// Quiet, in the answer's bottom corner: an outline icon in the muted colour.
+// The negative margins tuck it into the bubble's padding.
 export const ReportButton = styled.TouchableOpacity`
-  width: 44px;
-  height: 44px;
-  margin-left: -8px;
+  align-self: flex-end;
+  width: 36px;
+  height: 32px;
+  margin: 2px -10px -8px 0;
   align-items: center;
   justify-content: center;
 `;
