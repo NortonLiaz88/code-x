@@ -6,21 +6,6 @@ export const ScreenWrapper = styled.View`
   background-color: #ffffff;
 `;
 
-export const HeaderWrapper = styled.View`
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 8px;
-  background-color: ${theme.colors.primary};
-`;
-
-export const HeaderTitle = styled.Text`
-  color: #fff;
-  font-family: ${theme.fonts.bold};
-  font-size: 20px;
-  line-height: 22px;
-`;
-
 export const SectionTitle = styled.Text`
   font-family: ${theme.fonts.bold};
   font-size: 18px;

@@ -41,10 +41,10 @@ function App(): React.JSX.Element {
   return (
     <SafeAreaProvider>
       <PaperProvider theme={paperTheme}>
-        <StatusBar animated={true} barStyle="light-content" />
+        <StatusBar animated={true} barStyle="dark-content" />
         <AppProvider>
           {/* The app draws edge to edge (Android 15+ enforces it), so the top
-              inset is padded here and painted primary green behind the status bar.
+              inset is padded here and painted white behind the status bar.
               The bottom inset is left to the tab bar, which pads itself. */}
           <SafeAreaView
             edges={['top', 'left', 'right']}
@@ -63,7 +63,7 @@ function App(): React.JSX.Element {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: tokens.colors.primary,
+    backgroundColor: tokens.colors.surface,
   },
   fill: {
     flex: 1,

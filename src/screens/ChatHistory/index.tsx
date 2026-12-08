@@ -1,8 +1,7 @@
 import React from 'react';
-import {SectionList, TouchableOpacity} from 'react-native';
+import {SectionList} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {ArrowLeft2} from 'iconsax-react-native';
 
 import {useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {
@@ -16,14 +15,13 @@ import {
   ConversationDate,
   ConversationItem,
   EmptyText,
-  HeaderTitle,
-  HeaderWrapper,
   RetryButton,
   RetryText,
   ScreenWrapper,
   SectionTitle,
 } from './styles';
 import {t} from '../../i18n';
+import {AppHeader} from '../../components/AppHeader';
 import {useStableCallback} from '../../hooks/useStableCallback';
 
 type State = 'loading' | 'ready' | 'error';
@@ -90,15 +88,10 @@ export function ChatHistory() {
 
   return (
     <ScreenWrapper>
-      <HeaderWrapper>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => navigation.goBack()}>
-          <ArrowLeft2 color="#fff" size={28} />
-        </TouchableOpacity>
-        <HeaderTitle>{t('chatHistory.title')}</HeaderTitle>
-      </HeaderWrapper>
+      <AppHeader
+        title={t('chatHistory.title')}
+        onBack={() => navigation.goBack()}
+      />
 
       {state === 'loading' && <EmptyText>{t('chatHistory.loading')}</EmptyText>}
 

@@ -1,15 +1,15 @@
 import React from 'react';
 import {PageWrapper} from '../../../../components/Common/styles';
-import {ProfileHeader} from '../../components/Header';
 import {DetailsComponent} from '../../components/Details';
-import {View} from 'react-native';
-import {heightPercentageToDP} from 'react-native-responsive-screen';
+import {useNavigation} from '@react-navigation/native';
 import {useAccount} from '../../hooks/account';
 import {AccountForm} from '../../components/Form';
 import {t} from '../../../../i18n';
+import {AppHeader} from '../../../../components/AppHeader';
 
 export const EditAccountHomePage: React.FC = () => {
   const {fetchProfile} = useAccount();
+  const {navigate} = useNavigation();
 
   React.useEffect(() => {
     fetchProfile();
@@ -17,8 +17,10 @@ export const EditAccountHomePage: React.FC = () => {
 
   return (
     <PageWrapper>
-      <View style={{height: heightPercentageToDP(2.4)}} />
-      <ProfileHeader title={t('account.editTitle')} hasEdit={false} />
+      <AppHeader
+        title={t('account.editTitle')}
+        onBack={() => navigate('AccountHome')}
+      />
       <DetailsComponent />
       <AccountForm />
     </PageWrapper>
