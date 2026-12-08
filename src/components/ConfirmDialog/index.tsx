@@ -1,6 +1,7 @@
 import React, {useCallback, useState} from 'react';
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import {t} from '../../i18n';
+import theme from '../../styles/theme';
 
 export interface ConfirmOptions {
   title: string;
@@ -16,9 +17,8 @@ interface Props extends ConfirmOptions {
   onCancel: () => void;
 }
 
-// Text colours meet WCAG AA (4.5:1) on their background, like DefaultButton.
-const GREEN = '#2E7D32';
-const RED = '#B3261E';
+// The same looks as DefaultButton: cancel is the soft secondary button,
+// the action is filled green, or red when it deletes something.
 
 /**
  * A white card floating over a dimmed screen that asks before an action.
@@ -34,7 +34,7 @@ export const ConfirmDialog: React.FC<Props> = ({
   onConfirm,
   onCancel,
 }) => {
-  const color = destructive ? RED : GREEN;
+  const color = destructive ? theme.colors.danger : theme.colors.primary;
   return (
     <Modal
       transparent
@@ -58,7 +58,7 @@ export const ConfirmDialog: React.FC<Props> = ({
               accessibilityRole="button"
               style={[styles.button, styles.cancel]}
               onPress={onCancel}>
-              <Text style={[styles.buttonText, {color: GREEN}]}>
+              <Text style={[styles.buttonText, styles.cancelText]}>
                 {t('common.cancel')}
               </Text>
             </Pressable>
@@ -108,11 +108,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 24,
-    backgroundColor: 'rgba(18, 19, 32, 0.6)',
+    backgroundColor: theme.colors.backdrop,
   },
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radii.card,
     padding: 24,
     elevation: 8,
     shadowColor: '#000',
@@ -121,15 +121,15 @@ const styles = StyleSheet.create({
     shadowOffset: {width: 0, height: 4},
   },
   title: {
+    fontFamily: theme.fonts.extraBold,
     fontSize: 20,
-    fontWeight: '700',
-    color: '#212121',
+    lineHeight: 26,
+    color: theme.colors.ink,
   },
   message: {
     marginTop: 12,
-    fontSize: 16,
-    lineHeight: 24,
-    color: '#424242',
+    ...theme.type.body,
+    color: theme.colors.text,
   },
   actions: {
     flexDirection: 'row',
@@ -138,23 +138,24 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 56,
+    minHeight: 52,
+    borderRadius: theme.radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
   cancel: {
-    borderWidth: 2,
-    borderColor: GREEN,
-    backgroundColor: '#ffffff',
+    backgroundColor: theme.colors.tint,
   },
   buttonText: {
+    fontFamily: theme.fonts.extraBold,
     fontSize: 16,
-    fontWeight: '600',
     textAlign: 'center',
   },
+  cancelText: {
+    color: theme.colors.primary,
+  },
   confirmText: {
-    color: '#ffffff',
+    color: theme.colors.onPrimary,
   },
 });

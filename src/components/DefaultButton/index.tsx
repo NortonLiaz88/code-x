@@ -1,121 +1,90 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import React, {useMemo} from 'react';
+import React from 'react';
 import {StyleSheet, Text, TouchableOpacityProps} from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import {Container} from './styles';
 import {Pulse} from '../Pulse';
 import theme from '../../styles/theme';
 
+export type ButtonType = 'PRIMARY' | 'SECONDARY' | 'ERROR' | 'SUCCESS';
+
 interface Props extends TouchableOpacityProps {
   title: string;
-  type: 'PRIMARY' | 'SECONDARY' | 'ERROR' | 'SUCCESS';
+  /**
+   * PRIMARY: the one main action, filled green. SECONDARY: other actions,
+   * soft green. ERROR: something that deletes or cannot be undone, red
+   * outline. SUCCESS is kept for older screens and looks like PRIMARY.
+   */
+  type: ButtonType;
   loading?: boolean;
 }
 
-// Text colours meet WCAG AA (4.5:1) on their background. Secondary and
-// error buttons share one outlined look so the screen reads as one set;
-// only the colour tells them apart.
-const SECONDARY_TEXT = '#2E7D32';
-const ERROR_TEXT = '#B3261E';
+interface Look {
+  background: string;
+  text: string;
+  border?: string;
+}
 
-const styles = StyleSheet.create({
-  linearGradient: {
-    flex: 1,
-    borderRadius: 56,
-    justifyContent: 'center',
+// Every pair passes WCAG AA (4.5:1) for 16 sp text.
+export const BUTTON_LOOKS: Record<ButtonType | 'DISABLED', Look> = {
+  PRIMARY: {background: theme.colors.primary, text: theme.colors.onPrimary},
+  SUCCESS: {background: theme.colors.primary, text: theme.colors.onPrimary},
+  SECONDARY: {background: theme.colors.tint, text: theme.colors.primary},
+  ERROR: {
+    background: theme.colors.surface,
+    text: theme.colors.danger,
+    border: theme.colors.danger,
   },
-  outlined: {
-    borderWidth: 2,
-    borderColor: SECONDARY_TEXT,
-  },
-  outlinedDisabled: {
-    borderWidth: 2,
-    borderColor: '#9E9E9E',
-  },
-  outlinedError: {
-    borderWidth: 2,
-    borderColor: ERROR_TEXT,
-  },
-  buttonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    textAlign: 'center',
-    backgroundColor: 'transparent',
-    textAlignVertical: 'center',
-  },
-  buttonTextPrimary: {
-    color: '#ffffff',
-  },
-  buttonTextSecondary: {
-    color: SECONDARY_TEXT,
-  },
-  buttonTextError: {
-    color: ERROR_TEXT,
-  },
-  buttonTextDisabled: {
-    color: '#616161',
-  },
-});
+  DISABLED: {background: theme.colors.disabled, text: theme.colors.muted},
+};
 
 const DefaultButton: React.FC<Props> = ({
   title,
   type,
   loading,
   disabled,
+  style,
   ...rest
 }: Props) => {
-  const primaryColors = [theme.colors.primary, theme.colors.primary];
-  const secondaryColors = ['#FFFFFF', '#FFFFFF'];
-  const disabledColors = ['#D9D9D9', '#D9D9D9'];
-
-  const primaryLocation = [0.2, 0.5];
-  const secondaryLocation = [0.1, 0.8];
-
-  const primaryAngle = 98;
-  const secondaryAngle = 101;
-
-  const backgroundColor = useMemo(() => {
-    if (type === 'PRIMARY') {
-      return primaryColors;
-    } else if (disabled) {
-      return disabledColors;
-    }
-    return secondaryColors;
-  }, [disabled, disabledColors, primaryColors, secondaryColors, type]);
-
-  const isPrimary = type === 'PRIMARY';
-  const textColor = isPrimary
-    ? styles.buttonTextPrimary
-    : disabled
-    ? styles.buttonTextDisabled
-    : type === 'SECONDARY'
-    ? styles.buttonTextSecondary
-    : styles.buttonTextError;
-  const outline = isPrimary
-    ? undefined
-    : disabled
-    ? styles.outlinedDisabled
-    : type === 'SECONDARY'
-    ? styles.outlined
-    : styles.outlinedError;
+  const look = BUTTON_LOOKS[disabled ? 'DISABLED' : type];
 
   return (
     // Dims a little when pressed instead of almost vanishing.
-    <Container activeOpacity={0.7} {...rest}>
-      <LinearGradient
-        useAngle
-        angle={isPrimary ? primaryAngle : secondaryAngle}
-        colors={backgroundColor}
-        locations={isPrimary ? primaryLocation : secondaryLocation}
-        style={[styles.linearGradient, outline]}>
-        {loading ? (
-          <Pulse color={isPrimary ? '#ffffff' : SECONDARY_TEXT} />
-        ) : (
-          <Text style={[styles.buttonText, textColor]}>{title}</Text>
-        )}
-      </LinearGradient>
+    <Container
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{disabled: !!disabled, busy: !!loading}}
+      disabled={disabled}
+      style={[
+        styles.button,
+        {backgroundColor: look.background},
+        look.border ? [styles.outline, {borderColor: look.border}] : null,
+        style,
+      ]}
+      {...rest}>
+      {loading ? (
+        <Pulse color={look.text} />
+      ) : (
+        <Text style={[styles.text, {color: look.text}]}>{title}</Text>
+      )}
     </Container>
   );
 };
+
+const styles = StyleSheet.create({
+  button: {
+    borderRadius: theme.radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.xl,
+  },
+  outline: {
+    borderWidth: 1.5,
+  },
+  text: {
+    fontFamily: theme.fonts.extraBold,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+});
 
 export default DefaultButton;
