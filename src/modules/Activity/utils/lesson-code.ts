@@ -37,3 +37,7 @@ export const splitAtGaps = (code: string) => code.split(new RegExp(GAP, 'g'));
 
 /** Options written on several lines are code, and keep their line breaks. */
 export const looksLikeCode = (text: string) => text.includes('\n');
+
+/** A lesson's answer as plain code: some are stored inside a fence. */
+export const answerAsCode = (answer: string) =>
+  parseLessonCode(answer)?.code ?? answer.trim();

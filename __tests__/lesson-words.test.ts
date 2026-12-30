@@ -3,17 +3,24 @@ import {describe, expect, it, jest} from '@jest/globals';
 import api from '../src/services/api';
 import {
   fetchLesson,
+  revealAnswer,
   sendAnswer,
 } from '../src/modules/Activity/service/lesson-service';
 import {
   buildWordBank,
   joinWords,
+  wordsForAnswer,
 } from '../src/modules/Activity/utils/word-bank';
 import {
+  answerAsCode,
   parseLessonCode,
   splitAtGaps,
 } from '../src/modules/Activity/utils/lesson-code';
-import {wrongAnswerFeedback} from '../src/modules/Activity/utils/wrong-answer';
+import {
+  lessonAgent,
+  shownAnswerFeedback,
+  wrongAnswerFeedback,
+} from '../src/modules/Activity/utils/wrong-answer';
 import {choiceOptions} from '../src/modules/Activity/components/ChoiceList';
 import {spokenWord} from '../src/modules/Activity/components/WordBank';
 
@@ -105,6 +112,62 @@ describe('word bank', () => {
   });
 });
 
+describe('the words of a shown answer', () => {
+  const built = (alternatives: Record<string, string>, answer: string) => {
+    const bank = buildWordBank(alternatives, 'lesson');
+    const ids = wordsForAnswer(bank, answer);
+    return (
+      ids && {
+        ids,
+        text: joinWords(ids.map(id => bank.find(word => word.id === id)!)),
+      }
+    );
+  };
+
+  it('uses each copy of a repeated word once', () => {
+    const answer = built(
+      {a: 'hora >= 6 and hora < 12', b: 'hora > 12'},
+      'hora >= 6 and hora < 12',
+    )!;
+    expect(answer.text).toBe('hora >= 6 and hora < 12');
+    expect(new Set(answer.ids).size).toBe(7);
+  });
+
+  it('has none when the bank has too few copies or lacks a word', () => {
+    expect(built({a: 'a + b'}, 'a + a')).toBeNull();
+    expect(built({a: 'a + b'}, 'a - b')).toBeNull();
+    expect(built({a: 'a + b'}, '  ')).toBeNull();
+  });
+
+  it('builds an answer written without spaces, as the API grades it', () => {
+    expect(built({a: 'x = 10', b: 'x <= 1'}, 'x<=10')?.text).toBe('x <= 10');
+    expect(built({a: 'x = 10'}, 'x==10')).toBeNull();
+  });
+
+  it('builds the answer of every real lesson that its words can build', () => {
+    let cannot = 0;
+    completion.forEach(lesson => {
+      const bank = buildWordBank(lesson.alternatives, lesson._id.$oid);
+      const ids = wordsForAnswer(bank, lesson.answer);
+      if (!ids) {
+        cannot++;
+        return;
+      }
+      expect(new Set(ids).size).toBe(ids.length);
+      const text = joinWords(ids.map(id => bank.find(w => w.id === id)!));
+      expect(graded(text)).toBe(graded(lesson.answer));
+    });
+    // Some old lessons are broken: their answer is written out instead.
+    expect(cannot).toBeGreaterThan(0);
+    expect(cannot).toBeLessThan(completion.length / 2);
+  });
+
+  it('takes a fenced answer out of its fence to write it out', () => {
+    expect(answerAsCode('```\nreturn self\n```')).toBe('return self');
+    expect(answerAsCode(' return self ')).toBe('return self');
+  });
+});
+
 function unique(word: string, index: number, all: string[]) {
   return all.indexOf(word) === index;
 }
@@ -174,7 +237,7 @@ describe('lesson pieces', () => {
     expect(spokenWord('range(n):')).toBe('range(n):');
   });
 
-  it('never has the right answer in what is shown after a wrong one', () => {
+  it('says what follows a wrong answer, without the right one', () => {
     const feedback = wrongAnswerFeedback({
       _id: '1',
       question: 'Q',
@@ -184,8 +247,47 @@ describe('lesson pieces', () => {
       title: 'Ainda não está certo.',
       body: 'Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos.',
       hint: 'Dica: Olhe a linha 2.',
+      explanation: undefined,
+      canSeeAnswer: false,
     });
     expect(wrongAnswerFeedback({_id: '1', question: 'Q'}).hint).toBeUndefined();
+  });
+
+  it("adds the agent's explanation and the way to the answer when the API sends them", () => {
+    const lesson = {_id: '1', question: 'Q', topic: 'Data Structures'};
+    expect(
+      wrongAnswerFeedback(lesson, {
+        explanation: ' Uma pilha. ',
+        canSeeAnswer: true,
+      }),
+    ).toMatchObject({
+      explanation: {
+        agent: 'data_structures',
+        agentName: 'Estruturas de dados',
+        text: 'Uma pilha.',
+      },
+      canSeeAnswer: true,
+    });
+    expect(
+      wrongAnswerFeedback(lesson, {explanation: '  ', canSeeAnswer: false}),
+    ).toMatchObject({explanation: undefined, canSeeAnswer: false});
+    expect(shownAnswerFeedback()).toEqual({
+      title: 'Esta é a resposta certa.',
+      body: 'Leia com calma e toque em Continuar.',
+    });
+  });
+
+  it('gives each topic its agent, and Fundamentals to the rest', () => {
+    expect(lessonAgent('Arrays and Lists')).toBe('data_structures');
+    expect(lessonAgent('Data Structures')).toBe('data_structures');
+    expect(lessonAgent('Advanced Data Structures')).toBe('data_structures');
+    expect(lessonAgent('Algorithm Complexity and Big O Notation')).toBe(
+      'algorithms',
+    );
+    expect(lessonAgent('Recursion')).toBe('recursion_dp');
+    expect(lessonAgent('Memory Management')).toBe('fundamentals');
+    expect(lessonAgent('constructor')).toBe('fundamentals');
+    expect(lessonAgent()).toBe('fundamentals');
   });
 });
 
@@ -218,6 +320,35 @@ describe('lesson service', () => {
       response: '5',
     });
     expect(result).toEqual({id: 1, correct: false, progress: {}});
+    post.mockRestore();
+  });
+
+  it('keeps what the API says about help after a wrong answer', async () => {
+    const data = {
+      id: 1,
+      correct: false,
+      wrongAnswers: 3,
+      canSeeAnswer: true,
+      explanation: 'Olhe a linha 2.',
+    };
+    const post = jest.spyOn(api, 'post').mockResolvedValue({data});
+    expect(await sendAnswer('Python', 'abc', '5')).toEqual(data);
+    post.mockRestore();
+  });
+
+  it('asks for the right answer of a lesson, and refuses a reply without one', async () => {
+    const post = jest.spyOn(api, 'post').mockResolvedValue({
+      data: {activityId: 'abc', correctAnswer: '6', revealed: true},
+    });
+    expect(await revealAnswer('Python', 'abc')).toBe('6');
+    expect(post).toHaveBeenCalledWith('/user-activities/answer', {
+      courseName: 'python',
+      activityId: 'abc',
+    });
+    post.mockResolvedValue({data: {activityId: 'abc', revealed: true}});
+    await expect(revealAnswer('Python', 'abc')).rejects.toThrow();
+    post.mockResolvedValue({data: {correctAnswer: ' '}});
+    await expect(revealAnswer('Python', 'abc')).rejects.toThrow();
     post.mockRestore();
   });
 

@@ -1,6 +1,12 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {AccessibilityInfo, Animated, ScrollView, Text} from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Dimensions,
+  ScrollView,
+  Text,
+} from 'react-native';
 import {
   createNavigationContainerRef,
   NavigationContainer,
@@ -17,6 +23,10 @@ import {CodeCompletion} from '../src/modules/Activity/pages/CodeCompletionPage';
 import {LessonUnavailablePage} from '../src/modules/Activity/pages/LessonUnavailablePage';
 import {LessonCode} from '../src/modules/Activity/components/LessonCode';
 import {ResultPanel} from '../src/modules/Activity/components/ResultPanel';
+import {AgentExplanation} from '../src/modules/Activity/components/AgentExplanation';
+import {fitSideBySide} from '../src/modules/Activity/components/LessonFrame';
+import {AgentIcon} from '../src/components/AgentIcon';
+import {RestingLogi} from '../src/components/RestingLogi';
 import DefaultButton from '../src/components/DefaultButton';
 import {AppHeader} from '../src/components/AppHeader';
 import {Pulse} from '../src/components/Pulse';
@@ -74,7 +84,8 @@ const codeCompletion = {
   },
 };
 
-const graded = (correct: boolean) => ({
+const graded = (correct: boolean, more: object = {}) => ({
+  ...more,
   id: 31,
   activityId: 7,
   userCourseId: 2,
@@ -94,6 +105,8 @@ const server = {
   course: ok({id: 1, name: 'Python', language: 'Python', activities: []}),
   lesson: ok(multipleChoice),
   answer: ok(graded(true)),
+  // POST /user-activities/answer: the right answer, when asked for.
+  reveal: ok({activityId: LESSON_ID, correctAnswer: '6', revealed: true}),
 };
 
 let get: jest.SpiedFunction<typeof api.get>;
@@ -108,13 +121,21 @@ beforeEach(() => {
   server.course = ok({id: 1, name: 'Python', language: 'Python'});
   server.lesson = ok(multipleChoice);
   server.answer = ok(graded(true));
+  server.reveal = ok({
+    activityId: LESSON_ID,
+    correctAnswer: '6',
+    revealed: true,
+  });
   get = jest
     .spyOn(api, 'get')
     .mockImplementation(((url: string) =>
       url === '/courses/active' ? server.course() : server.lesson()) as never);
   post = jest
     .spyOn(api, 'post')
-    .mockImplementation((() => server.answer()) as never);
+    .mockImplementation(((url: string) =>
+      url === '/user-activities/answer'
+        ? server.reveal()
+        : server.answer()) as never);
   announce = jest
     .spyOn(AccessibilityInfo, 'announceForAccessibility')
     .mockImplementation(() => {});
@@ -183,6 +204,27 @@ const mainButton = (tree: Tree) => {
 const pressMain = (tree: Tree) => act(async () => mainButton(tree).onPress());
 
 const panel = (tree: Tree) => tree.root.findAllByType(ResultPanel)[0]?.props;
+const panels = (tree: Tree) =>
+  tree.root.findAllByType(ResultPanel).map(node => node.props.kind);
+const explanation = (tree: Tree) =>
+  tree.root.findAllByType(AgentExplanation)[0];
+const SEE_ANSWER = 'lesson-see-answer';
+const seeAnswer = (tree: Tree) =>
+  tree.root
+    .findAllByType(DefaultButton)
+    .find(button => button.props.testID === SEE_ANSWER)?.props;
+/** The grades of wrong answers, before and from the third one. */
+const wrongOnce = (more: object = {}) =>
+  graded(false, {wrongAnswers: 1, canSeeAnswer: false, ...more});
+const wrongThrice = (more: object = {}) =>
+  graded(false, {wrongAnswers: 3, canSeeAnswer: true, ...more});
+/** What `POST /user-activities/answer` sends. */
+const revealed = (correctAnswer: string) =>
+  ok({activityId: LESSON_ID, correctAnswer, revealed: true});
+const window = (width: number, fontScale = 1) =>
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({width, height: 800, scale: 2, fontScale});
 
 const BANK = /^lesson-word-\d+$/;
 const PLACED = /^lesson-placed-\d+$/;
@@ -219,7 +261,12 @@ const answer = {
       }
       await place(tree, 'hora', '>=', '6', 'and', 'hora', '<', '12');
     },
-    wrong: (tree: Tree) => place(tree, 'hora', '>', '12'),
+    wrong: async (tree: Tree) => {
+      if (answerWords(tree).length) {
+        await press(tree, 'lesson-clear');
+      }
+      await place(tree, 'hora', '>', '12');
+    },
     rightResponse: 'hora >= 6 and hora < 12',
     wrongResponse: 'hora > 12',
   },
@@ -440,6 +487,342 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
 
     await act(async () => grade({data: graded(true)}));
     expect(mainButton(tree).title).toBe('Continuar');
+    act(() => tree.unmount());
+  });
+
+  it('has the topic agent explain a wrong answer, until the answer changes', async () => {
+    server.lesson = ok({...lesson, topic: 'Recursion'});
+    server.answer = ok(
+      wrongOnce({explanation: ' O valor de x não muda aqui. '}),
+    );
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+
+    expect(panels(tree)).toEqual(['notYet']);
+    const bubble = explanation(tree)!;
+    expect(bubble.props).toEqual({
+      agent: 'recursion_dp',
+      agentName: 'Recursão e programação dinâmica',
+      text: 'O valor de x não muda aqui.',
+    });
+    expect(bubble.findByType(AgentIcon).props).toMatchObject({
+      subject: 'recursion_dp',
+      size: 44,
+    });
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining([
+        'Recursão e programação dinâmica',
+        'O valor de x não muda aqui.',
+      ]),
+    );
+    // One item for a screen reader, named after the agent.
+    const spoken = bubble.findAll(
+      node => node.props.accessible === true && node.props.accessibilityLabel,
+    )[0]!;
+    expect(spoken.props.accessibilityLabel).toBe(
+      'Explicação do agente Recursão e programação dinâmica. O valor de x não muda aqui.',
+    );
+    // Said once, with the rest of the message, and not a live region.
+    expect(announce).toHaveBeenLastCalledWith(
+      'Ainda não está certo. Recursão e programação dinâmica explica: O valor de x não muda aqui. Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos.',
+    );
+    expect(
+      bubble.findAll(node => node.props.accessibilityLiveRegion),
+    ).toHaveLength(0);
+
+    // Changing the answer takes the message and the explanation away.
+    await answer[type].right(tree);
+    expect(panels(tree)).toEqual([]);
+    expect(explanation(tree)).toBeUndefined();
+    act(() => tree.unmount());
+  });
+
+  it('shows no agent when the API sends no explanation', async () => {
+    server.answer = ok(wrongOnce());
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+
+    expect(panels(tree)).toEqual(['notYet']);
+    expect(explanation(tree)).toBeUndefined();
+    expect(tree.root.findAllByType(AgentIcon)).toHaveLength(0);
+    expect(announce).toHaveBeenLastCalledWith(
+      'Ainda não está certo. Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos.',
+    );
+    act(() => tree.unmount());
+  });
+
+  it('offers the right answer only when the API says so, and while editing', async () => {
+    window(390);
+    server.answer = ok(wrongOnce());
+    const tree = await open(type);
+    expect(seeAnswer(tree)).toBeUndefined();
+
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    expect(panels(tree)).toEqual(['notYet']);
+    expect(seeAnswer(tree)).toBeUndefined();
+    expect(mainButton(tree).title).toBe('Enviar resposta');
+
+    // The third wrong answer: the API allows it.
+    server.answer = ok(wrongThrice());
+    await press(tree, 'lesson-send');
+    expect(seeAnswer(tree)).toMatchObject({
+      title: 'Ver a resposta certa',
+      type: 'SECONDARY',
+      disabled: false,
+      loading: false,
+    });
+    expect(control(tree, 'lesson-send').props.title).toBe('Enviar resposta');
+    expect(announce).toHaveBeenLastCalledWith(
+      'Ainda não está certo. Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos. Se quiser, toque em Ver a resposta certa.',
+    );
+    // Never the answer itself, before the student asks.
+    expect(post).not.toHaveBeenCalledWith(
+      '/user-activities/answer',
+      expect.anything(),
+    );
+
+    // It stays while the student changes the answer and tries again...
+    await answer[type].right(tree);
+    expect(panels(tree)).toEqual([]);
+    expect(seeAnswer(tree)?.disabled).toBe(false);
+    await answer[type].wrong(tree);
+    await press(tree, 'lesson-send');
+    expect(seeAnswer(tree)).toBeDefined();
+    // ...and the button is announced only when it first appears.
+    expect(announce).toHaveBeenLastCalledWith(
+      'Ainda não está certo. Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos.',
+    );
+    act(() => tree.unmount());
+  });
+
+  it('asks for the right answer once on a double tap, with everything locked', async () => {
+    server.answer = ok(wrongThrice());
+    let arrive!: (value: {data: unknown}) => void;
+    server.reveal = () => new Promise(resolve => (arrive = resolve));
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    post.mockClear();
+
+    await act(async () => {
+      seeAnswer(tree)!.onPress();
+      seeAnswer(tree)!.onPress();
+    });
+    await press(tree, SEE_ANSWER);
+    // Send does nothing either while the answer is on its way.
+    await press(tree, 'lesson-send');
+
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith('/user-activities/answer', {
+      courseName: 'python',
+      activityId: LESSON_ID,
+    });
+    expect(seeAnswer(tree)!.loading).toBe(true);
+    expect(control(tree, 'lesson-send').props.disabled).toBe(true);
+    const first =
+      type === ActivityType.multiple_choice
+        ? control(tree, 'lesson-option-a')
+        : controls(tree, PLACED)[0]!;
+    expect(first.props.accessibilityState.disabled).toBe(true);
+
+    await act(async () =>
+      arrive({data: {correctAnswer: answer[type].rightResponse}}),
+    );
+    expect(panels(tree)).toEqual(['shown']);
+    expect(post).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
+  it('shows the right answer in the controls, and goes back to the path', async () => {
+    server.answer = ok(wrongThrice({explanation: 'Olhe a linha 2.'}));
+    server.reveal = revealed(answer[type].rightResponse);
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    await press(tree, SEE_ANSWER);
+
+    // The answer is in the controls, which no longer change.
+    if (type === ActivityType.multiple_choice) {
+      const state = (key: string) =>
+        control(tree, `lesson-option-${key}`).props.accessibilityState;
+      expect(state('b')).toEqual({checked: true, disabled: true});
+      expect(state('a')).toEqual({checked: false, disabled: true});
+    } else {
+      // Both copies of "hora", each in its own place.
+      expect(answerWords(tree)).toEqual([
+        'hora',
+        '>=',
+        '6',
+        'and',
+        'hora',
+        '<',
+        '12',
+      ]);
+      const ids = controls(tree, PLACED).map(node => node.props.testID);
+      expect(new Set(ids).size).toBe(7);
+      controls(tree, PLACED).forEach(node =>
+        expect(node.props.accessibilityState.disabled).toBe(true),
+      );
+      expect(bankIds(tree, 'hora')).toEqual([]);
+      expect(control(tree, 'lesson-clear').props.disabled).toBe(true);
+    }
+    // In words, calm, in place of the wrong answer's message and agent.
+    expect(
+      tree.root.findAllByType(ResultPanel).map(node => node.props),
+    ).toEqual([
+      {
+        kind: 'shown',
+        title: 'Esta é a resposta certa.',
+        body: 'Leia com calma e toque em Continuar.',
+        code: undefined,
+      },
+    ]);
+    expect(explanation(tree)).toBeUndefined();
+    expect(announce).toHaveBeenLastCalledWith(
+      type === ActivityType.multiple_choice
+        ? 'Esta é a resposta certa. 6. Leia com calma e toque em Continuar.'
+        : 'Esta é a resposta certa. hora maior ou igual 6 and hora menor que 12. Leia com calma e toque em Continuar.',
+    );
+    // No sound of success: nothing was earned.
+    expect(played).toEqual(['wrong']);
+
+    // One button, Continue, back to the lesson path and not to the result.
+    const buttons = tree.root.findAllByType(DefaultButton);
+    expect(buttons.map(button => button.props.title)).toEqual(['Continuar']);
+    await pressMain(tree);
+    await pressMain(tree);
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).not.toHaveBeenCalled();
+    act(() => tree.unmount());
+  });
+
+  it('says so when the right answer does not arrive, and keeps the answer', async () => {
+    server.answer = ok(wrongThrice({explanation: 'Olhe a linha 2.'}));
+    server.reveal = fails;
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    const before =
+      type === ActivityType.multiple_choice
+        ? control(tree, 'lesson-option-a').props.accessibilityState
+        : answerWords(tree);
+    await press(tree, SEE_ANSWER);
+
+    // Everything as it was, and the failure in words under it.
+    expect(panels(tree)).toEqual(['notYet', 'revealFailed']);
+    expect(explanation(tree)).toBeDefined();
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining([
+        'Não foi possível mostrar a resposta certa.',
+        'Sua resposta continua aqui. Toque em Ver a resposta certa para tentar de novo.',
+      ]),
+    );
+    expect(announce).toHaveBeenLastCalledWith(
+      'Não foi possível mostrar a resposta certa. Sua resposta continua aqui. Toque em Ver a resposta certa para tentar de novo.',
+    );
+    expect(
+      type === ActivityType.multiple_choice
+        ? control(tree, 'lesson-option-a').props.accessibilityState
+        : answerWords(tree),
+    ).toEqual(before);
+    expect(before).toEqual(
+      type === ActivityType.multiple_choice
+        ? {checked: true, disabled: false}
+        : ['hora', '>', '12'],
+    );
+    expect(control(tree, 'lesson-send').props).toMatchObject({
+      disabled: false,
+      loading: false,
+    });
+    expect(seeAnswer(tree)).toMatchObject({disabled: false, loading: false});
+
+    // Asking again works.
+    server.reveal = revealed(answer[type].rightResponse);
+    await press(tree, SEE_ANSWER);
+    expect(panels(tree)).toEqual(['shown']);
+    act(() => tree.unmount());
+  });
+
+  it('writes the right answer in the message when the controls cannot hold it', async () => {
+    // Some old lessons have an answer that is none of their alternatives.
+    server.answer = ok(wrongThrice());
+    server.reveal = revealed('```\nreturn n * fatorial(n - 1)\n```');
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    await press(tree, SEE_ANSWER);
+
+    expect(panel(tree)).toEqual({
+      kind: 'shown',
+      title: 'Esta é a resposta certa.',
+      body: 'Leia com calma e toque em Continuar.',
+      code: 'return n * fatorial(n - 1)',
+    });
+    expect(texts(tree)).toContain('return n * fatorial(n - 1)');
+    // The student's wrong answer is not left looking like the right one.
+    if (type === ActivityType.multiple_choice) {
+      ['a', 'b', 'c', 'd'].forEach(key =>
+        expect(
+          control(tree, `lesson-option-${key}`).props.accessibilityState,
+        ).toEqual({checked: false, disabled: true}),
+      );
+    } else {
+      expect(answerWords(tree)).toEqual([]);
+    }
+    expect(mainButton(tree).title).toBe('Continuar');
+    await pressMain(tree);
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).not.toHaveBeenCalled();
+    act(() => tree.unmount());
+  });
+
+  it.each([
+    ['side by side, each on half of the footer', 390, 1, true],
+    ['one under the other on a 320 dp screen', 320, 1, false],
+    ['one under the other with the font at 200 %', 390, 2, false],
+  ])('puts the two buttons %s', async (_title, width, fontScale, row) => {
+    window(width, fontScale);
+    server.answer = ok(wrongThrice());
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+
+    const flat = (style: unknown) =>
+      Object.assign({}, ...[style].flat(4).filter(Boolean));
+    const footer = control(tree, 'lesson-footer');
+    expect(flat(footer.props.style).flexDirection).toBe(
+      row ? 'row' : undefined,
+    );
+    const [send, see] = footer
+      .findAllByType(DefaultButton)
+      .map(button => flat(button.props.style));
+    expect(footer.findAllByType(DefaultButton)).toHaveLength(2);
+    expect(send!.flex).toBe(row ? 1 : undefined);
+    expect(see!.flex).toBe(row ? 1 : undefined);
+    act(() => tree.unmount());
+  });
+
+  it('draws a resting Logi over the load error, hidden from screen readers', async () => {
+    let arrive!: (value: {data: unknown}) => void;
+    server.lesson = () => new Promise(resolve => (arrive = resolve));
+    const tree = await open(type);
+    // The loading message stays as it was: no drawing.
+    expect(tree.root.findAllByType(RestingLogi)).toHaveLength(0);
+
+    await act(async () => arrive({data: null}));
+    expect(texts(tree)).toContain('Não foi possível carregar a lição.');
+    const art = tree.root.findByType(RestingLogi);
+    const hidden = art.findAll(
+      node =>
+        node.props.accessibilityElementsHidden === true &&
+        node.props.importantForAccessibility === 'no-hide-descendants',
+    );
+    expect(hidden).not.toHaveLength(0);
+    expect(art.findAll(node => node.props.accessibilityLabel)).toHaveLength(0);
+    expect(art.findAll(node => node.props.accessible === true)).toHaveLength(0);
     act(() => tree.unmount());
   });
 
@@ -734,9 +1117,41 @@ describe('lessons the app cannot show yet', () => {
       'Este tipo de lição ainda não está disponível no app.',
     );
     expect(get).not.toHaveBeenCalled();
+    expect(tree.root.findAllByType(RestingLogi)).toHaveLength(1);
     expect(mainButton(tree).title).toBe('Voltar para as lições');
     await pressMain(tree);
     expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
+  it('shrinks the drawing, then drops it, when the screen is short', async () => {
+    const tree = await open(ActivityType.code_organization);
+    const art = () => tree.root.findAllByType(RestingLogi)[0]?.props.height;
+    const layout = (testID: string, height: number) =>
+      act(() =>
+        control(tree, testID).props.onLayout({nativeEvent: {layout: {height}}}),
+      );
+    expect(art()).toBe(200);
+
+    // A tall screen: the whole drawing.
+    layout('lesson-notice-words', 92);
+    layout('lesson-notice', 700);
+    expect(art()).toBe(200);
+    // Less room than it needs: it shrinks to what is left.
+    layout('lesson-notice', 380);
+    expect(art()).toBe(176);
+    // Too little room, or a large font: no drawing.
+    layout('lesson-notice', 290);
+    expect(art()).toBeUndefined();
+    layout('lesson-notice', 700);
+    layout('lesson-notice-words', 520);
+    expect(art()).toBeUndefined();
+
+    // The words and the button are never the ones to go.
+    expect(texts(tree)).toContain(
+      'Este tipo de lição ainda não está disponível no app.',
+    );
+    expect(mainButton(tree).title).toBe('Voltar para as lições');
     act(() => tree.unmount());
   });
 
@@ -796,4 +1211,38 @@ it('replaces the lesson with the result in the stack', async () => {
   expect(routes.map(route => route.name)).toEqual(['Home', 'Finish']);
   expect(routes[1]!.params).toMatchObject({activity: {correct: true}});
   act(() => tree.unmount());
+});
+
+describe('the agent of a lesson', () => {
+  it.each([
+    ['Arrays and Lists', 'data_structures'],
+    ['Algorithm Complexity and Big O Notation', 'algorithms'],
+    ['Memory Management', 'fundamentals'],
+    [undefined, 'fundamentals'],
+  ])('for the topic %s is %s', async (topic, subject) => {
+    server.lesson = ok({...multipleChoice, topic});
+    server.answer = ok(graded(false, {explanation: 'Olhe a linha 2.'}));
+    const tree = await open(ActivityType.multiple_choice);
+    await press(tree, 'lesson-option-a');
+    await pressMain(tree);
+
+    expect(tree.root.findByType(AgentIcon).props.subject).toBe(subject);
+    act(() => tree.unmount());
+  });
+});
+
+describe('two buttons in the footer', () => {
+  const titles = ['Enviar resposta', 'Ver a resposta certa'];
+
+  it('fit side by side from the width of the design up', () => {
+    expect(fitSideBySide(titles, 390, 1)).toBe(true);
+    expect(fitSideBySide(titles, 412, 1)).toBe(true);
+  });
+
+  it('are stacked on a narrow screen or with a large font', () => {
+    expect(fitSideBySide(titles, 320, 1)).toBe(false);
+    expect(fitSideBySide(titles, 360, 1)).toBe(false);
+    expect(fitSideBySide(titles, 390, 1.3)).toBe(false);
+    expect(fitSideBySide(titles, 412, 2)).toBe(false);
+  });
 });

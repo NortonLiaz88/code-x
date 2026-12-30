@@ -23,8 +23,9 @@ export interface Lesson {
 }
 
 /**
- * What `POST /user-activities` answers, without `correctAnswer`: the
- * lesson service drops it, so no screen can show it by accident.
+ * What `POST /user-activities` answers. It never carries the right
+ * answer: that comes only from `POST /user-activities/answer`, when the
+ * student asks for it (see utils/wrong-answer.ts).
  */
 export interface AnswerResult {
   id: number;
@@ -33,4 +34,10 @@ export interface AnswerResult {
   correct: boolean;
   finished: boolean;
   progress: NewProgress;
+  /** Wrong answers since the student last got it right or saw the answer. */
+  wrongAnswers?: number;
+  /** True when the student may ask for the right answer. */
+  canSeeAnswer?: boolean;
+  /** After a wrong answer, why that choice is wrong, when the lesson says. */
+  explanation?: string;
 }

@@ -67,3 +67,71 @@ export function buildWordBank(
  */
 export const joinWords = (words: BankWord[]) =>
   words.map(word => word.text).join(' ');
+
+// Enough for any real lesson; stops a search that would never end.
+const MAX_STEPS = 20000;
+
+/**
+ * The bank words that build `answer`, in order, or null when the bank
+ * can't build it (some old lessons have an answer that is none of their
+ * alternatives). Each copy of a word is used once, so an answer that
+ * needs "hora" twice takes both copies.
+ *
+ * The answer's own words are tried first. The API ignores spaces when it
+ * grades, so an answer written without them ("x=10") is also built from
+ * words that spell it out ("x", "=", "10").
+ */
+export function wordsForAnswer(
+  words: BankWord[],
+  answer: string,
+): number[] | null {
+  const free = new Map<string, number[]>();
+  words.forEach(word => {
+    free.set(word.text, [...(free.get(word.text) ?? []), word.id]);
+  });
+
+  const spaced = wordsOf(answer);
+  if (!spaced.length) {
+    return null;
+  }
+  const taken = new Map<string, number>();
+  const direct = spaced.map(text => {
+    const at = taken.get(text) ?? 0;
+    taken.set(text, at + 1);
+    return free.get(text)?.[at];
+  });
+  if (direct.every(id => id !== undefined)) {
+    return direct as number[];
+  }
+
+  // Longer words first, so "<=" is tried before "<".
+  const texts = Array.from(free.keys()).sort((a, b) => b.length - a.length);
+  const target = spaced.join('');
+  const used = new Map<string, number>();
+  const path: number[] = [];
+  let steps = 0;
+  const build = (from: number): boolean => {
+    if (from === target.length) {
+      return true;
+    }
+    for (const text of texts) {
+      const at = used.get(text) ?? 0;
+      const ids = free.get(text)!;
+      if (at >= ids.length || !target.startsWith(text, from)) {
+        continue;
+      }
+      if (++steps > MAX_STEPS) {
+        return false;
+      }
+      used.set(text, at + 1);
+      path.push(ids[at]!);
+      if (build(from + text.length)) {
+        return true;
+      }
+      path.pop();
+      used.set(text, at);
+    }
+    return false;
+  };
+  return build(0) ? path : null;
+}

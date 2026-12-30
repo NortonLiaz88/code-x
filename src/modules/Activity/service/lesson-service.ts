@@ -24,8 +24,9 @@ export async function fetchLesson(
  * Sends an answer to be graded. `response` is the text of the chosen
  * option in multiple choice, and the placed words in code completion.
  *
- * The API also sends `correctAnswer`, even after a wrong answer. It is
- * dropped here so that no screen can show it (see utils/wrong-answer.ts).
+ * The API no longer sends `correctAnswer` here. An older API that still
+ * does has it dropped, so the answer reaches a screen only through
+ * `revealAnswer` (see utils/wrong-answer.ts).
  */
 export async function sendAnswer(
   language: string,
@@ -42,4 +43,24 @@ export async function sendAnswer(
   }
   const {correctAnswer: _correctAnswer, ...result} = data;
   return result;
+}
+
+/**
+ * Asks for the right answer of a lesson. The API refuses (409) until the
+ * student has answered wrong three times, and asking twice is safe: it
+ * sends the same answer and records nothing new.
+ */
+export async function revealAnswer(
+  language: string,
+  referenceId: string,
+): Promise<string> {
+  const {data} = await api.post('/user-activities/answer', {
+    courseName: courseName(language),
+    activityId: referenceId,
+  });
+  const answer = data?.correctAnswer;
+  if (typeof answer !== 'string' || !answer.trim()) {
+    throw new Error('Unexpected lesson answer');
+  }
+  return answer;
 }

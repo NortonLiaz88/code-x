@@ -84,11 +84,21 @@ The screens exist, but no lesson can be answered correctly yet, and the API rewa
 | Result and progress | [#127](https://github.com/NortonLiaz88/code-x/issues/127) |
 | Code ordering | [#128](https://github.com/NortonLiaz88/code-x/issues/128) |
 
-**Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. After a wrong answer the app says it isn't right yet, shows the lesson's hint when the API sends one, never shows the answer, and keeps what the student chose so they can change it and send again. That rule lives in `src/modules/Activity/utils/wrong-answer.ts`. A code ordering lesson opens a notice until [#128](https://github.com/NortonLiaz88/code-x/issues/128).
+**Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. A code ordering lesson opens a notice until [#128](https://github.com/NortonLiaz88/code-x/issues/128). That notice and a lesson that fails to load show a resting Logi in soft greys above the words.
+
+**After a wrong answer** (decided on 2026-12-30) the app says it isn't right yet, shows the lesson's hint when the API sends one, and keeps what the student chose so they can change it and send again. Then:
+
+- The agent of the lesson's topic explains why that choice is wrong, when the lesson has an explanation for it.
+- After three wrong answers to a lesson, the student can ask for the right answer with "Ver a resposta certa". The API counts the tries and sends the answer only when asked; the app shows it in the lesson's own controls.
+- A lesson whose answer was shown earns no diamonds or XP, then or later, but opens the next lesson. Continue goes back to the path, not to the result.
+
+That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
 
 **Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress.
 
-**To decide:** whether the rule above for a wrong answer stays, whether to keep a streak, and which languages ship first.
+**Decided:** the rule above for a wrong answer, and study days instead of a streak: the app counts the days the student studied.
+
+**To decide:** which languages ship first.
 
 ## MVP 3: study schedule
 

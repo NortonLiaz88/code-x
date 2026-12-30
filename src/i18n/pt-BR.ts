@@ -297,6 +297,8 @@ const ptBR = {
     unavailable: 'Este tipo de lição ainda não está disponível no app.',
     backToLessons: 'Voltar para as lições',
     send: 'Enviar resposta',
+    // Beside Send, once the API lets the student ask for the answer.
+    seeAnswer: 'Ver a resposta certa',
     code: 'Código da lição',
     // Read aloud in place of the ---- that marks the gap in the code.
     gap: 'espaço para completar',
@@ -331,6 +333,19 @@ const ptBR = {
       sendFailedTitle: 'Não foi possível enviar sua resposta.',
       sendFailed:
         'Ela continua aqui. Toque em Enviar resposta para tentar de novo.',
+      // Read aloud the first time the second button appears.
+      canSeeAnswer: 'Se quiser, toque em Ver a resposta certa.',
+      // After the student asked to see the answer.
+      shown: 'Esta é a resposta certa.',
+      shownBody: 'Leia com calma e toque em Continuar.',
+      revealFailedTitle: 'Não foi possível mostrar a resposta certa.',
+      revealFailed:
+        'Sua resposta continua aqui. Toque em Ver a resposta certa para tentar de novo.',
+    },
+    // The topic agent says why a wrong answer is wrong.
+    explanation: {
+      label: 'Explicação do agente {{agent}}',
+      spoken: '{{agent}} explica: {{text}}',
     },
     // How a screen reader says a word of code that is only symbols.
     symbols: {
