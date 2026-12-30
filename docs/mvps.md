@@ -1,0 +1,132 @@
+# CodeX MVPs
+
+CodeX ships in four MVPs. MVP 1 is a tutor the student can talk to. The next ones add lessons, a study schedule and a store. The issues linked here hold the details and the current status; this page explains what each MVP is for and what it includes.
+
+| MVP | The student can | State on 2026-12-30 |
+| --- | --- | --- |
+| [MVP 1](#mvp-1-tutor-and-account) | Ask the tutor and manage the account | Built, device checks open |
+| [Launch](#launch) | Install the app from the store | In progress |
+| [MVP 2](#mvp-2-learning-path) | Follow a path of lessons and see progress | Hidden, needs rework |
+| [MVP 3](#mvp-3-study-schedule) | Plan study days and get reminders | Hidden, needs rework |
+| [MVP 4](#mvp-4-store-and-personalization) | Trade diamonds for fonts, wallpapers and sounds | Hidden, mostly to build |
+
+Before MVP 1 came M0, which made the three repositories safe and reproducible: secrets out of git, one command for the local stack, tests and CI.
+
+## How the app shows each MVP
+
+`src/config/sections.ts` says which MVP each section belongs to, and the app shows sections up to `APP_MVP` (default 1). To open the later screens while working on them, set it in `.env` and restart Metro with `yarn start --reset-cache`:
+
+```bash
+APP_MVP=2   # learning path and course progress; 3 adds the schedule, 4 the store
+```
+
+Until an MVP is finished, its screens are not fit for testers. When it is, raise `DEFAULT_MVP` in the same file.
+
+## Rules every MVP follows
+
+CodeX is made for autistic university students, so it stays calm and predictable. Testers asked for some of these rules, such as shorter answers and no typing animation ([SBIE 2024 paper](https://doi.org/10.5753/sbie.2024.242533)).
+
+- Text is short, literal and in Portuguese, from `src/i18n/pt-BR.ts`.
+- Motion takes 150 to 250 ms with no bounce, and Reduce motion makes it instant.
+- Sounds, vibration and animations each have their own switch.
+- State never shows by colour alone, and text passes 4.5:1 contrast.
+- Every control has a name for TalkBack.
+- Errors are said to the student, with a way to try again.
+
+## MVP 1: tutor and account
+
+**Goal:** a student signs up and gets help from the tutor at their own pace.
+
+- **Sign-up and session:** five short steps, password reset by email, and a session kept in secure storage.
+- **Tutor:** four subject agents (fundamentals, data structures, algorithms, recursion and dynamic programming) and five things to do: understand a concept, understand code, fix an error, plan an exercise, practise. Answers arrive one sentence at a time, with quick replies.
+- **Hints before answers:** when fixing an error or planning, the tutor goes from a question to the full solution in four levels.
+- **Conversations:** history with previews, questions kept while offline, and a button to report an answer.
+- **Account:** profile, password, and switches for sounds, vibration and animations.
+- **Privacy (LGPD):** consent at sign-up, data export and account deletion.
+
+**Still open:** the testers build ([#9](https://github.com/NortonLiaz88/code-x/issues/9)) and the checks on a phone ([#43](https://github.com/NortonLiaz88/code-x/issues/43), [#81](https://github.com/NortonLiaz88/code-x/issues/81)). Both checks are better done once, after the React Native upgrade ([#123](https://github.com/NortonLiaz88/code-x/issues/123)).
+
+## Launch
+
+**Goal:** people outside the team install CodeX and use it against the production server.
+
+| Work | Issue |
+| --- | --- |
+| New Architecture, then React Native 0.89 | [#121](https://github.com/NortonLiaz88/code-x/issues/121), [#122](https://github.com/NortonLiaz88/code-x/issues/122) |
+| Device review | [#123](https://github.com/NortonLiaz88/code-x/issues/123) |
+| Google Play closed testing | [#31](https://github.com/NortonLiaz88/code-x/issues/31) |
+| iOS build and TestFlight | [#32](https://github.com/NortonLiaz88/code-x/issues/32) |
+| Backups and uptime alerts on the server | [API #47](https://github.com/NortonLiaz88/code-x-node-api/issues/47) |
+| Hosted model for the tutor | [Tutor #14](https://github.com/NortonLiaz88/code-x-ai/issues/14) |
+| Android 17 (API 37), before August 2027 | [#124](https://github.com/NortonLiaz88/code-x/issues/124) |
+
+Launch needs only MVP 1. It doesn't wait for the later MVPs.
+
+## MVP 2: learning path
+
+**Goal:** a student learns through short lessons, in order, and sees what they have done.
+
+- A path of lessons, each one done, current or locked
+- Three kinds of lesson: multiple choice, code completion and code ordering
+- Diamonds and XP, earned once per lesson
+- Progress and statistics in Account
+
+The screens exist, but no lesson can be answered correctly yet, and the API rewards wrong answers. The API rules come first, since the screens depend on them.
+
+| Work | Issue |
+| --- | --- |
+| Grading and unlocking | [API #63](https://github.com/NortonLiaz88/code-x-node-api/issues/63) |
+| Progress, study days and diamonds | [API #64](https://github.com/NortonLiaz88/code-x-node-api/issues/64) |
+| Course by language and level, lesson order | [API #65](https://github.com/NortonLiaz88/code-x-node-api/issues/65) |
+| Lesson content | [API #66](https://github.com/NortonLiaz88/code-x-node-api/issues/66) |
+| Lesson screens | [#125](https://github.com/NortonLiaz88/code-x/issues/125) |
+| Learning path screen | [#126](https://github.com/NortonLiaz88/code-x/issues/126) |
+| Result and progress | [#127](https://github.com/NortonLiaz88/code-x/issues/127) |
+| Code ordering | [#128](https://github.com/NortonLiaz88/code-x/issues/128) |
+
+**Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress.
+
+**To decide:** what happens after a wrong answer, whether to keep a streak, and which languages ship first.
+
+## MVP 3: study schedule
+
+**Goal:** a student plans when to study and is reminded, without pressure.
+
+- A schedule with days, time of day and goal
+- A calendar of planned and studied days, with little text, as testers asked
+- Reminders on the chosen days only, scheduled on the phone
+
+| Work | Issue |
+| --- | --- |
+| Create and read a schedule | [API #67](https://github.com/NortonLiaz88/code-x-node-api/issues/67) |
+| Calendar in the right day and year | [API #68](https://github.com/NortonLiaz88/code-x-node-api/issues/68) |
+| Schedule form | [#129](https://github.com/NortonLiaz88/code-x/issues/129) |
+| Schedule screen | [#130](https://github.com/NortonLiaz88/code-x/issues/130) |
+| Reminders | [#131](https://github.com/NortonLiaz88/code-x/issues/131) |
+
+It depends on MVP 2 for the count of study days ([API #64](https://github.com/NortonLiaz88/code-x-node-api/issues/64)).
+
+**Done when** a student creates a schedule, gets a reminder with the app closed, and sees that day marked after studying.
+
+## MVP 4: store and personalization
+
+**Goal:** a student makes the app their own with what they earned.
+
+- Fonts, wallpapers and sounds, bought with diamonds
+- The item in use changes the whole app and stays after a restart
+- The student's own photo as wallpaper, unlocked by progress
+
+| Work | Issue |
+| --- | --- |
+| Purchase rules | [API #69](https://github.com/NortonLiaz88/code-x-node-api/issues/69) |
+| Apply fonts, wallpapers and sounds | [#132](https://github.com/NortonLiaz88/code-x/issues/132) |
+| Store screen | [#133](https://github.com/NortonLiaz88/code-x/issues/133) |
+| Wallpaper from the gallery | [#134](https://github.com/NortonLiaz88/code-x/issues/134) |
+
+It depends on MVP 2 for the diamond balance ([API #64](https://github.com/NortonLiaz88/code-x-node-api/issues/64)).
+
+**Done when** a student earns diamonds, buys an item and uses it, and the text stays readable.
+
+## Not planned yet
+
+The paper also describes a review section, with different ways to go over the content, and programming news. Neither has a defined scope or issues.
