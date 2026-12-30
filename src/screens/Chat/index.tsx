@@ -1,7 +1,8 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {useState} from 'react';
 import Toast from 'react-native-toast-message';
-import {FlatList, KeyboardAvoidingView, View} from 'react-native';
+import {FlatList, KeyboardAvoidingView, ScrollView, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
@@ -127,6 +128,7 @@ export default function Chat() {
 
   const flatList = React.useRef<any>(null);
   const {reduced} = useMotion();
+  const insets = useSafeAreaInsets();
   // The scroll view's own end, not FlatList's: FlatList works it out from
   // the last message's height as last measured, which on Android lags
   // behind a reply that just grew (a code block landing), so the list
@@ -195,9 +197,14 @@ export default function Chat() {
   }, [messages]);
 
   // Edge-to-edge (RN 0.81) stops Android from resizing the window for the
-  // keyboard, so the screen makes room for it itself on both platforms.
+  // keyboard, so the screen makes room for it itself on both platforms. The
+  // keyboard's position counts from the top of the window, but this view
+  // starts below the status bar (App.tsx pads it): the offset is that gap.
   return (
-    <KeyboardAvoidingView style={{flex: 1}} behavior="padding">
+    <KeyboardAvoidingView
+      style={{flex: 1}}
+      behavior="padding"
+      keyboardVerticalOffset={insets.top}>
       <ChatWrapper>
         <ChatHeader
           topic={topic}
@@ -270,14 +277,30 @@ export default function Chat() {
           <JumpToLatest visible={showJump} onPress={() => goToEnd(!reduced)} />
         </View>
 
-        <View style={{justifyContent: 'flex-end', marginTop: 8}}>
+        {/* With the keyboard up the choices don't all fit: they shrink and
+            scroll, so the message field stays above the keyboard. */}
+        <View style={{flexShrink: 1, justifyContent: 'flex-end', marginTop: 8}}>
           {canPickSubject ? (
-            <Fade key="subject" appear={opened.current}>
-              <SubjectPicker onPick={pickSubject} />
+            <Fade
+              key="subject"
+              appear={opened.current}
+              style={{flexShrink: 1}}>
+              <ScrollView
+                style={{flexGrow: 0}}
+                keyboardShouldPersistTaps="handled">
+                <SubjectPicker onPick={pickSubject} />
+              </ScrollView>
             </Fade>
           ) : canPickScenario ? (
-            <Fade key="scenario" appear={opened.current}>
-              <ScenarioPicker onPick={pickScenario} />
+            <Fade
+              key="scenario"
+              appear={opened.current}
+              style={{flexShrink: 1}}>
+              <ScrollView
+                style={{flexGrow: 0}}
+                keyboardShouldPersistTaps="handled">
+                <ScenarioPicker onPick={pickScenario} />
+              </ScrollView>
             </Fade>
           ) : (
             // In with each reply. They go at once when the student sends: a
