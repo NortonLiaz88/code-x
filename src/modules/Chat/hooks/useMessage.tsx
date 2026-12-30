@@ -276,7 +276,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       );
       showText(reply.answer, true);
       return reply;
-    } catch (err) {
+    } catch {
       if (controller.signal.aborted) {
         throw new SendAborted();
       }

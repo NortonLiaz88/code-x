@@ -6,7 +6,7 @@ The app ships in four MVPs: the tutor first, then lessons, a study schedule and 
 
 ## Setup
 
-Follow the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) for Android and/or iOS, then:
+Follow the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) for Android and/or iOS. The app is on React Native 0.89, which needs Node 22.13 or newer, JDK 17 and, for Android, SDK Platform 37, Build-Tools 37.0.0 and NDK 28.2.13676358. Then, with Yarn 1:
 
 ```bash
 yarn install

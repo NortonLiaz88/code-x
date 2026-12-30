@@ -254,7 +254,7 @@ export const StartupSplash: React.FC<Props> = ({ready}) => {
 
 const styles = StyleSheet.create({
   screen: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: theme.colors.surface,
