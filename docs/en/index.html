@@ -33,7 +33,11 @@ a{color:#2E7D32}a:hover{color:#1B5E20}
 .cx-reveal{animation:cx-up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
 .cx-halo{animation:cx-halo linear both;animation-timeline:view();animation-range:entry 20% cover 35%}
 .cx-agent{animation:cx-agent linear both;animation-timeline:view();animation-range:var(--from) var(--to)}}
+.cx-road{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width: 1160px){.cx-navwide{display:none}}
+@media (max-width: 960px){.cx-road{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width: 760px){.cx-navlink{display:none}}
+@media (max-width: 560px){.cx-road{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -49,6 +53,7 @@ a{color:#2E7D32}a:hover{color:#1B5E20}
 <a class="cx-navlink" href="#tutor" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">The tutor</a>
 <a class="cx-navlink" href="#build" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">How it's built</a>
 <a class="cx-navlink" href="#research" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">Research</a>
+<a class="cx-navlink cx-navwide" href="#roadmap" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">Roadmap</a>
 <a class="cx-navlink" href="https://github.com/NortonLiaz88/code-x" style="font-size: 15px; font-weight: 700; color: #3D4870; text-decoration: none">GitHub</a>
 <span style="display: inline-flex; border: 1px solid #DDE3EF; border-radius: 22px; overflow: hidden" role="group" aria-label="Language">
 <a href="../" lang="pt-BR" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 800; color: #3D4870; text-decoration: none">PT</a>
@@ -164,6 +169,22 @@ a{color:#2E7D32}a:hover{color:#1B5E20}
 }</pre>
 </figure>
 </div>
+</div>
+</section>
+
+<section id="roadmap" aria-labelledby="roadmap-title">
+<div style="max-width: 1160px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 32px">
+<div class="cx-reveal" style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+<h2 id="roadmap-title" style="margin: 0; font-size: clamp(28px, 6vw, 38px); line-height: 1.15; font-weight: 800">What's coming</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3D4870">CodeX grows in four steps, one at a time. Each one reaches students only when it works from start to finish.</p>
+</div>
+<ol class="cx-road" style="margin: 0; padding: 0; list-style: none; display: grid; gap: 20px">
+<li class="cx-card cx-reveal" style="border: 2px solid #2E7D32; border-radius: 20px; padding: 23px; display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #2E7D32">MVP 1</span><span style="font-size: 13px; font-weight: 800; border-radius: 999px; padding: 4px 12px; white-space: nowrap; color: #1B5E20; background: #E8F5E9">Now</span></span><h3 style="margin: 0; font-size: 19px; font-weight: 800">Tutor and account</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Talk to Logi about programming, with hints before the answer, and choose what moves, vibrates and makes sound.</p></li>
+<li class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #2E7D32">MVP 2</span><span style="font-size: 13px; font-weight: 800; border-radius: 999px; padding: 4px 12px; white-space: nowrap; color: #3D4870; background: #F6F8FC">Next</span></span><h3 style="margin: 0; font-size: 19px; font-weight: 800">Lesson path</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Short lessons in a clear order, with progress always in view.</p></li>
+<li class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #2E7D32">MVP 3</span><span style="font-size: 13px; font-weight: 800; border-radius: 999px; padding: 4px 12px; white-space: nowrap; color: #3D4870; background: #F6F8FC">Later</span></span><h3 style="margin: 0; font-size: 19px; font-weight: 800">Study schedule</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Pick the days and the time to study, and get reminders only on those days.</p></li>
+<li class="cx-card cx-reveal" style="border: 1px solid #E6EAF2; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px"><span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 800; color: #2E7D32">MVP 4</span><span style="font-size: 13px; font-weight: 800; border-radius: 999px; padding: 4px 12px; white-space: nowrap; color: #3D4870; background: #F6F8FC">Later</span></span><h3 style="margin: 0; font-size: 19px; font-weight: 800">Store and personalization</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #3D4870">Trade what you earned by studying for fonts, wallpapers and sounds.</p></li>
+</ol>
+<a href="https://github.com/NortonLiaz88/code-x/blob/main/docs/mvps.md" hreflang="en" style="align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 800">See the full plan on GitHub</a>
 </div>
 </section>
 
