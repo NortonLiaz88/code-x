@@ -1,5 +1,5 @@
-// Every text the MVP 1 screens show. Keys are grouped by screen; `common`
-// holds what several screens share.
+// Every text the MVP 1 screens and the lesson screens show. Keys are
+// grouped by screen; `common` holds what several screens share.
 const ptBR = {
   common: {
     continue: 'Continuar',
@@ -288,6 +288,107 @@ const ptBR = {
     animationsHint: 'Movimentos suaves nas telas e no chat.',
     switchFailed: 'Não deu para salvar. A opção voltou como estava.',
     switchesSaveOnTap: 'Cada opção é salva assim que você toca nela.',
+  },
+  // Lessons (MVP 2): multiple choice and code completion.
+  lesson: {
+    title: 'Lição',
+    loading: 'Carregando a lição…',
+    loadFailed: 'Não foi possível carregar a lição.',
+    unavailable: 'Este tipo de lição ainda não está disponível no app.',
+    backToLessons: 'Voltar para as lições',
+    send: 'Enviar resposta',
+    // Beside Send, once the API lets the student ask for the answer.
+    seeAnswer: 'Ver a resposta certa',
+    code: 'Código da lição',
+    // Read aloud in place of the ---- that marks the gap in the code.
+    gap: 'espaço para completar',
+    choice: {
+      instruction: 'Escolha uma opção.',
+    },
+    completion: {
+      instruction: 'Toque nas palavras, em ordem, para completar o código.',
+      answer: 'Sua resposta',
+      empty: 'Nenhuma palavra ainda.',
+      // The dashed box that shows where the next word goes.
+      next: 'A próxima palavra entra aqui.',
+      bank: 'Palavras',
+      clear: 'Limpar resposta',
+      placeHint: 'Coloca esta palavra na resposta.',
+      returnHint: 'Tira esta palavra da resposta.',
+      placedLabel: '{{word}}, palavra {{position}} de {{total}} da resposta',
+      usedLabel: '{{word}}, já está na resposta',
+      placed: '{{word}} entrou na resposta. Resposta: {{answer}}',
+      returned: '{{word}} saiu da resposta. Resposta: {{answer}}',
+      returnedEmpty: '{{word}} saiu da resposta. A resposta está vazia.',
+      cleared: 'A resposta está vazia.',
+    },
+    result: {
+      correct: 'Resposta certa.',
+      correctBody: 'Toque em Continuar.',
+      // After a wrong answer: calm, and never the word "errado".
+      notYet: 'Ainda não está certo.',
+      notYetBody:
+        'Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos.',
+      hint: 'Dica: {{hint}}',
+      sendFailedTitle: 'Não foi possível enviar sua resposta.',
+      sendFailed:
+        'Ela continua aqui. Toque em Enviar resposta para tentar de novo.',
+      // Read aloud the first time the second button appears.
+      canSeeAnswer: 'Se quiser, toque em Ver a resposta certa.',
+      // After the student asked to see the answer.
+      shown: 'Esta é a resposta certa.',
+      shownBody: 'Leia com calma e toque em Continuar.',
+      revealFailedTitle: 'Não foi possível mostrar a resposta certa.',
+      revealFailed:
+        'Sua resposta continua aqui. Toque em Ver a resposta certa para tentar de novo.',
+    },
+    // The topic agent says why a wrong answer is wrong.
+    explanation: {
+      label: 'Explicação do agente {{agent}}',
+      spoken: '{{agent}} explica: {{text}}',
+    },
+    // How a screen reader says a word of code that is only symbols.
+    symbols: {
+      assign: 'igual',
+      equal: 'igual igual',
+      notEqual: 'diferente',
+      less: 'menor que',
+      greater: 'maior que',
+      lessOrEqual: 'menor ou igual',
+      greaterOrEqual: 'maior ou igual',
+      plus: 'mais',
+      minus: 'menos',
+      asterisk: 'asterisco',
+      doubleAsterisk: 'dois asteriscos',
+      slash: 'barra',
+      percent: 'porcento',
+      colon: 'dois pontos',
+      semicolon: 'ponto e vírgula',
+      comma: 'vírgula',
+    },
+  },
+  // The topic of a lesson, which the API sends in English.
+  topics: {
+    'Variables and Data Types': 'Variáveis e Tipos de Dados',
+    'Control Structures': 'Estruturas de Controle',
+    'Functions and Methods': 'Funções e Métodos',
+    'Basic Input/Output': 'Entrada/Saída Básica',
+    'Error Handling': 'Tratamento de Erros',
+    'Arrays and Lists': 'Arrays e Listas',
+    'Object-Oriented Programming (OOP)':
+      'Programação Orientada a Objetos (POO)',
+    Recursion: 'Recursão',
+    'Data Structures': 'Estruturas de Dados',
+    'Memory Management': 'Gerenciamento de Memória',
+    'Concurrency and Multithreading': 'Concorrência e Multithreading',
+    'Networking Basics': 'Noções Básicas de Redes',
+    'Design Patterns': 'Padrões de Projeto',
+    'Algorithm Complexity and Big O Notation':
+      'Complexidade de Algoritmos e Notação Big O',
+    'Advanced Data Structures': 'Estruturas de Dados Avançadas',
+    'Functional Programming': 'Programação Funcional',
+    'Compiler Theory': 'Teoria de Compiladores',
+    'Parallel Computing': 'Computação Paralela',
   },
 };
 

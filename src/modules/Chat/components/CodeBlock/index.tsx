@@ -14,6 +14,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {t} from '../../../../i18n';
 import {codeLanguage} from './languages';
+import {codeColors, codeText} from '../../../../styles/code';
 
 const COPIED_MS = 2000;
 const CARD_ICON = '#B0BEC5';
@@ -182,7 +183,7 @@ const styles = StyleSheet.create({
   card: {
     marginVertical: 8,
     borderRadius: 12,
-    backgroundColor: '#263238',
+    backgroundColor: codeColors.card,
     overflow: 'hidden',
   },
   header: {
@@ -203,12 +204,7 @@ const styles = StyleSheet.create({
   action: {flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32},
   actionText: {fontSize: 13, color: '#ECEFF1', fontWeight: '600'},
   preview: {padding: 12},
-  code: {
-    fontFamily: 'monospace',
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#ECEFF1',
-  },
+  code: codeText,
   codeLarge: {fontSize: 16, lineHeight: 24},
   backdrop: {
     flex: 1,
@@ -246,7 +242,7 @@ const styles = StyleSheet.create({
   sheetCode: {
     flex: 1,
     borderRadius: 12,
-    backgroundColor: '#263238',
+    backgroundColor: codeColors.card,
   },
   sheetActions: {flexDirection: 'row', gap: 12, marginTop: 16},
   sheetButton: {

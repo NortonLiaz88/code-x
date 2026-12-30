@@ -1,92 +1,69 @@
-import React, {useEffect} from 'react';
+import React, {useMemo, useState} from 'react';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
-import {PageWrapper} from '../../../../components/Common/styles';
+
+import {ActivityType} from '../../../../enums';
+import {t} from '../../../../i18n';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
-import {Header} from '../../components/Header';
-import {useActivity} from '../../hooks/use-activity.hook';
-import {useHome} from '../../../Home/hooks/use-home';
-import DefaultButton from '../../../../components/DefaultButton';
-import {renderActivityModal} from '../../utils/render-modal';
-import Select from '../../../../components/Select';
+import {
+  ChoiceList,
+  ChoiceOption,
+  choiceOptions,
+} from '../../components/ChoiceList';
+import {LessonFrame} from '../../components/LessonFrame';
+import {useLesson} from '../../hooks/use-lesson';
+import {answerAsCode} from '../../utils/lesson-code';
 
 type Props = NativeStackScreenProps<
   HomeStackParamList,
   'MultipleChoiceExercise'
 >;
 
+/**
+ * The option that is the right answer. The API sends the answer's text;
+ * spaces around it don't count.
+ */
+const optionWithText = (options: ChoiceOption[], answer: string) =>
+  options.find(option => option.text === answer) ??
+  options.find(option => option.text.trim() === answer.trim());
+
+/**
+ * A multiple choice lesson: a question, sometimes with code, and one
+ * option to pick. The API grades the text of the option, not its letter.
+ * When the student asks to see the right answer, its option is chosen
+ * for them and the options lock.
+ */
 export const MultipleChoice: React.FC<Props> = ({route, navigation}) => {
-  const {params} = route;
+  const state = useLesson(route.params.activity, ActivityType.multiple_choice);
+  const [selected, setSelected] = useState<string | null>(null);
 
-  const {
-    fetchActivity,
-    sendAnswer,
-    setSendingAnswer,
-    setUserResponse,
-    reset,
-    retry,
-    currentOption,
-    setCurrentOption,
-    activity,
-    options,
-    sendingAnswer,
-    userResponse,
-    userActivity,
-  } = useActivity();
+  const alternatives = state.lesson?.alternatives;
+  const options = useMemo(() => choiceOptions(alternatives), [alternatives]);
+  const chosen = options.find(option => option.key === selected);
 
-  const {course} = useHome();
-
-  const language = course?.language;
-  const activityId = params.activity.referenceId;
-
-  useEffect(() => {
-    console.log('MultipleChoice', activityId);
-    const fetch = async () => {
-      await fetchActivity(language!, activityId);
-    };
-    fetch();
-
-    return () => {
-      reset();
-    };
-  }, [language, activityId, fetchActivity, reset]);
-
-  const handleSendAnswer = async () => {
-    setSendingAnswer(true);
-    await sendAnswer(
-      course?.language.toLowerCase()!,
-      params.activity.referenceId,
-      userResponse!,
-    );
-    setSendingAnswer(false);
-  };
+  // A shown answer takes the place of the student's choice. Some old
+  // lessons have an answer that is none of their options: then no option
+  // is marked and the answer is written in the message.
+  const shown = state.shownAnswer;
+  const right = shown === null ? undefined : optionWithText(options, shown);
 
   return (
-    <PageWrapper>
-      {activity && <Header activity={activity} />}
-      <Select
-        currentValue={currentOption}
-        setCurrentValue={setCurrentOption}
-        items={options}
-        onSelect={value => setUserResponse(value)}
+    <LessonFrame
+      state={state}
+      response={chosen ? chosen.text : null}
+      instruction={t('lesson.choice.instruction')}
+      onBack={navigation.goBack}
+      // Replaces the lesson, so Back from the result goes to the path.
+      onContinue={result => navigation.replace('Finish', {activity: result})}
+      shownCode={shown !== null && !right ? answerAsCode(shown) : null}>
+      <ChoiceList
+        options={options}
+        selected={shown === null ? selected : right?.key ?? null}
+        locked={state.locked}
+        onSelect={key => {
+          setSelected(key);
+          state.edited();
+        }}
       />
-      <DefaultButton
-        type="PRIMARY"
-        title="Enviar"
-        loading={sendingAnswer}
-        disabled={!userResponse}
-        onPress={handleSendAnswer}
-      />
-
-      {userActivity &&
-        renderActivityModal({
-          open: !!userActivity,
-          props: userActivity!,
-          onPress: () => {
-            navigation.navigate('Finish', {activity: userActivity});
-            reset();
-          },
-          retry,
-        })}
-    </PageWrapper>
+    </LessonFrame>
   );
 };

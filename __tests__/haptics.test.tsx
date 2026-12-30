@@ -53,6 +53,14 @@ describe('haptic patterns', () => {
     });
   });
 
+  it('make choosing in a lesson the lightest tap', () => {
+    const total = (event: keyof typeof HAPTIC_PATTERNS) =>
+      (HAPTIC_PATTERNS[event] ?? []).reduce((sum, ms) => sum + ms, 0);
+    (['correct', 'wrong', 'answerShown', 'activityDone'] as const).forEach(
+      event => expect(total('selected')).toBeLessThan(total(event)),
+    );
+  });
+
   it('vibrate for a moment on Android', () => {
     playHaptic('correct');
     expect(vibrate).toHaveBeenCalledWith(HAPTIC_PATTERNS.correct);

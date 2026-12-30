@@ -21,6 +21,7 @@ class FeedbackSoundModule(private val context: ReactApplicationContext) :
       "messageReceived" to R.raw.feedback_message_received,
       "correct" to R.raw.feedback_correct,
       "wrong" to R.raw.feedback_wrong,
+      "answerShown" to R.raw.feedback_answer_shown,
       "activityDone" to R.raw.feedback_activity_done,
   )
 

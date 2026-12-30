@@ -7,6 +7,10 @@ export type FeedbackEvent =
   | 'messageReceived'
   | 'correct'
   | 'wrong'
+  /** The student asked to see the right answer: not a success, not an error. */
+  | 'answerShown'
+  /** A tap that chooses an option or moves a word in a lesson. */
+  | 'selected'
   | 'activityDone'
   | 'loaded';
 
