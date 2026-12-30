@@ -114,7 +114,10 @@ let post: jest.SpiedFunction<typeof api.post>;
 let announce: jest.SpiedFunction<
   typeof AccessibilityInfo.announceForAccessibility
 >;
+// The moments the app answered with a sound or a vibration. Taps that
+// choose are counted apart: there is one for every option or word.
 const played: string[] = [];
+let taps = 0;
 const navigation = {goBack: jest.fn(), replace: jest.fn()};
 
 beforeEach(() => {
@@ -143,7 +146,14 @@ beforeEach(() => {
     .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
     .mockResolvedValue(false);
   played.length = 0;
-  registerFeedbackPlayer('sound', event => played.push(event));
+  taps = 0;
+  registerFeedbackPlayer('haptics', event => {
+    if (event === 'selected') {
+      taps += 1;
+    } else {
+      played.push(event);
+    }
+  });
   navigation.goBack.mockClear();
   navigation.replace.mockClear();
 });
@@ -686,8 +696,8 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
         ? 'Esta é a resposta certa. 6. Leia com calma e toque em Continuar.'
         : 'Esta é a resposta certa. hora maior ou igual 6 and hora menor que 12. Leia com calma e toque em Continuar.',
     );
-    // No sound of success: nothing was earned.
-    expect(played).toEqual(['wrong']);
+    // Its own calm note, not the one of success: nothing was earned.
+    expect(played).toEqual(['wrong', 'answerShown']);
 
     // One button, Continue, back to the lesson path and not to the result.
     const buttons = tree.root.findAllByType(DefaultButton);
@@ -866,6 +876,22 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
     laidOut();
     expect(scrollToEnd).toHaveBeenCalledTimes(1);
     expect(scrollToEnd).toHaveBeenCalledWith({animated: !reduced});
+    act(() => tree.unmount());
+  });
+
+  it('answers each choice with a light tap, and nothing else', async () => {
+    const tree = await open(type);
+    await answer[type].right(tree);
+    // One for the option, or one for each word.
+    const choices = type === ActivityType.multiple_choice ? 1 : 7;
+    expect(taps).toBe(choices);
+
+    if (type === ActivityType.code_completion_exercise) {
+      await press(tree, controls(tree, PLACED)[0]!.props.testID);
+      await press(tree, 'lesson-clear');
+      expect(taps).toBe(choices + 2);
+    }
+    expect(played).toEqual([]);
     act(() => tree.unmount());
   });
 

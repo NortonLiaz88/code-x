@@ -83,6 +83,8 @@ The screens exist, but no lesson can be answered correctly yet, and the API rewa
 | Learning path screen | [#126](https://github.com/NortonLiaz88/code-x/issues/126) |
 | Result and progress | [#127](https://github.com/NortonLiaz88/code-x/issues/127) |
 | Code ordering | [#128](https://github.com/NortonLiaz88/code-x/issues/128) |
+| Explain first: a short explanation before the questions | [#141](https://github.com/NortonLiaz88/code-x/issues/141) |
+| What does this code show? | [#142](https://github.com/NortonLiaz88/code-x/issues/142) |
 
 **Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. A code ordering lesson opens a notice until [#128](https://github.com/NortonLiaz88/code-x/issues/128). That notice and a lesson that fails to load show a resting Logi in soft greys above the words.
 
@@ -93,6 +95,8 @@ The screens exist, but no lesson can be answered correctly yet, and the API rewa
 - A lesson whose answer was shown earns no diamonds or XP, then or later, but opens the next lesson. Continue goes back to the path, not to the result.
 
 That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
+
+**Sounds and vibration in a lesson:** a right answer, a wrong answer, a shown answer and a finished lesson each have their own soft sound and light vibration. Choosing an option or moving a word only vibrates, lightly, because one answer can take many taps. Both follow their switches in Account.
 
 **Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress.
 

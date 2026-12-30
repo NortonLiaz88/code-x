@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 
+import {feedback} from '../../../../hooks/useFeedback';
 import theme from '../../../../styles/theme';
 import {Alternatives} from '../../models/lesson';
 import {looksLikeCode} from '../../utils/lesson-code';
@@ -50,7 +51,10 @@ export const ChoiceList: React.FC<Props> = ({
           accessibilityLabel={option.text}
           accessibilityState={{checked, disabled: !!locked}}
           disabled={locked}
-          onPress={() => onSelect(option.key)}
+          onPress={() => {
+            feedback('selected');
+            onSelect(option.key);
+          }}
           testID={`lesson-option-${option.key}`}
           style={({pressed}) => [
             styles.card,

@@ -233,6 +233,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         if (!mounted.current) {
           return;
         }
+        feedback('answerShown');
         setShownAnswer(answer);
         setWrong(null);
         setRevealStatus('idle');

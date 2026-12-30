@@ -3,14 +3,17 @@ import {NativeModules, Platform} from 'react-native';
 import {FeedbackEvent, registerFeedbackPlayer} from '../../hooks/useFeedback';
 
 /**
- * The moments with a sound. Loading stays quiet. The sounds are made by
- * tools/sounds/make_sounds.py and live in android/app/src/main/res/raw.
+ * The moments with a sound. Loading stays quiet, and so does choosing in a
+ * lesson: one answer can take many taps, so they only vibrate. The sounds
+ * are made by tools/sounds/make_sounds.py and live in
+ * android/app/src/main/res/raw.
  */
 export const SOUND_EVENTS: readonly FeedbackEvent[] = [
   'messageSent',
   'messageReceived',
   'correct',
   'wrong',
+  'answerShown',
   'activityDone',
 ];
 

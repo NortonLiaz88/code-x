@@ -30,6 +30,8 @@ SOUNDS = {
     "feedback_correct": [(E5, 0, 120), (G5, 110, 170)],
     # A low, quiet step down: not an alarm.
     "feedback_wrong": [(G4, 0, 140), (E4, 130, 200)],
+    # One level note, neither up nor down: here is the answer.
+    "feedback_answer_shown": [(C5, 0, 220)],
     # A short rising chord, played one note after another.
     "feedback_activity_done": [(C5, 0, 140), (E5, 110, 140), (G5, 220, 180)],
 }

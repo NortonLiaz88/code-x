@@ -1,3 +1,5 @@
+import {existsSync, readFileSync} from 'fs';
+import {join} from 'path';
 import {NativeModules, Platform} from 'react-native';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
@@ -35,8 +37,18 @@ describe('sound effects', () => {
     expect(play).toHaveBeenCalledWith(event);
   });
 
-  it('stay quiet while loading', () => {
-    playSound('loaded');
+  it.each(SOUND_EVENTS)('have a file and a native entry for %s', event => {
+    const main = join(__dirname, '../android/app/src/main');
+    const file = `feedback_${event.replace(/[A-Z]/g, c => `_${c}`)}`;
+    const name = file.toLowerCase();
+    expect(existsSync(join(main, `res/raw/${name}.wav`))).toBe(true);
+    expect(
+      readFileSync(join(main, 'java/com/codex/FeedbackSoundModule.kt'), 'utf8'),
+    ).toContain(`"${event}" to R.raw.${name},`);
+  });
+
+  it.each(['loaded', 'selected'] as const)('stay quiet for %s', event => {
+    playSound(event);
     expect(play).not.toHaveBeenCalled();
   });
 

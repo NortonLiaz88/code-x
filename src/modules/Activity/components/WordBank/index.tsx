@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 
+import {feedback} from '../../../../hooks/useFeedback';
 import {t} from '../../../../i18n';
 import ptBR from '../../../../i18n/pt-BR';
 import theme from '../../../../styles/theme';
@@ -75,6 +76,7 @@ export const WordBank: React.FC<Props> = ({
 
   const place = (word: BankWord) => {
     const next = [...answer, word];
+    feedback('selected');
     onChange(next.map(item => item.id));
     AccessibilityInfo.announceForAccessibility(
       t('lesson.completion.placed', {
@@ -86,6 +88,7 @@ export const WordBank: React.FC<Props> = ({
 
   const takeBack = (word: BankWord) => {
     const next = answer.filter(item => item.id !== word.id);
+    feedback('selected');
     onChange(next.map(item => item.id));
     AccessibilityInfo.announceForAccessibility(
       next.length
@@ -98,6 +101,7 @@ export const WordBank: React.FC<Props> = ({
   };
 
   const clear = () => {
+    feedback('selected');
     onChange([]);
     AccessibilityInfo.announceForAccessibility(t('lesson.completion.cleared'));
   };
