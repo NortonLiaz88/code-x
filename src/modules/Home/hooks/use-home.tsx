@@ -15,7 +15,8 @@ interface HomeContextData {
   course: Course | null;
   profile: ProfileResponseDTO | null;
   loading: boolean;
-  fetchCourses: () => Promise<void>;
+  /** Loads the student's course and returns it, or null when it fails. */
+  fetchCourses: () => Promise<Course | null>;
   fetchProfile: () => Promise<void>;
 }
 
@@ -30,11 +31,11 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
   const fetchCourses = React.useCallback(async () => {
     try {
       setLoading(true);
-      const response = await api.get('/courses/active');
-      console.log('Courses', response.data);
+      const response = await api.get<Course>('/courses/active');
       setCourses(response.data);
-    } catch (error) {
-      console.log('Error fetching courses', error);
+      return response.data;
+    } catch {
+      return null;
     } finally {
       setLoading(false);
     }
@@ -44,15 +45,14 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
     try {
       setLoading(true);
       const response = await api.get('/profile/me');
-      console.log('Profile', response.data);
       setProfile(response.data);
       setAnimationsPreference(response.data?.userPreference?.chatAnimation);
       setFeedbackPreferences({
         soundEffects: response.data?.userPreference?.soundEffects,
         hapticFeedback: response.data?.userPreference?.vibration,
       });
-    } catch (error) {
-      console.log('Error fetching profile', error);
+    } catch {
+      // The screens that need the profile show their own empty state.
     } finally {
       setLoading(false);
     }

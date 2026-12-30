@@ -84,9 +84,11 @@ The screens exist, but no lesson can be answered correctly yet, and the API rewa
 | Result and progress | [#127](https://github.com/NortonLiaz88/code-x/issues/127) |
 | Code ordering | [#128](https://github.com/NortonLiaz88/code-x/issues/128) |
 
+**Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. After a wrong answer the app says it isn't right yet, shows the lesson's hint when the API sends one, never shows the answer, and keeps what the student chose so they can change it and send again. That rule lives in `src/modules/Activity/utils/wrong-answer.ts`. A code ordering lesson opens a notice until [#128](https://github.com/NortonLiaz88/code-x/issues/128).
+
 **Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress.
 
-**To decide:** what happens after a wrong answer, whether to keep a streak, and which languages ship first.
+**To decide:** whether the rule above for a wrong answer stays, whether to keep a streak, and which languages ship first.
 
 ## MVP 3: study schedule
 

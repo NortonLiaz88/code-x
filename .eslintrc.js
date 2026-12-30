@@ -1,5 +1,6 @@
-// Screens and code that MVP 1 ships: UI text there comes from src/i18n.
-const MVP1_UI = [
+// Screens and code that MVP 1 ships, and the MVP 2 screens rebuilt so far:
+// UI text there comes from src/i18n.
+const I18N_UI = [
   'App.tsx',
   'src/components/**',
   'src/routes/**',
@@ -8,6 +9,9 @@ const MVP1_UI = [
   // Account blocks for course progress ship in MVP 2.
   'src/modules/Account/{hooks,pages}/**',
   'src/modules/Account/components/{Details,Form,Header}/**',
+  // MVP 2 lesson screens: multiple choice and code completion.
+  'src/screens/{MultipleChoice,CodeCompletion,LessonUnavailable}/**',
+  'src/modules/Activity/**',
 ];
 
 module.exports = {
@@ -31,7 +35,7 @@ module.exports = {
   overrides: [
     {
       // Text shown in JSX must go through t(); see src/i18n.
-      files: MVP1_UI,
+      files: I18N_UI,
       excludedFiles: ['**/styles.ts'],
       rules: {
         'i18next/no-literal-string': [

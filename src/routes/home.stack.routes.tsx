@@ -2,21 +2,23 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
 import Home from '../screens/Home';
 import {Activity} from '../models/course';
-import {MultipleChoiceWrapper} from '../screens/MultipleChoice';
+import MultipleChoice from '../screens/MultipleChoice';
+import CodeCompletion from '../screens/CodeCompletion';
+import LessonUnavailable from '../screens/LessonUnavailable';
 import {FinishActivity} from '../modules/FinishActivity/pages';
-import {CodeCompletionChoiceWrapper} from '../screens/CodeCompletionChoice';
+import {AnswerResult} from '../modules/Activity/models/lesson';
 
-// Definindo os tipos para o StackNavigator de Home
+// The learning path, one screen per kind of lesson, and the result.
 export type HomeStackParamList = {
   Home: undefined;
   CodeCompletionExercise: {activity: Activity};
   MultipleChoiceExercise: {activity: Activity};
   CodeOrderingExercise: {activity: Activity};
-  Finish: {activity: any};
+  Finish: {activity: AnswerResult};
 };
 
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
-// Define o StackNavigator para a tela Home
+
 export function HomeStackScreen() {
   const screenOptions = useStackOptions();
   return (
@@ -24,15 +26,16 @@ export function HomeStackScreen() {
       <HomeStack.Screen name="Home" component={Home} />
       <HomeStack.Screen
         name="CodeCompletionExercise"
-        component={CodeCompletionChoiceWrapper}
+        component={CodeCompletion}
       />
       <HomeStack.Screen
         name="MultipleChoiceExercise"
-        component={MultipleChoiceWrapper}
+        component={MultipleChoice}
       />
+      {/* Code ordering is issue #128: until then it says so in words. */}
       <HomeStack.Screen
         name="CodeOrderingExercise"
-        component={CodeCompletionChoiceWrapper}
+        component={LessonUnavailable}
       />
       <HomeStack.Screen name="Finish" component={FinishActivity} />
     </HomeStack.Navigator>

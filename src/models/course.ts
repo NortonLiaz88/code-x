@@ -6,7 +6,8 @@ export interface Activity {
   name: string;
   description: string;
   level: CourseLevel;
-  type: ActivityType; // Supondo que ActivityType seja um enum
+  type: ActivityType;
+  /** The lesson's id in the lesson store; the API calls it activityId. */
   referenceId: string;
   courseId: number;
   enabled: boolean;
@@ -20,18 +21,4 @@ export interface Course {
   language: Language;
   level: CourseLevel;
   activities?: Activity[];
-}
-
-export type AlternativeKey = 'a' | 'b' | 'c' | 'd';
-
-export interface ActivityResponseDTO {
-  _id: string;
-  question: string;
-  code: string;
-  answer: string;
-  alternatives: Record<AlternativeKey, string>;
-  id_: string;
-  level: 'beginner' | 'intermediate' | 'advanced';
-  topic: string;
-  template_name: string;
 }
