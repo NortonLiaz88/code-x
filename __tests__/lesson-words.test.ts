@@ -1,0 +1,229 @@
+import {describe, expect, it, jest} from '@jest/globals';
+
+import api from '../src/services/api';
+import {
+  fetchLesson,
+  sendAnswer,
+} from '../src/modules/Activity/service/lesson-service';
+import {
+  buildWordBank,
+  joinWords,
+} from '../src/modules/Activity/utils/word-bank';
+import {
+  parseLessonCode,
+  splitAtGaps,
+} from '../src/modules/Activity/utils/lesson-code';
+import {wrongAnswerFeedback} from '../src/modules/Activity/utils/wrong-answer';
+import {choiceOptions} from '../src/modules/Activity/components/ChoiceList';
+import {spokenWord} from '../src/modules/Activity/components/WordBank';
+
+// The lessons the team wrote, as they are stored for the API.
+const lessons: {
+  _id: {$oid: string};
+  template_name: string;
+  code?: string;
+  answer: string;
+  alternatives: Record<string, string>;
+}[] = require('../activity.json');
+const completion = lessons.filter(
+  lesson => lesson.template_name === 'code_completion_exercise',
+);
+
+const texts = (alternatives: Record<string, string>, seed = 'lesson') =>
+  buildWordBank(alternatives, seed).map(word => word.text);
+const wordsOf = (snippet: string) => snippet.split(/\s+/).filter(Boolean);
+// How the API compares a code completion answer.
+const graded = (text: string) => text.replace(/\s+/g, '');
+
+describe('word bank', () => {
+  it('keeps a word as many times as one alternative needs it', () => {
+    const bank = texts({
+      a: 'hora >= 6 and hora < 12',
+      b: 'hora > 12',
+      c: 'frutas + frutas',
+      d: 'hora',
+    });
+    const count = (word: string) => bank.filter(text => text === word).length;
+    expect(count('hora')).toBe(2);
+    expect(count('frutas')).toBe(2);
+    expect(count('12')).toBe(1);
+    expect(bank).toHaveLength(11);
+  });
+
+  it('has no empty word when an alternative starts with a space or has line breaks', () => {
+    expect(texts({a: ' tokens = []', b: 'x\n  y'}).sort()).toEqual(
+      ['=', '[]', 'tokens', 'x', 'y'].sort(),
+    );
+  });
+
+  it('gives each word its own id, also when two words are equal', () => {
+    const bank = buildWordBank({a: 'a + a'}, 'lesson');
+    expect(bank.map(word => word.id)).toEqual([0, 1, 2]);
+  });
+
+  it('mixes the words the same way every time for the same lesson', () => {
+    const alternatives = {a: 'return a + b', b: 'print ( a - b )', c: 'a * b'};
+    expect(texts(alternatives, 'one')).toEqual(texts(alternatives, 'one'));
+    expect(texts(alternatives, 'one')).not.toEqual(texts(alternatives, 'two'));
+    expect(texts(alternatives, 'one')).not.toEqual(
+      Object.values(alternatives).flatMap(wordsOf).filter(unique),
+    );
+  });
+
+  it('joins the placed words into what the API grades', () => {
+    const bank = buildWordBank({a: 'return a + b'}, 'lesson');
+    const inOrder = wordsOf('return a + b').map(
+      text => bank.find(word => word.text === text)!,
+    );
+    expect(joinWords(inOrder)).toBe('return a + b');
+    expect(graded(joinWords(inOrder))).toBe(graded('return a + b'));
+  });
+
+  it('can build every alternative of every real lesson', () => {
+    expect(completion.length).toBeGreaterThan(40);
+    completion.forEach(lesson => {
+      const bank = texts(lesson.alternatives, lesson._id.$oid);
+      Object.values(lesson.alternatives).forEach(alternative => {
+        const left = [...bank];
+        wordsOf(alternative).forEach(word => {
+          const at = left.indexOf(word);
+          expect(at).toBeGreaterThanOrEqual(0);
+          left.splice(at, 1);
+        });
+      });
+    });
+  });
+
+  it('makes the real lesson that repeats a word answerable', () => {
+    const lesson = completion.find(
+      item => item.answer === 'hora >= 6 and hora < 12',
+    )!;
+    const bank = texts(lesson.alternatives, lesson._id.$oid);
+    expect(bank.filter(text => text === 'hora').length).toBeGreaterThanOrEqual(
+      2,
+    );
+  });
+});
+
+function unique(word: string, index: number, all: string[]) {
+  return all.indexOf(word) === index;
+}
+
+describe('lesson code', () => {
+  it('takes the code out of its fence, with the language', () => {
+    expect(parseLessonCode('```python\n____("Olá")\n```')).toEqual({
+      code: '____("Olá")',
+      language: 'python',
+    });
+    expect(parseLessonCode('```\nx = 1\n  y = 2\n```\n')).toEqual({
+      code: 'x = 1\n  y = 2',
+      language: undefined,
+    });
+  });
+
+  it('takes code written without a fence as it is', () => {
+    expect(parseLessonCode('x = ----')).toEqual({code: 'x = ----'});
+  });
+
+  it('has no code for a lesson without one', () => {
+    expect(parseLessonCode(undefined)).toBeNull();
+    expect(parseLessonCode('  ')).toBeNull();
+  });
+
+  it('cuts the code at each gap, dashes or underscores', () => {
+    expect(splitAtGaps('soma = ----\nprint(soma)')).toEqual([
+      'soma = ',
+      '\nprint(soma)',
+    ]);
+    expect(splitAtGaps('futures._____(_____) as e')).toEqual([
+      'futures.',
+      '(',
+      ') as e',
+    ]);
+    expect(splitAtGaps('class ---:')).toEqual(['class ', ':']);
+    // Dunder names and short runs are code, not gaps.
+    expect(splitAtGaps('def __init__(self): x -= 1')).toHaveLength(1);
+  });
+
+  it('reads every real lesson', () => {
+    lessons.forEach(lesson => {
+      const parsed = parseLessonCode(lesson.code);
+      expect(parsed?.code).toBeTruthy();
+      expect(parsed?.code).not.toContain('```');
+      if (lesson.template_name === 'code_completion_exercise') {
+        expect(splitAtGaps(parsed!.code).length).toBeGreaterThan(1);
+      }
+    });
+  });
+});
+
+describe('lesson pieces', () => {
+  it('lists the options in letter order, without empty ones', () => {
+    expect(choiceOptions({b: '6', a: '5', c: ' ', d: 'x * 3'})).toEqual([
+      {key: 'a', text: '5'},
+      {key: 'b', text: '6'},
+      {key: 'd', text: 'x * 3'},
+    ]);
+    expect(choiceOptions(undefined)).toEqual([]);
+  });
+
+  it('says symbols by name and other words as they are', () => {
+    expect(spokenWord('<')).toBe('menor que');
+    expect(spokenWord('==')).toBe('igual igual');
+    expect(spokenWord('hora_atual')).toBe('hora_atual');
+    expect(spokenWord('range(n):')).toBe('range(n):');
+  });
+
+  it('never has the right answer in what is shown after a wrong one', () => {
+    const feedback = wrongAnswerFeedback({
+      _id: '1',
+      question: 'Q',
+      tip: ' Olhe a linha 2. ',
+    });
+    expect(feedback).toEqual({
+      title: 'Ainda não está certo.',
+      body: 'Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos.',
+      hint: 'Dica: Olhe a linha 2.',
+    });
+    expect(wrongAnswerFeedback({_id: '1', question: 'Q'}).hint).toBeUndefined();
+  });
+});
+
+describe('lesson service', () => {
+  it('asks for the lesson by course name in lower case, safe for a URL', async () => {
+    const get = jest
+      .spyOn(api, 'get')
+      .mockResolvedValue({data: {_id: 'abc', question: 'Q'}});
+    await fetchLesson('CSharp', 'abc');
+    expect(get).toHaveBeenLastCalledWith('/activities/csharp/abc');
+    await fetchLesson('C#', 'a/b');
+    expect(get).toHaveBeenLastCalledWith('/activities/c%23/a%2Fb');
+    get.mockRestore();
+  });
+
+  it('refuses a lesson answer that is not a lesson', async () => {
+    const get = jest.spyOn(api, 'get').mockResolvedValue({data: ''});
+    await expect(fetchLesson('Python', 'abc')).rejects.toThrow();
+    get.mockRestore();
+  });
+
+  it('sends the answer as the API expects and drops the right answer', async () => {
+    const post = jest.spyOn(api, 'post').mockResolvedValue({
+      data: {id: 1, correct: false, correctAnswer: '6', progress: {}},
+    });
+    const result = await sendAnswer('Python', 'abc', '5');
+    expect(post).toHaveBeenCalledWith('/user-activities', {
+      courseName: 'python',
+      activityId: 'abc',
+      response: '5',
+    });
+    expect(result).toEqual({id: 1, correct: false, progress: {}});
+    post.mockRestore();
+  });
+
+  it('treats an answer without a grade as a failed send', async () => {
+    const post = jest.spyOn(api, 'post').mockResolvedValue({data: {}});
+    await expect(sendAnswer('Python', 'abc', '5')).rejects.toThrow();
+    post.mockRestore();
+  });
+});
