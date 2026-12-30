@@ -1,12 +1,15 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {Text, TouchableOpacity} from 'react-native';
+import {KeyboardAvoidingView, Text, TouchableOpacity} from 'react-native';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 const mockStart = jest.fn();
 let mockChat: any;
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({navigate: jest.fn()}),
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({top: 34, right: 0, bottom: 15, left: 0}),
 }));
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
@@ -71,6 +74,15 @@ describe('Chat new conversation button', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     mockStart.mockClear();
+  });
+
+  // The screen starts below the status bar; without the offset the keyboard
+  // covers the message field by the status bar's height.
+  it('leaves room for the status bar when the keyboard opens', async () => {
+    await render({});
+    expect(
+      tree.root.findByType(KeyboardAvoidingView).props.keyboardVerticalOffset,
+    ).toBe(34);
   });
 
   it('starts right away when only the greeting is on screen', async () => {
