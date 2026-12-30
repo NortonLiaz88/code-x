@@ -5,10 +5,6 @@ import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 const mockStart = jest.fn();
 let mockChat: any;
-jest.mock('react-native-keyboard-aware-scroll-view', () => {
-  const {FlatList} = require('react-native');
-  return {KeyboardAwareFlatList: FlatList};
-});
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({navigate: jest.fn()}),
 }));
