@@ -96,6 +96,8 @@ The screens exist, but no lesson can be answered correctly yet, and the API rewa
 
 That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
 
+**What does this code show?** ([#142](https://github.com/NortonLiaz88/code-x/issues/142)) is a multiple choice lesson whose options are small screens with what the program could print. The API marks it with `options_are_output`; it is graded and explained like the others, and the API's tests run each program to check its answer.
+
 **Sounds and vibration in a lesson:** a right answer, a wrong answer, a shown answer and a finished lesson each have their own soft sound and light vibration. Choosing an option or moving a word only vibrates, lightly, because one answer can take many taps. Both follow their switches in Account.
 
 **Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress.

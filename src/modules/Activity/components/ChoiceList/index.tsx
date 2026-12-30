@@ -5,6 +5,7 @@ import {feedback} from '../../../../hooks/useFeedback';
 import theme from '../../../../styles/theme';
 import {Alternatives} from '../../models/lesson';
 import {looksLikeCode} from '../../utils/lesson-code';
+import {ChoiceMark} from '../ChoiceMark';
 
 export interface ChoiceOption {
   /** The option's letter in the lesson: a, b, c or d. */
@@ -22,7 +23,7 @@ export const choiceOptions = (alternatives?: Alternatives): ChoiceOption[] =>
         typeof option.text === 'string' && !!option.text.trim(),
     );
 
-interface Props {
+export interface ChoiceProps {
   options: ChoiceOption[];
   selected: string | null;
   onSelect: (key: string) => void;
@@ -35,7 +36,7 @@ interface Props {
  * has a thicker green line, a soft green ground and a filled circle, so
  * it shows by shape as well as colour. Screen readers hear radio buttons.
  */
-export const ChoiceList: React.FC<Props> = ({
+export const ChoiceList: React.FC<ChoiceProps> = ({
   options,
   selected,
   onSelect,
@@ -61,9 +62,7 @@ export const ChoiceList: React.FC<Props> = ({
             checked && styles.cardChecked,
             pressed && styles.pressed,
           ]}>
-          <View style={[styles.mark, checked && styles.markChecked]}>
-            {checked && <View style={styles.markFill} />}
-          </View>
+          <ChoiceMark checked={checked} />
           <Text
             style={[styles.text, looksLikeCode(option.text) && styles.code]}>
             {option.text}
@@ -101,24 +100,6 @@ const styles = StyleSheet.create({
   },
   pressed: {
     backgroundColor: theme.colors.ground,
-  },
-  mark: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    borderWidth: 2,
-    borderColor: theme.colors.muted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  markChecked: {
-    borderColor: theme.colors.primary,
-  },
-  markFill: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: theme.colors.primary,
   },
   text: {
     flex: 1,

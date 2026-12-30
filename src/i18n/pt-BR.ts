@@ -305,6 +305,14 @@ const ptBR = {
     choice: {
       instruction: 'Escolha uma opção.',
     },
+    // "What does this code show?": each option is a small screen.
+    output: {
+      instruction: 'Escolha a tela certa.',
+      // How a screen reader says one: "Tela com: passou, depois fim".
+      option: 'Tela com: {{output}}',
+      nextLine: ', depois ',
+      emptyLine: 'uma linha vazia',
+    },
     completion: {
       instruction: 'Toque nas palavras, em ordem, para completar o código.',
       answer: 'Sua resposta',
@@ -329,6 +337,8 @@ const ptBR = {
       notYet: 'Ainda não está certo.',
       notYetBody:
         'Você pode mudar sua resposta e enviar de novo. Tentar de novo não tira pontos.',
+      notYetScreen:
+        'Você pode escolher outra tela e enviar de novo. Tentar de novo não tira pontos.',
       hint: 'Dica: {{hint}}',
       sendFailedTitle: 'Não foi possível enviar sua resposta.',
       sendFailed:
@@ -365,6 +375,8 @@ const ptBR = {
       colon: 'dois pontos',
       semicolon: 'ponto e vírgula',
       comma: 'vírgula',
+      openBracket: 'abre colchete',
+      closeBracket: 'fecha colchete',
     },
   },
   // The topic of a lesson, which the API sends in English.

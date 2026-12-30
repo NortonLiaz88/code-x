@@ -25,6 +25,10 @@ import {LessonCode} from '../src/modules/Activity/components/LessonCode';
 import {ResultPanel} from '../src/modules/Activity/components/ResultPanel';
 import {AgentExplanation} from '../src/modules/Activity/components/AgentExplanation';
 import {fitSideBySide} from '../src/modules/Activity/components/LessonFrame';
+import {
+  fitTwoColumns,
+  ScreenChoices,
+} from '../src/modules/Activity/components/ScreenChoices';
 import {AgentIcon} from '../src/components/AgentIcon';
 import {RestingLogi} from '../src/components/RestingLogi';
 import DefaultButton from '../src/components/DefaultButton';
@@ -1026,6 +1030,125 @@ describe('multiple choice lesson', () => {
     expect(tree.root.findAllByType(LessonCode)).toHaveLength(0);
     expect(texts(tree)).toContain(multipleChoice.question);
     act(() => tree.unmount());
+  });
+});
+
+// Multiple choice whose options are what the program could print.
+describe('"what does this code show?" lesson', () => {
+  const screens = {
+    ...multipleChoice,
+    options_are_output: true,
+    topic: 'Control Structures',
+    question: 'O que este programa mostra quando a nota é 7?',
+    code: '```python\nnota = 7\nif nota >= 6:\n    print("passou")\nprint("fim")\n```',
+    alternatives: {a: 'passou', b: 'passou\nfim', c: 'fim', d: '7\nfim'},
+  };
+  const type = ActivityType.multiple_choice;
+  const option = (tree: Tree, key: string) =>
+    control(tree, `lesson-option-${key}`).props;
+  /** How many options each row has. */
+  const rows = (tree: Tree) => {
+    const parents = controls(tree, /^lesson-option-/).map(node => node.parent);
+    return Array.from(new Set(parents)).map(
+      row => parents.filter(parent => parent === row).length,
+    );
+  };
+
+  beforeEach(() => {
+    server.lesson = ok(screens);
+  });
+
+  it('draws each option as a screen, two in a row', async () => {
+    window(390);
+    const tree = await open(type);
+
+    expect(tree.root.findAllByType(ScreenChoices)).toHaveLength(1);
+    expect(texts(tree)).toEqual(
+      expect.arrayContaining(['Escolha a tela certa.', 'passou\nfim']),
+    );
+    expect(rows(tree)).toEqual([2, 2]);
+    expect(['a', 'b', 'c', 'd'].map(key => option(tree, key))).toMatchObject(
+      [
+        'Tela com: passou',
+        'Tela com: passou, depois fim',
+        'Tela com: fim',
+        'Tela com: 7, depois fim',
+      ].map(accessibilityLabel => ({
+        accessibilityRole: 'radio',
+        accessibilityLabel,
+        accessibilityState: {checked: false, disabled: false},
+      })),
+    );
+    act(() => tree.unmount());
+  });
+
+  it('puts one in a row when a line would not fit', async () => {
+    window(390, 2.5);
+    const tree = await open(type);
+    expect(rows(tree)).toEqual([1, 1, 1, 1]);
+    act(() => tree.unmount());
+  });
+
+  it('sends the screen with its line breaks, and marks it', async () => {
+    const tree = await open(type);
+    await press(tree, 'lesson-option-b');
+    expect(taps).toBe(1);
+    expect(option(tree, 'b').accessibilityState.checked).toBe(true);
+    expect(option(tree, 'a').accessibilityState.checked).toBe(false);
+
+    await pressMain(tree);
+    expect(post).toHaveBeenCalledWith(
+      '/user-activities',
+      expect.objectContaining({response: 'passou\nfim'}),
+    );
+    expect(panel(tree).kind).toBe('correct');
+    act(() => tree.unmount());
+  });
+
+  it('talks about screens after a wrong answer, then shows the right one', async () => {
+    server.answer = ok(
+      wrongThrice({explanation: 'O último print não está no if.'}),
+    );
+    server.reveal = revealed('passou\nfim');
+    const tree = await open(type);
+    await press(tree, 'lesson-option-a');
+    await pressMain(tree);
+
+    expect(panel(tree).body).toBe(
+      'Você pode escolher outra tela e enviar de novo. Tentar de novo não tira pontos.',
+    );
+    expect(explanation(tree)?.props.text).toBe(
+      'O último print não está no if.',
+    );
+
+    await press(tree, SEE_ANSWER);
+    expect(panels(tree)).toEqual(['shown']);
+    expect(announce).toHaveBeenLastCalledWith(
+      'Esta é a resposta certa. passou, depois fim. Leia com calma e toque em Continuar.',
+    );
+    expect(option(tree, 'b').accessibilityState).toEqual({
+      checked: true,
+      disabled: true,
+    });
+    act(() => tree.unmount());
+  });
+
+  it('is a plain multiple choice lesson without the mark', async () => {
+    server.lesson = ok({...screens, options_are_output: undefined});
+    const tree = await open(type);
+    expect(tree.root.findAllByType(ScreenChoices)).toHaveLength(0);
+    expect(texts(tree)).toContain('Escolha uma opção.');
+    act(() => tree.unmount());
+  });
+
+  it('knows how many characters fit in half the screen', () => {
+    // The API's lessons go up to 13 characters in a line.
+    expect(fitTwoColumns(['x'.repeat(13)], 390, 1)).toBe(true);
+    expect(fitTwoColumns(['x'.repeat(14), 'a'], 390, 1)).toBe(false);
+    expect(fitTwoColumns(['a\n' + 'x'.repeat(12)], 360, 1)).toBe(true);
+    expect(fitTwoColumns(['x'.repeat(13)], 390, 1.3)).toBe(false);
+    // Ten characters are 90 dp, all the room there is: too close to call.
+    expect(fitTwoColumns(['calculando'], 320, 1)).toBe(false);
   });
 });
 

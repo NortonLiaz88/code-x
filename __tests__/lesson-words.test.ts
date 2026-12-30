@@ -22,7 +22,10 @@ import {
   wrongAnswerFeedback,
 } from '../src/modules/Activity/utils/wrong-answer';
 import {choiceOptions} from '../src/modules/Activity/components/ChoiceList';
-import {spokenWord} from '../src/modules/Activity/components/WordBank';
+import {
+  spokenOutput,
+  spokenWord,
+} from '../src/modules/Activity/utils/spoken-code';
 
 // The lessons the team wrote, as they are stored for the API.
 const lessons: {
@@ -356,5 +359,21 @@ describe('lesson service', () => {
     const post = jest.spyOn(api, 'post').mockResolvedValue({data: {}});
     await expect(sendAnswer('Python', 'abc', '5')).rejects.toThrow();
     post.mockRestore();
+  });
+});
+
+describe('what a program prints, for a screen reader', () => {
+  it('says each line in order', () => {
+    expect(spokenOutput('passou\nfim')).toBe('passou, depois fim');
+    expect(spokenOutput('0\n1\n2')).toBe('0, depois 1, depois 2');
+  });
+
+  it('tells a list from a number, and says symbols and empty lines', () => {
+    expect(spokenOutput('3')).toBe('3');
+    expect(spokenOutput('[3]')).toBe('abre colchete 3 fecha colchete');
+    expect(spokenOutput('2 + 3')).toBe('2 mais 3');
+    expect(spokenOutput('oi\n\nfim')).toBe(
+      'oi, depois uma linha vazia, depois fim',
+    );
   });
 });
