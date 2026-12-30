@@ -93,7 +93,7 @@ export function ChatHistory() {
   const open = useStableCallback(async (conversation: ChatConversation) => {
     try {
       await openConversation(conversation);
-      navigation.navigate('ChatHome');
+      navigation.popTo('ChatHome');
     } catch {
       setState('error');
     }

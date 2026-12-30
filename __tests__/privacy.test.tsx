@@ -105,7 +105,7 @@ describe('PrivacySettings', () => {
       .mockResolvedValue({data: {account: {id: 7}}});
     const share = jest
       .spyOn(Share, 'share')
-      .mockResolvedValue({action: 'sharedAction'});
+      .mockResolvedValue({action: 'sharedAction', activityType: undefined});
 
     act(() => button('Baixar meus dados').props.onPress());
     expect(get).not.toHaveBeenCalled();

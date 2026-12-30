@@ -18,7 +18,7 @@ jobs:
   aab:
     runs-on: ubuntu-latest
     steps:
-      # Same as CI: the RN 0.81 build outgrows the runner's free disk.
+      # Same as CI: the RN 0.89 build outgrows the runner's free disk.
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: yarn
       - uses: actions/setup-java@v4
         with:

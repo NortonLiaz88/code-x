@@ -1,37 +1,14 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {useEffect, useMemo, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
-import {withSpring, withTiming} from 'react-native-reanimated';
 import DuoDragDrop, {
   Word,
   Lines,
   Placeholder,
-  DuoAnimatedStyleWorklet,
 } from '@jamsch/react-native-duo-drag-drop';
 import {colors} from './components/colors';
 import {useActivity} from '../../hooks/use-activity.hook';
 
-const customAnimatedStyle: DuoAnimatedStyleWorklet = (
-  style,
-  isGestureActive,
-) => {
-  'worklet';
-  // Scale the word when the gesture is active
-  const transform: object[] = style.transform;
-  transform.push({
-    scale: withTiming(isGestureActive ? 1.5 : 1, {duration: 20}),
-  });
-  style.opacity = withTiming(isGestureActive ? 0.8 : 1, {duration: 20});
-  style.top = withTiming(isGestureActive ? -10 : 0, {duration: 20});
-
-  // Apply a spring when the word moves to it's destination
-  if (!isGestureActive) {
-    style.transform[0].translateX = withSpring(style.transform[0].translateX);
-    style.transform[1].translateY = withSpring(style.transform[1].translateY);
-  }
-
-  return style;
-};
 interface Props {
   // listeningCard: ListeningCardResponse;
   alternatives: string[];
@@ -64,7 +41,6 @@ export const DragDrop = ({
   const [, setLog] = useState<string[]>([]);
   const [gradeWords] = useState<boolean[]>([]);
   const [answeredWords, setAnsweredWords] = useState<string[]>([]);
-  const [shouldUseCustomWorket] = useState(false);
 
   const [isPhrase, setIsPhrase] = useState(false);
   const [items, setItems] = useState<string[]>([]);
@@ -163,9 +139,6 @@ export const DragDrop = ({
         wordBankOffsetY={10}
         wordBankAlignment="center"
         extraData={gradeWords}
-        animatedStyleWorklet={
-          shouldUseCustomWorket ? customAnimatedStyle : undefined
-        }
         onDrop={ev => {
           const {destination, index, position} = ev;
 

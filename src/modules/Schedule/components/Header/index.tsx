@@ -2,8 +2,11 @@ import React from 'react';
 import {HeaderTitle, HeaderWrapper} from './styles';
 import Icon from 'react-native-vector-icons/Feather';
 import {RFValue} from 'react-native-responsive-fontsize';
-import {useNavigation} from '@react-navigation/native';
+import {NavigatorScreenParams, useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {View} from 'react-native';
+import {HomeStackParamList} from '../../../../routes/home.stack.routes';
+import {ScheduleStackParamList} from '../../../../routes/schedule.stack.routes';
 
 interface Props {
   title: string;
@@ -11,10 +14,21 @@ interface Props {
 }
 
 export const ScheduleHeader: React.FC<Props> = ({title, hasEdit}) => {
-  const {navigate} = useNavigation();
+  // HomeStack is the tab next to this stack.
+  const {navigate, popTo} = useNavigation<
+    NativeStackNavigationProp<
+      ScheduleStackParamList & {
+        HomeStack: NavigatorScreenParams<HomeStackParamList>;
+      }
+    >
+  >();
 
   const handleGoBack = () => {
-    navigate(hasEdit ? 'Home' : 'ScheduleHome');
+    if (hasEdit) {
+      navigate('HomeStack', {screen: 'Home', pop: true});
+    } else {
+      popTo('ScheduleHome');
+    }
   };
 
   const handleEdit = () => {

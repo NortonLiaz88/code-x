@@ -19,7 +19,7 @@ export const FinishActivity: React.FC<Props> = ({route, navigation}) => {
   }, []);
 
   const handleNavigate = () => {
-    navigation.navigate('Home');
+    navigation.popTo('Home');
   };
 
   return (

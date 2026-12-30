@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {KeyboardAvoidingView, Platform, StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Controller, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import Toast from 'react-native-toast-message';
@@ -20,9 +21,11 @@ import {Message} from './styles';
 import {Fade} from '../../components/Fade';
 import {DoneMark} from '../../components/DoneMark';
 import {useTranslation} from 'react-i18next';
+import {StackParamList} from '../../routes/auth.routes';
 
 export default function ForgotPassword() {
-  const {goBack, navigate} = useNavigation();
+  const {goBack, popTo} =
+    useNavigation<NativeStackNavigationProp<StackParamList>>();
   const {t} = useTranslation();
   const [sending, setSending] = useState(false);
   // The API's answer, shown once the link is on its way.
@@ -108,7 +111,7 @@ export default function ForgotPassword() {
             <DefaultButton
               title={t('passwordReset.backToLogin')}
               type={'PRIMARY'}
-              onPress={() => navigate('Login')}
+              onPress={() => popTo('Login')}
             />
           ) : (
             <DefaultButton
@@ -116,7 +119,7 @@ export default function ForgotPassword() {
               type={'PRIMARY'}
               loading={sending}
               disabled={sending}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => handleSubmit(onSubmit)()}
             />
           )}
         </Footer>

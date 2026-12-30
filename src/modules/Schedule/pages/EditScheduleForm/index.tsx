@@ -26,6 +26,8 @@ import {useScheduleProvider} from '../../hooks/use-schedule';
 import {ScheduleHeader} from '../../components/Header';
 import DefaultButton from '../../../../components/DefaultButton';
 import {useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {ScheduleStackParamList} from '../../../../routes/schedule.stack.routes';
 
 export default function EditScheduleForm() {
   const [repeatEveryDay, setRepeatEveryDay] = React.useState(false);
@@ -41,7 +43,8 @@ export default function EditScheduleForm() {
     updateSchedule,
   } = useScheduleProvider();
 
-  const {navigate} = useNavigation();
+  const {popTo} =
+    useNavigation<NativeStackNavigationProp<ScheduleStackParamList>>();
 
   useEffect(() => {
     const init = async () => {
@@ -52,7 +55,7 @@ export default function EditScheduleForm() {
 
   const handleEditSchedule = async () => {
     await updateSchedule();
-    navigate('ScheduleHome');
+    popTo('ScheduleHome');
   };
 
   const defaultIndex = useMemo(() => {

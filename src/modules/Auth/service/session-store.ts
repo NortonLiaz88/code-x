@@ -49,5 +49,5 @@ export const clearSession = async (): Promise<void> => {
 };
 
 export const removeLegacyCredentials = async (): Promise<void> => {
-  await AsyncStorage.multiRemove(LEGACY_KEYS);
+  await AsyncStorage.removeMany(LEGACY_KEYS);
 };

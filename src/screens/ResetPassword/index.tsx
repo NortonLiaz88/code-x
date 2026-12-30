@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {KeyboardAvoidingView, Platform, StyleSheet} from 'react-native';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Controller, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import Toast from 'react-native-toast-message';
@@ -29,7 +30,7 @@ const FIELDS = [
 ] as const;
 
 export default function ResetPassword() {
-  const {navigate} = useNavigation();
+  const {popTo} = useNavigation<NativeStackNavigationProp<StackParamList>>();
   const {t} = useTranslation();
   const {params} = useRoute<RouteProp<StackParamList, 'ResetPassword'>>();
   const token = params?.token;
@@ -62,7 +63,7 @@ export default function ResetPassword() {
         text2: t('passwordReset.savedHint'),
         autoHide: true,
       });
-      navigate('Login');
+      popTo('Login');
     } catch (err) {
       if (err instanceof ExpiredResetLink) {
         setExpired(true);
@@ -91,7 +92,7 @@ export default function ResetPassword() {
       style={styles.flex}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Container>
-        <RegisterHeader onGoBack={() => navigate('Login')} />
+        <RegisterHeader onGoBack={() => popTo('Login')} />
         <Title>
           {expired
             ? t('passwordReset.expiredTitle')
@@ -136,7 +137,7 @@ export default function ResetPassword() {
             <DefaultButton
               title={t('passwordReset.requestNew')}
               type={'PRIMARY'}
-              onPress={() => navigate('ForgotPassword')}
+              onPress={() => popTo('ForgotPassword')}
             />
           ) : (
             <DefaultButton
@@ -144,7 +145,7 @@ export default function ResetPassword() {
               type={'PRIMARY'}
               loading={sending}
               disabled={sending}
-              onPress={handleSubmit(onSubmit)}
+              onPress={() => handleSubmit(onSubmit)()}
             />
           )}
         </Footer>

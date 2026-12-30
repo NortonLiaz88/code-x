@@ -17,6 +17,7 @@ module.exports = {
         envName: 'APP_ENV',
       },
     ],
-    'react-native-reanimated/plugin',
+    // Must stay last.
+    'react-native-worklets/plugin',
   ],
 };

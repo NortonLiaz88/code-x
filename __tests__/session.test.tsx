@@ -89,7 +89,7 @@ describe('session', () => {
       token: jwt(1),
       refreshToken: 'refresh-1',
     });
-    const stored = await AsyncStorage.multiGet(await AsyncStorage.getAllKeys());
+    const stored = await AsyncStorage.getMany(await AsyncStorage.getAllKeys());
     expect(JSON.stringify(stored)).not.toContain('codex123');
   });
 
@@ -127,12 +127,12 @@ describe('session', () => {
   });
 
   it('removes what older builds stored, password included', async () => {
-    await AsyncStorage.multiSet([
-      ['@codeX:userEmail', 'aluno@codex.local'],
-      ['@codeX:userPassword', 'codex123'],
-      ['@codex:saveLogin', 'true'],
-      ['@codex:chatQueue:1', '[]'],
-    ]);
+    await AsyncStorage.setMany({
+      '@codeX:userEmail': 'aluno@codex.local',
+      '@codeX:userPassword': 'codex123',
+      '@codex:saveLogin': 'true',
+      '@codex:chatQueue:1': '[]',
+    });
 
     await mount();
 

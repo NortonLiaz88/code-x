@@ -32,6 +32,12 @@ export type AppTabParamList = {
 
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
+const PILL_WIDTH = 64;
+
+// React Navigation pads each tab by this much and has no option to change
+// it. The bar is too short for that, so the icon and label take it back.
+const TAB_PADDING = 5;
+
 // The active tab gets a soft pill and a filled icon, so it differs by
 // shape as well as by colour.
 const tabIcon =
@@ -49,7 +55,7 @@ const tabIcon =
 
 const styles = StyleSheet.create({
   pill: {
-    width: 64,
+    width: PILL_WIDTH,
     height: 32,
     borderRadius: 16,
     alignItems: 'center',
@@ -71,6 +77,14 @@ export const AppStackRoutes = () => {
           fontSize: RFValue(12),
           fontFamily: theme.fonts.bold,
           paddingTop: 2,
+          marginBottom: -TAB_PADDING,
+        },
+        // The icon takes the space the label leaves, whatever the bar's
+        // height, so the pill always fits above it.
+        tabBarIconStyle: {
+          flex: 1,
+          width: PILL_WIDTH,
+          marginTop: -TAB_PADDING,
         },
         tabBarBadgeStyle: {
           backgroundColor: theme.colors.primary,
