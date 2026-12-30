@@ -869,6 +869,28 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
     act(() => tree.unmount());
   });
 
+  it('keeps the message in view when the footer grows', async () => {
+    server.answer = ok(graded(false, {canSeeAnswer: true}));
+    const tree = await open(type);
+    const column = tree.root
+      .findAllByType(ScrollView)
+      .find(node => node.props.onContentSizeChange)!;
+    const scrollToEnd = column.instance.scrollToEnd as jest.Mock;
+    scrollToEnd.mockClear();
+    const resized = () => act(() => column.props.onLayout());
+
+    // Nothing to keep in view yet.
+    await answer[type].right(tree);
+    resized();
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
+    await pressMain(tree);
+    scrollToEnd.mockClear();
+    resized();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
   it.each([
     ['fades the result in', false, 200],
     ['shows the result at once with Reduce motion on', true, 0],

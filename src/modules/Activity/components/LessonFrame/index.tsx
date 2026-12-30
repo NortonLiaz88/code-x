@@ -233,6 +233,13 @@ export const LessonFrame: React.FC<Props> = ({
       scroll.current?.scrollToEnd({animated: !reduced});
     }
   };
+  // The footer grows when the second button goes under Send, and would
+  // cover the end of the message: the message comes back into view.
+  const keepResultInView = () => {
+    if (shownResult) {
+      scroll.current?.scrollToEnd({animated: !reduced});
+    }
+  };
 
   const topic = lesson?.topic ? translateConcepts(lesson.topic) : undefined;
   const code = phase === 'ready' ? parseLessonCode(lesson?.code) : null;
@@ -257,6 +264,7 @@ export const LessonFrame: React.FC<Props> = ({
             ref={scroll}
             style={styles.scroll}
             contentContainerStyle={styles.content}
+            onLayout={keepResultInView}
             onContentSizeChange={showResult}>
             <Text style={styles.question}>{lesson.question}</Text>
             {code && <LessonCode code={code.code} />}
