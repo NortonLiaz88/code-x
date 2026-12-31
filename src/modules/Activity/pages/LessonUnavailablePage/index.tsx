@@ -13,13 +13,17 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'LessonUnavailable'>;
  * back, instead of a broken screen.
  */
 export const LessonUnavailablePage: React.FC<Props> = ({route, navigation}) => {
-  const problem = lessonProblem(route.params?.activity, null, false);
+  const report = () =>
+    navigation.navigate(
+      'ProblemReport',
+      lessonProblem(route.params?.activity, null, false),
+    );
   return (
     <LessonScreen
       onBack={navigation.goBack}
       draft={route.params?.activity?.status === 'draft'}
-      problem={problem}>
-      <LessonUnavailable onBack={navigation.goBack} problem={problem} />
+      onReport={report}>
+      <LessonUnavailable onBack={navigation.goBack} onReport={report} />
     </LessonScreen>
   );
 };

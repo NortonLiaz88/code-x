@@ -21,6 +21,9 @@ jest.mock('react-native-keychain', () => {
     ),
   };
 });
+// Published as ES modules, which Jest can't load: a name to find it by.
+// DoneMark draws with it, on screens that every stack can open.
+jest.mock('react-native-vector-icons/Feather', () => 'FeatherIcon');
 jest.mock('@react-native-clipboard/clipboard', () =>
   require('@react-native-clipboard/clipboard/jest/clipboard-mock.js'),
 );

@@ -782,6 +782,7 @@ describe('the learning path', () => {
       'Início',
       'Não foi possível carregar a trilha.',
       'Tentar de novo',
+      'Relatar um problema',
     ]);
     expect(screen.findAllByType(RestingLogi)).toHaveLength(1);
     expect(announce).toHaveBeenCalledTimes(1);
@@ -1289,6 +1290,7 @@ describe('changing course', () => {
       'Trocar de curso',
       'Não foi possível carregar os cursos.',
       'Tentar de novo',
+      'Relatar um problema',
     ]);
     expect(screen.findAllByType(RestingLogi)).toHaveLength(1);
     expect(announce).toHaveBeenCalledTimes(1);

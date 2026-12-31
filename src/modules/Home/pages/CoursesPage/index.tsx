@@ -21,7 +21,6 @@ import theme from '../../../../styles/theme';
 import {RadioRows} from '../../components/RadioRows';
 import {useHome} from '../../hooks/use-home';
 import {fetchCourseList} from '../../service/course-service';
-import {useReportProblem} from '../../../ProblemReport/hooks/use-report-problem';
 import {ProblemContext} from '../../../ProblemReport/models';
 import {languageOptions, levelOptions} from '../../utils/courses';
 
@@ -42,7 +41,8 @@ const COURSES_NOT_LOADED: ProblemContext = {screen: 'courses_not_loaded'};
 
 export const CoursesPage: React.FC<Props> = ({navigation}) => {
   const {course, chooseCourse} = useHome();
-  const reportProblem = useReportProblem(COURSES_NOT_LOADED);
+  const reportProblem = () =>
+    navigation.navigate('ProblemReport', COURSES_NOT_LOADED);
   const [phase, setPhase] = useState<Phase>('loading');
   const [courses, setCourses] = useState<CourseSummary[]>([]);
   // The student's course when the screen opened.

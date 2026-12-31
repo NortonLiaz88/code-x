@@ -19,7 +19,6 @@ import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {Course} from '../../../../models/course';
 import {useNotice} from '../../../../services/monitoring';
-import {useReportProblem} from '../../../ProblemReport/hooks/use-report-problem';
 import {ProblemContext} from '../../../ProblemReport/models';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
@@ -328,7 +327,8 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   // A line from the team, such as a service down for maintenance. It is
   // read when the app starts, and goes away when its end date passes.
   const notice = useNotice();
-  const reportProblem = useReportProblem(PATH_NOT_LOADED);
+  const reportProblem = () =>
+    navigation.navigate('ProblemReport', PATH_NOT_LOADED);
 
   // The lessons and the diamonds: a try again needs both, like opening.
   const load = useCallback(() => {

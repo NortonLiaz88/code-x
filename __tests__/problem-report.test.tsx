@@ -678,8 +678,9 @@ describe('the ways in', () => {
   };
 
   it('a lesson has the report in its header, with the lesson attached', () => {
+    const report = jest.fn();
     const tree = render(
-      <LessonScreen onBack={jest.fn()} problem={IN_LESSON}>
+      <LessonScreen onBack={jest.fn()} onReport={report}>
         {null}
       </LessonScreen>,
     );
@@ -688,7 +689,7 @@ describe('the ways in', () => {
     expect(flag.props.accessibilityLabel).toBe('Relatar um problema');
     expect(flag.props.accessibilityRole).toBe('button');
     act(() => flag.props.onPress());
-    expect(mockNavigate).toHaveBeenCalledWith('ProblemReport', IN_LESSON);
+    expect(report).toHaveBeenCalledTimes(1);
   });
 
   it('a message that something failed has it under its button', () => {

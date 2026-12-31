@@ -169,19 +169,23 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
     />
   );
 
-  const problem = lessonProblem(activity, lesson, phase === 'ready');
+  const report = () =>
+    navigation.navigate(
+      'ProblemReport',
+      lessonProblem(activity, lesson, phase === 'ready'),
+    );
 
   return (
     <LessonScreen
       onBack={navigation.goBack}
       draft={draft}
-      problem={problem}
+      onReport={report}
       subtitle={lesson?.topic ? translateConcepts(lesson.topic) : undefined}>
       <LessonWaiting
         phase={phase}
         reload={reload}
         onBack={navigation.goBack}
-        problem={problem}
+        onReport={report}
       />
       {phase === 'ready' && step && (
         <>
