@@ -1,6 +1,6 @@
 # Course map: beginner Python
 
-**Status: in review.** Vitor, who teaches computer science, decided the order, `while` and the size of the pilot on 2026-12-31. The objectives still need his approval before lessons are written for them ([how lessons are made](README.md)).
+**Status: units 1 to 3 approved.** Vitor, who teaches computer science, approved their 11 objectives on 2026-12-31, and decided the order, `while` and the size of the pilot. The objectives of units 4 to 7 still need his approval before lessons are written for them ([how lessons are made](README.md)).
 
 The student has never programmed. At the end, they can read a short program with variables, decisions and loops, say what it shows, and complete or put in order the code of one like it.
 
@@ -82,7 +82,7 @@ These become the wrong options. *PM* is Progmiscon and *USP* is the catalogue fr
 | 6 | Putting a line inside the loop that belongs after it | USP `P_RS1`, to confirm | Predict, order |
 | 7 | Forgetting to change the variable of the condition | Vitor, in his classes | Investigate |
 
-## Where the 10 drafts fit
+## Where the first 10 drafts fit
 
 They stay as drafts, and are written again or withdrawn when their unit is made.
 
@@ -106,10 +106,11 @@ Vitor, on 2026-12-31:
 1. **Order:** decisions and loops come before functions, which stay in the intermediate course. Think Python teaches functions first.
 2. **`while`** stays here, after `for`.
 3. **First store version:** units 1 to 3.
-4. **Mistakes he sees in class:** a text without quotes in `print`, and a `while` that never changes its variable. He didn't pick two others he was asked about: `range(3)` counting 1, 2, 3, and `print(x)` showing the letter x.
+4. **Objectives:** the 11 of units 1 to 3, approved as they are.
+5. **Mistakes he sees in class:** a text without quotes in `print`, and a `while` that never changes its variable. He didn't pick two others he was asked about: `range(3)` counting 1, 2, 3, and `print(x)` showing the letter x.
 
 ## Still to answer
 
-1. Are the objectives right, above all the 11 of units 1 to 3?
+1. Are the objectives of units 4 to 7 right?
 2. What must a student of a first course know that this map doesn't have?
 3. Which other mistakes do students make in units 1 to 3?
