@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {PermissionsAndroid, Platform} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
 import {
   getAnalytics,
   resetAnalyticsData,
@@ -17,9 +18,7 @@ import {
   setAutoInitEnabled,
   setBackgroundMessageHandler,
   subscribeToTopic,
-  unsubscribeFromTopic,
 } from '@react-native-firebase/messaging';
-import {getPerformance} from '@react-native-firebase/perf';
 
 import {hasFirebase} from './firebase';
 import {crashlytics} from './report';
@@ -56,7 +55,8 @@ export const NEWS_TOPIC = 'news';
 
 const POST_NOTIFICATIONS = 'android.permission.POST_NOTIFICATIONS';
 
-class PermissionRefused extends Error {}
+/** How long Google's libraries get to answer before the app gives up. */
+export const ANSWER_TIMEOUT_MS = 20000;
 
 const state: Record<MonitoringSwitch, boolean> = {
   crashReports: false,
@@ -64,11 +64,45 @@ const state: Record<MonitoringSwitch, boolean> = {
   notifications: false,
 };
 let loaded: Promise<void> | null = null;
+// Grows with each sign-out: a switch that was still turning on when the
+// student signed out must not end up on for the next person.
+let signOuts = 0;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach(listener => listener());
 
 /** Whether the student turned a switch on. False until they are read. */
 export const isOn = (name: MonitoringSwitch): boolean => state[name];
+
+/** Fails instead of waiting for ever for a library that doesn't answer. */
+const inTime = <T>(work: Promise<T>): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error('No answer')),
+      ANSWER_TIMEOUT_MS,
+    );
+    work.then(resolve, reject).finally(() => clearTimeout(timer));
+  });
+
+// What is done to one switch happens in the order it was asked for, so a
+// slow turning off can't undo a turning on that came after it.
+const turns: Record<MonitoringSwitch, Promise<unknown>> = {
+  crashReports: Promise.resolve(),
+  usageData: Promise.resolve(),
+  notifications: Promise.resolve(),
+};
+const inTurn = <T>(
+  name: MonitoringSwitch,
+  work: () => Promise<T>,
+): Promise<T> => {
+  const turn = turns[name].then(work, work);
+  turns[name] = turn.catch(() => {});
+  return turn;
+};
+
+const save = (name: MonitoringSwitch, value: 'on' | 'off') =>
+  AsyncStorage.setItem(STORAGE_KEYS[name], value);
+const unsave = (name: MonitoringSwitch) =>
+  AsyncStorage.removeItem(STORAGE_KEYS[name]);
 
 const analyticsConsent = (on: boolean) => ({
   analytics_storage: on,
@@ -79,13 +113,19 @@ const analyticsConsent = (on: boolean) => ({
 });
 
 /** Android asks for this permission since version 13 (API 33). */
-const allowNotifications = async () => {
+const allowNotifications = async (): Promise<boolean> => {
   if (Platform.OS !== 'android' || Number(Platform.Version) < 33) {
-    return;
+    return true;
   }
   const answer = await PermissionsAndroid.request(POST_NOTIFICATIONS as never);
-  if (answer !== PermissionsAndroid.RESULTS.GRANTED) {
-    throw new PermissionRefused();
+  return answer === PermissionsAndroid.RESULTS.GRANTED;
+};
+
+const isOffline = async () => {
+  try {
+    return (await NetInfo.fetch()).isConnected === false;
+  } catch {
+    return false;
   }
 };
 
@@ -111,7 +151,6 @@ const turnOn: Record<MonitoringSwitch, (atStart: boolean) => Promise<void>> = {
     const analytics = getAnalytics();
     await setConsent(analytics, analyticsConsent(true));
     await setAnalyticsCollectionEnabled(analytics, true);
-    getPerformance().dataCollectionEnabled = true;
   },
   notifications: async atStart => {
     ignoreBackgroundMessages();
@@ -119,7 +158,6 @@ const turnOn: Record<MonitoringSwitch, (atStart: boolean) => Promise<void>> = {
       // The phone is already subscribed.
       return;
     }
-    await allowNotifications();
     const messaging = getMessaging();
     await setAutoInitEnabled(messaging, true);
     await subscribeToTopic(messaging, NEWS_TOPIC);
@@ -127,8 +165,13 @@ const turnOn: Record<MonitoringSwitch, (atStart: boolean) => Promise<void>> = {
 };
 
 /**
- * Turning each switch off: stop, delete what is on the phone and not
- * sent yet, and reset the ids.
+ * Turning each switch off: stop, and delete what is on the phone and not
+ * sent yet.
+ *
+ * Crash reports are different: Crashlytics reads its on/off only when
+ * the app starts, and deletes unsent reports only while it is off. So
+ * this is repeated at the next start, which is when it takes full
+ * effect (see `finishOff`).
  */
 const turnOff: Record<MonitoringSwitch, () => Promise<void>> = {
   crashReports: async () => {
@@ -138,7 +181,6 @@ const turnOff: Record<MonitoringSwitch, () => Promise<void>> = {
   usageData: async () => {
     const analytics = getAnalytics();
     await setAnalyticsCollectionEnabled(analytics, false);
-    getPerformance().dataCollectionEnabled = false;
     await setConsent(analytics, analyticsConsent(false));
     // Deletes the events not sent yet and the app's Analytics id.
     await resetAnalyticsData(analytics);
@@ -146,61 +188,78 @@ const turnOff: Record<MonitoringSwitch, () => Promise<void>> = {
   notifications: async () => {
     const messaging = getMessaging();
     await setAutoInitEnabled(messaging, false);
-    try {
-      await unsubscribeFromTopic(messaging, NEWS_TOPIC);
-    } catch {
-      // Offline. Deleting the token ends the subscription too.
-    }
+    // Without its token the phone can't be reached, on any topic.
     await deleteToken(messaging);
   },
 };
 
-/** The settings from Firebase need one of these two to be fetched. */
-const clearSettingsIfUnused = async () => {
-  if (!state.usageData && !state.notifications) {
-    await clearSettings();
-  }
+/**
+ * Finishes a turning off, in the background: nobody waits for Google.
+ * The switch is saved as `off` until this worked, so a clean-up cut
+ * short (offline, the app closed, no answer) is repeated at the next
+ * start. For crash reports it is always repeated at the next start.
+ */
+const finishOff = (name: MonitoringSwitch, atStart = false) => {
+  inTurn(name, async () => {
+    if (state[name]) {
+      return;
+    }
+    await inTime(turnOff[name]());
+    if (name !== 'crashReports' && !state.usageData && !state.notifications) {
+      // The settings from Firebase need one of these two switches.
+      await inTime(clearSettings());
+    }
+    if (name !== 'crashReports' || atStart) {
+      await unsave(name);
+    }
+  }).catch(() => {
+    // Still `off` in storage: the next start tries again.
+  });
 };
 
 /**
- * Reads the saved switches once, at start-up, and applies them: a switch
- * that is on is turned on again, and one whose turning off didn't finish
- * (the phone was offline) is finished now. A phone where no switch was
- * ever touched calls nothing.
+ * Reads the saved switches once, at start-up. A switch that is on is
+ * turned on again, and one whose turning off didn't finish is finished
+ * now, both in the background. A phone where no switch was ever touched
+ * calls nothing.
  */
 export function loadSwitches(): Promise<void> {
-  loaded ??= Promise.all(
-    SWITCHES.map(async name => {
-      if (!hasFirebase()) {
-        return;
-      }
-      const saved = await AsyncStorage.getItem(STORAGE_KEYS[name]);
-      if (saved === 'on') {
-        state[name] = true;
-        await turnOn[name](true);
-      } else if (saved === 'off') {
-        await turnOff[name]();
-        await AsyncStorage.removeItem(STORAGE_KEYS[name]);
-      }
-    }),
-  )
-    .then(
-      () => {},
-      () => {},
-    )
+  loaded ??= (async () => {
+    if (!hasFirebase()) {
+      return;
+    }
+    await Promise.all(
+      SWITCHES.map(async name => {
+        let saved: string | null;
+        try {
+          saved = await AsyncStorage.getItem(STORAGE_KEYS[name]);
+        } catch {
+          // Unknown is treated as off, and cleaned up.
+          saved = 'off';
+        }
+        if (saved === 'on') {
+          state[name] = true;
+          inTurn(name, () => inTime(turnOn[name](true))).catch(() => {});
+        } else if (saved === 'off') {
+          finishOff(name, true);
+        }
+      }),
+    );
     // Screens start from "all off": they hear only about what is on.
-    .then(() => {
-      if (SWITCHES.some(isOn)) {
-        notify();
-      }
-    });
+    if (SWITCHES.some(isOn)) {
+      notify();
+    }
+  })();
   return loaded;
 }
 
 /**
- * Flips one switch, at once, and saves it. Turning on can be refused or
- * fail, and then the switch stays off. Turning off always counts: if the
- * clean-up can't finish now, it is finished at the next start.
+ * Flips one switch and saves it.
+ *
+ * Turning off counts at once and never waits for Google. Turning on can
+ * be refused or fail, and then the switch stays off. It is saved as
+ * `off` before anything is turned on, so the app closing in the middle
+ * leaves something the next start cleans up.
  */
 export async function setSwitch(
   name: MonitoringSwitch,
@@ -210,41 +269,60 @@ export async function setSwitch(
   if (!hasFirebase()) {
     return 'failed';
   }
-  if (on) {
+  if (!on) {
+    state[name] = false;
+    notify();
+    await save(name, 'off').catch(() => {});
+    finishOff(name);
+    return 'done';
+  }
+  if (name === 'notifications') {
+    if (await isOffline()) {
+      return 'failed';
+    }
+    if (!(await allowNotifications())) {
+      return 'refused';
+    }
+  }
+  const signedOut = signOuts;
+  try {
+    await save(name, 'off');
+  } catch {
+    // Nowhere to remember it: better not to start.
+    return 'failed';
+  }
+  return inTurn(name, async () => {
     try {
-      await turnOn[name](false);
-    } catch (err) {
-      if (err instanceof PermissionRefused) {
-        // Asked before anything else: there is nothing to undo.
-        return 'refused';
+      await inTime(turnOn[name](false));
+      if (signedOut !== signOuts) {
+        throw new Error('Signed out meanwhile');
       }
-      await turnOff[name]().catch(() => {});
+      await save(name, 'on');
+    } catch {
+      state[name] = false;
+      try {
+        await inTime(turnOff[name]());
+        if (name !== 'crashReports') {
+          await unsave(name);
+        }
+      } catch {
+        // Still `off` in storage: the next start tries again.
+      }
       return 'failed';
     }
     state[name] = true;
     notify();
-    await AsyncStorage.setItem(STORAGE_KEYS[name], 'on');
     return 'done';
-  }
-  state[name] = false;
-  notify();
-  // Saved as `off` first, so a clean-up cut short is repeated at start.
-  await AsyncStorage.setItem(STORAGE_KEYS[name], 'off');
-  try {
-    await turnOff[name]();
-    await clearSettingsIfUnused();
-    await AsyncStorage.removeItem(STORAGE_KEYS[name]);
-  } catch {
-    // Stays `off` in storage: loadSwitches() tries again.
-  }
-  return 'done';
+  });
 }
 
 /**
  * Turns every switch off, as when the student signs out or deletes the
  * account: the next person on this phone starts with all of them off.
+ * It doesn't wait for Google either.
  */
 export async function forgetSwitches(): Promise<void> {
+  signOuts += 1;
   await loadSwitches();
   for (const name of SWITCHES) {
     if (state[name]) {
