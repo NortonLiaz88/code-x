@@ -1,6 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {useState} from 'react';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../utils/toast';
 import {FlatList, KeyboardAvoidingView, ScrollView, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
@@ -77,20 +77,18 @@ export default function Chat() {
     }
     try {
       await reportAnswer(answer, reason);
-      Toast.show({
-        type: 'customSuccess',
-        text1: t('chat.report.sent'),
-        visibilityTime: 2500,
+      showToast({
+        type: 'success',
+        title: t('chat.report.sent'),
       });
     } catch (err) {
-      Toast.show({
-        type: 'customError',
-        text1:
+      showToast({
+        type: 'error',
+        title:
           err instanceof ConnectionError
             ? t('common.noConnection')
             : t('common.error'),
-        text2: t('chat.report.failed'),
-        visibilityTime: 3500,
+        message: t('chat.report.failed'),
       });
     }
   };

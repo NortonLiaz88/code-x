@@ -4,7 +4,7 @@ import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Controller, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../utils/toast';
 
 import RegisterHeader from '../../components/RegisterHeader';
 import DefaultInput from '../../components/DefaultInput';
@@ -52,18 +52,16 @@ export default function ForgotPassword() {
           setError('email', {type: 'server', message}),
         );
       } else {
-        Toast.show({
-          type: 'customError',
-          visibilityTime: 3500,
-          text1:
+        showToast({
+          type: 'error',
+          title:
             err instanceof ConnectionError
               ? t('common.noConnection')
               : t('common.error'),
-          text2:
+          message:
             err instanceof Error
               ? err.message
               : t('passwordReset.requestFailed'),
-          autoHide: true,
         });
       }
     } finally {

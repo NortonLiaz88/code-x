@@ -4,7 +4,7 @@ import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Controller, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../utils/toast';
 
 import RegisterHeader from '../../components/RegisterHeader';
 import DefaultInput from '../../components/DefaultInput';
@@ -56,12 +56,10 @@ export default function ResetPassword() {
     setSending(true);
     try {
       await resetPassword(token, password);
-      Toast.show({
-        type: 'customSuccess',
-        visibilityTime: 3500,
-        text1: t('passwordReset.saved'),
-        text2: t('passwordReset.savedHint'),
-        autoHide: true,
+      showToast({
+        type: 'success',
+        title: t('passwordReset.saved'),
+        message: t('passwordReset.savedHint'),
       });
       popTo('Login');
     } catch (err) {
@@ -70,16 +68,14 @@ export default function ResetPassword() {
       } else if (err instanceof BaseFormError && err.fields.length) {
         setError('password', {type: 'server', message: err.message});
       } else {
-        Toast.show({
-          type: 'customError',
-          visibilityTime: 3500,
-          text1:
+        showToast({
+          type: 'error',
+          title:
             err instanceof ConnectionError
               ? t('common.noConnection')
               : t('common.error'),
-          text2:
+          message:
             err instanceof Error ? err.message : t('passwordReset.saveFailed'),
-          autoHide: true,
         });
       }
     } finally {

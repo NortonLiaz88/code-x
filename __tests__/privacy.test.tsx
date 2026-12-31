@@ -13,7 +13,6 @@ import {PrivacySettings} from '../src/modules/Privacy/components/PrivacySettings
 import {ListRow} from '../src/components/List';
 import {ConfirmDialog} from '../src/components/ConfirmDialog';
 
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 const mockLogout = jest.fn(async () => undefined);
 jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
   useAuthProvider: () => ({logout: mockLogout}),
@@ -24,6 +23,7 @@ jest.mock('react-native-responsive-fontsize', () => ({
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual<object>('@react-navigation/native'),
   useNavigation: () => ({navigate: mockNavigate}),
 }));
 

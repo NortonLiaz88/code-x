@@ -8,7 +8,7 @@ import React, {
   useRef,
 } from 'react';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../../utils/toast';
 import jwtDecode from 'jwt-decode';
 import {
   API_KEY,
@@ -154,12 +154,10 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         message = err.message;
         title = t('common.noConnection');
       }
-      Toast.show({
-        type: 'customError',
-        visibilityTime: 3500,
-        text1: title,
-        text2: message,
-        autoHide: true,
+      showToast({
+        type: 'error',
+        title,
+        message,
       });
       return false;
     } finally {

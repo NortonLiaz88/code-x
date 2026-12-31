@@ -27,7 +27,6 @@ jest.mock('../src/modules/Auth/service/refresh-service', () => ({
   ) as object),
   refreshSession: jest.fn(),
 }));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 
 const login = authService as jest.MockedFunction<typeof authService>;
 const refresh = refreshSession as jest.MockedFunction<typeof refreshSession>;
