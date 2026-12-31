@@ -3,11 +3,11 @@ import {StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 
 import DefaultButton from '../../../../components/DefaultButton';
 import {ListGroup} from '../../../../components/List';
+import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {ProfileResponseDTO} from '../../../../models/profile';
 import theme from '../../../../styles/theme';
 import {countOf, daysText, monthName, xpText} from '../../../../utils/amounts';
-import {announce} from '../../../../utils/screenReader';
 import {diamondsText} from '../../../Home/utils/path';
 import {useAccount} from '../../hooks/account';
 
@@ -83,14 +83,15 @@ export const ProgressStats: React.FC = () => {
   const {width, fontScale} = useWindowDimensions();
   const twoColumns = statsInTwoColumns(width, fontScale);
 
-  // Said once for each failure. The course's is said by the Início tab.
+  // Said once for each failure, while Conta is the screen that is open.
+  const announce = useAnnounceHere();
   const failed = profileStatus === 'failed';
   const stale = failed && !!profile;
   useEffect(() => {
     if (failed) {
       announce(t(stale ? 'account.progressStale' : 'account.progressFailed'));
     }
-  }, [failed, stale]);
+  }, [failed, stale, announce]);
 
   if (!profile) {
     return (

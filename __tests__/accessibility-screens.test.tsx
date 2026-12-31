@@ -1,9 +1,15 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {AccessibilityInfo, Dimensions, StyleSheet} from 'react-native';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  KeyboardAvoidingView,
+  StyleSheet,
+} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {PaperProvider} from 'react-native-paper';
+import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 // Drawn as an element with its colour, so the colour can be checked.
@@ -94,17 +100,20 @@ import {AuthRoutes} from '../src/routes/auth.routes';
 import {ChatStackScreen} from '../src/routes/chat.stack.routes';
 import {HomeStackScreen} from '../src/routes/home.stack.routes';
 import {readTitleOnOpen} from '../src/hooks/useScreenTitle';
+import {DECORATION, DRAWN, Pair, TEXT, WAITING} from '../tools/colour-pairs';
 import {contrast, onTop} from '../tools/contrast';
 
 // Every screen of the first store version (MVP 1 and MVP 2), in the states
-// a student meets, drawn on a 360 x 800 phone with the font at 100 % and at
-// 200 %. For each one the test reads what is really on screen and lists
+// a student meets, drawn on a 360 x 800 phone with the font at 100 %, at
+// 130 % ("large") and at 200 %. For each one the test reads what is really on screen and lists
 // what a student with TalkBack, low vision or a tremor would trip on.
 //
 // A new screen or a new state goes in SCREENS. To see a rule work, break
 // it: take a label away, or make a button 40 dp.
 
 const MIN_TARGET = 48;
+const MAX_SLOP = 12;
+const STATUS_BAR = 24;
 const TEXT_CONTRAST = 4.5;
 const DRAWING_CONTRAST = 3;
 
@@ -402,6 +411,89 @@ const heightOf = (node: Host, fontScale: number): number => {
   );
 };
 
+/* Jest has no layout, so the widths are worked out here ------------------ */
+
+// Of a letter of Nunito, in its font size: a little more in bold.
+const LETTER = 0.54;
+const MONOSPACE_LETTER = 0.61;
+
+const letterOf = (node: Host, fontScale: number) => {
+  const style = styleOf(node);
+  return (
+    (number(style.fontSize) ?? 14) *
+    fontScale *
+    (style.fontFamily === 'monospace' ? MONOSPACE_LETTER : LETTER)
+  );
+};
+
+/** How wide a node is when nothing wraps. */
+const naturalWidth = (node: Host, fontScale: number): number => {
+  const style = styleOf(node);
+  const fixed = number(style.width);
+  if (fixed !== undefined) {
+    return fixed + edges(style, 'margin', 'Left');
+  }
+  if (ICON_TYPES.includes(node.type)) {
+    return number(node.props.size, node.props.width, node.props.bbWidth) ?? 0;
+  }
+  const around =
+    edges(style, 'padding', 'Left') + edges(style, 'margin', 'Left');
+  if (node.type === 'Text') {
+    return wordsOf(node).length * letterOf(node, fontScale) + around;
+  }
+  const widths = childrenOf(node).map(child => naturalWidth(child, fontScale));
+  const gap = number(style.columnGap, style.gap) ?? 0;
+  return (
+    around +
+    (style.flexDirection === 'row'
+      ? widths.reduce((sum, width) => sum + width, 0) +
+        gap * Math.max(0, widths.length - 1)
+      : Math.max(0, ...widths))
+  );
+};
+
+/** The width a text has for its lines: the screen's, less what is around. */
+const roomOf = ({node, around}: Drawn, fontScale: number) => {
+  // From the root to the text.
+  const chain = [node, ...around].reverse();
+  return chain.reduce((room, each, at) => {
+    const style = styleOf(each);
+    const inside =
+      Math.min(room, number(style.width) ?? room) -
+      edges(style, 'padding', 'Left') -
+      edges(style, 'margin', 'Left');
+    const next = chain[at + 1];
+    if (!next || style.flexDirection !== 'row' || style.flexWrap === 'wrap') {
+      return inside;
+    }
+    const beside = childrenOf(each).filter(child => child !== next);
+    const gap = number(style.columnGap, style.gap) ?? 0;
+    return beside.reduce(
+      (left, child) => left - naturalWidth(child, fontScale) - gap,
+      inside,
+    );
+  }, Dimensions.get('window').width);
+};
+
+/** The lines the words need, broken between words as Android does. */
+const linesOf = (words: string, letters: number) => {
+  let lines = 1;
+  let used = 0;
+  words.split(/\s+/).forEach(word => {
+    if (used && used + 1 + word.length > letters) {
+      lines += 1;
+      used = 0;
+    }
+    used += (used ? 1 : 0) + word.length;
+    // A word longer than the line goes on in the next ones.
+    while (used > letters && letters >= 1) {
+      lines += 1;
+      used -= Math.floor(letters);
+    }
+  });
+  return lines;
+};
+
 const slop = (node: Host, ...sides: string[]) => {
   const hitSlop = node.props.hitSlop;
   return typeof hitSlop === 'number'
@@ -433,8 +525,12 @@ const MAY_BE_CUT = [
 
 const SCROLLS = 'RCTScrollView';
 const PARAGRAPH = 40;
+// Smaller than this, what stays over a list leaves it room enough.
+const VERY_LARGE = 1.5;
 // Short notices over a list or a button, which take room from them.
 const DOES_NOT_SCROLL = [
+  // The header, which grows.
+  `${ptBR.chat.subject.recursion_dp.label} · ${ptBR.chat.scenario.concept.label}`,
   ptBR.chat.offline,
   ptBR.path.refreshFailed,
   ptBR.courses.changeFailedBody,
@@ -477,6 +573,14 @@ const RULES: Record<string, Rule> = {
     );
   },
 
+  // Farther out it takes taps meant for what is beside it.
+  'a target ends near what is drawn': ({node}) => {
+    const far = ['top', 'bottom', 'left', 'right'].filter(
+      side => slop(node, side) > MAX_SLOP,
+    );
+    return far.length > 0 && `reaches too far: ${far.join(', ')}`;
+  },
+
   'a field has a name': ({node}) =>
     node.type === 'TextInput' &&
     !node.props.accessibilityLabel &&
@@ -515,8 +619,13 @@ const RULES: Record<string, Rule> = {
     if (fontScale === 1 || node.type !== 'Text' || !wordsOf(node)) {
       return false;
     }
-    if (node.props.numberOfLines === 1 && !MAY_BE_CUT.includes(wordsOf(node))) {
-      return 'has one line only';
+    const allowed = number(node.props.numberOfLines) ?? 0;
+    if (allowed > 0 && !MAY_BE_CUT.includes(wordsOf(node))) {
+      const letters = roomOf(drawn, fontScale) / letterOf(node, fontScale);
+      const needed = linesOf(wordsOf(node), letters);
+      if (needed > allowed) {
+        return `needs ${needed} lines and has ${allowed}`;
+      }
     }
     const line = heightOf(node, fontScale);
     const box = around.find(each => number(styleOf(each).height) !== undefined);
@@ -532,7 +641,7 @@ const RULES: Record<string, Rule> = {
   // Jest has no layout, so the test can't see what falls off the screen.
   // What it can see is whether a longer text is in something that scrolls.
   'a paragraph can be scrolled to with a large font': (drawn, fontScale) =>
-    fontScale > 1 &&
+    fontScale >= VERY_LARGE &&
     drawn.node.type === 'Text' &&
     wordsOf(drawn.node).length > PARAGRAPH &&
     !drawn.around.some(({type}) => type === 'Text' || type === SCROLLS) &&
@@ -803,6 +912,16 @@ const SCREENS: Screen[] = [
     api: {'/privacy-policy': FAILS},
   },
 
+  {
+    name: 'tutor, the longest header',
+    shows: 'Recursão e programação dinâmica · Entender um conceito',
+    draw: () =>
+      chat({
+        topic: 'Recursão e programação dinâmica',
+        subject: 'recursion_dp',
+        scenario: 'concept',
+      }),
+  },
   {
     name: 'tutor, picking an agent',
     shows: 'Com qual agente você quer estudar?',
@@ -1147,7 +1266,12 @@ const open = async ({draw, api: answers, then}: Screen) => {
   jest.spyOn(api, 'put').mockRejectedValue(new Error('down'));
   let tree!: Tree;
   await act(async () => {
-    tree = renderer.create(<PaperProvider>{draw()}</PaperProvider>);
+    tree = renderer.create(
+      <SafeAreaInsetsContext.Provider
+        value={{top: STATUS_BAR, right: 0, bottom: 0, left: 0}}>
+        <PaperProvider>{draw()}</PaperProvider>
+      </SafeAreaInsetsContext.Provider>,
+    );
   });
   await then?.(tree);
   return tree;
@@ -1174,7 +1298,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe.each([1, 2])('with the font at %i00 %%', fontScale => {
+describe.each([1, 1.3, 2])('with the font at %f', fontScale => {
   it.each(SCREENS)('$name', async each => {
     phone(fontScale);
     const tree = await open(each);
@@ -1192,34 +1316,127 @@ describe.each([1, 2])('with the font at %i00 %%', fontScale => {
     if (!each.piece && !drawn.some(({node}) => roleOf(node) === 'header')) {
       problems.push('a screen has a heading: there is none');
     }
+    // The app draws edge to edge: without this the keyboard covers the
+    // fields, and without the offset their last lines.
+    const keyboard = tree.root.findAllByType(KeyboardAvoidingView);
+    if (
+      drawn.some(({node}) => node.type === 'TextInput') &&
+      !keyboard.some(
+        ({props}) =>
+          props.behavior === 'padding' &&
+          props.keyboardVerticalOffset === STATUS_BAR,
+      )
+    ) {
+      problems.push('a screen with a field makes room for the keyboard');
+    }
     act(() => tree.unmount());
 
     expect(Array.from(new Set(problems))).toEqual([]);
   });
 });
 
+const tabs = (): Screen => ({
+  name: 'tabs',
+  draw: () => (
+    <HomeProvider>
+      <ChatContext.Provider value={CHAT as never}>
+        <NavigationContainer>
+          <AppStackRoutes />
+        </NavigationContainer>
+      </ChatContext.Provider>
+    </HomeProvider>
+  ),
+});
+
+it('draws the colours of the table in tools/colour-pairs.ts, and no other', async () => {
+  const seen = {
+    text: new Map<string, string>(),
+    drawn: new Map<string, string>(),
+  };
+  const key = (over: string, under: string) =>
+    `${onTop([over, under])} on ${onTop([under])}`;
+
+  for (const each of [...SCREENS, tabs()]) {
+    phone(1);
+    const tree = await open(each);
+    drawnIn(tree).forEach(({node, around}) => {
+      const style = styleOf(node);
+      const place = `${each.name}: "${wordsOf(node).slice(0, 30)}"`;
+      const add = (kind: 'text' | 'drawn', over: unknown, ground: string) => {
+        if (typeof over === 'string' && over !== 'transparent') {
+          seen[kind].set(key(over, ground), place);
+        }
+      };
+      const ground = groundOf(around);
+      if (
+        node.type === 'Text' &&
+        node.children?.some(
+          child => typeof child === 'string' && !!child.trim(),
+        )
+      ) {
+        add(
+          'text',
+          [node, ...around]
+            .filter(({type}) => type === 'Text')
+            .map(text => styleOf(text).color)
+            .find(Boolean),
+          groundOf(around, style.backgroundColor),
+        );
+      }
+      if (['Icon', 'FeatherIcon'].includes(node.type)) {
+        add('drawn', node.props.color, ground);
+      }
+      if (node.type === 'RCTSwitch') {
+        const {value, onTintColor, tintColor} = node.props;
+        add('drawn', value ? onTintColor : tintColor, ground);
+      }
+      if (
+        style.borderWidth ||
+        style.borderTopWidth ||
+        style.borderBottomWidth
+      ) {
+        add(
+          'drawn',
+          style.borderTopColor ?? style.borderBottomColor ?? style.borderColor,
+          ground,
+        );
+      }
+      // A shape with nothing in it: a mark, a bar, a line between rows.
+      if (node.type === 'View' && !node.children) {
+        add('drawn', style.backgroundColor, ground);
+      }
+    });
+    act(() => tree.unmount());
+  }
+
+  const inTable = (pairs: Pair[]) =>
+    new Map(pairs.map(([what, over, under]) => [key(over, under), what]));
+  const compare = (drawn: Map<string, string>, table: Map<string, string>) => ({
+    notInTheTable: Array.from(drawn)
+      .filter(([pair]) => !table.has(pair))
+      .map(([pair, place]) => `${pair} (${place})`),
+    notDrawn: Array.from(table)
+      .filter(([pair]) => !drawn.has(pair))
+      .map(([pair, what]) => `${pair} (${what})`),
+  });
+  const same = {notInTheTable: [], notDrawn: []};
+  expect(compare(seen.text, inTable(TEXT))).toEqual(same);
+  expect(
+    compare(seen.drawn, inTable([...DRAWN, ...WAITING, ...DECORATION])),
+  ).toEqual(same);
+});
+
 it('names every tab and says which one is open', async () => {
   phone(1);
-  const tree = await open({
-    name: 'tabs',
-    draw: () => (
-      <HomeProvider>
-        <ChatContext.Provider value={CHAT as never}>
-          <NavigationContainer>
-            <AppStackRoutes />
-          </NavigationContainer>
-        </ChatContext.Provider>
-      </HomeProvider>
-    ),
-  });
+  const tree = await open(tabs());
   const selected = ({node}: Drawn) =>
     node.props.accessibilityState?.selected ?? node.props['aria-selected'];
-  const tabs = drawnIn(tree).filter(
+  const found = drawnIn(tree).filter(
     one => isPressable(one) && typeof selected(one) === 'boolean',
   );
   // On iOS, which Jest stands for, the library adds ", tab, 1 of 3".
   const name = ({node}: Drawn) => nameOf(node).split(',')[0];
-  expect(tabs.map(one => [name(one), selected(one)])).toEqual([
+  expect(found.map(one => [name(one), selected(one)])).toEqual([
     ['Início', true],
     ['Tutor', false],
     ['Conta', false],

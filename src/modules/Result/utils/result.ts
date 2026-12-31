@@ -85,12 +85,12 @@ export const studyDaysTexts = (days: StudyDays, today: Date = new Date()) => ({
 });
 
 /**
- * What a screen reader says when the result opens, in one go: the lesson
- * is finished, and what it earned or why it earned nothing.
+ * What a screen reader says when the result opens, in one go: the answer
+ * is right, and what it earned or why it earned nothing. That the lesson
+ * is finished is the screen's title, which gets the focus.
  */
 export const resultSpoken = (before: LessonBefore, earned: Earned | null) =>
   [
-    `${resultTitle(before.number)}.`,
     t('result.right'),
     earned
       ? t('result.spokenEarned', {

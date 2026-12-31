@@ -83,19 +83,31 @@ export function ChatHistory() {
     announce(t('chatHistory.loadFailed'));
   }, []);
 
-  const load = React.useCallback(async () => {
-    setState('loading');
-    try {
-      setSections(groupByDay(await listConversations()));
-      setState('ready');
-    } catch {
-      fail();
-    }
-  }, [fail]);
+  // With `keep` the list stays while a newer one loads, and also when that
+  // fails: the student didn't ask for it.
+  const load = React.useCallback(
+    async (keep = false) => {
+      if (!keep) {
+        setState('loading');
+      }
+      try {
+        setSections(groupByDay(await listConversations()));
+        setState('ready');
+      } catch {
+        if (!keep) {
+          fail();
+        }
+      }
+    },
+    [fail],
+  );
 
+  // Each time the screen comes into view, as from another tab.
+  const listed = React.useRef(false);
+  listed.current = state === 'ready';
   useFocusEffect(
     React.useCallback(() => {
-      load();
+      load(listed.current);
     }, [load]),
   );
 
@@ -125,7 +137,7 @@ export function ChatHistory() {
       {state === 'error' && (
         <>
           <Text style={MessageStyle}>{t('chatHistory.loadFailed')}</Text>
-          <RetryButton accessibilityRole="button" onPress={load}>
+          <RetryButton accessibilityRole="button" onPress={() => load()}>
             <RetryText>{t('common.tryAgain')}</RetryText>
           </RetryButton>
         </>

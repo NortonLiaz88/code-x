@@ -92,7 +92,7 @@ export const ListRow: React.FC<RowProps> = ({
   disabled,
   testID,
 }) => {
-  useSpokenLoading(!!loading);
+  const press = useSpokenLoading(!!loading, onPress);
   return (
     <Pressable
       accessibilityRole="button"
@@ -100,7 +100,7 @@ export const ListRow: React.FC<RowProps> = ({
       accessibilityHint={hint}
       accessibilityState={{disabled: !!disabled, busy: !!loading}}
       disabled={disabled || loading}
-      onPress={onPress}
+      onPress={press}
       testID={testID}
       style={({pressed}) => [
         styles.row,
@@ -129,8 +129,8 @@ interface SwitchRowProps {
   testID?: string;
 }
 
-// The track of a switch that is off: Paper's grey is 2.2:1 on white.
-const TRACK_OFF = {false: theme.colors.muted};
+// Paper's own grey for a switch that is off is 2.2:1 on white.
+const TRACK_OFF = {false: theme.colors.switchOff};
 
 /**
  * A row that is one big switch: tapping anywhere on it flips it, and

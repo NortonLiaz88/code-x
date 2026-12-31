@@ -43,10 +43,11 @@ const DefaultButton: React.FC<Props> = ({
   loading,
   disabled,
   style,
+  onPress,
   ...rest
 }: Props) => {
   const look = BUTTON_LOOKS[disabled ? 'DISABLED' : type];
-  useSpokenLoading(!!loading);
+  const press = useSpokenLoading(!!loading, onPress ?? undefined);
 
   return (
     // Dims a little when pressed instead of almost vanishing.
@@ -62,7 +63,8 @@ const DefaultButton: React.FC<Props> = ({
         look.border ? [styles.outline, {borderColor: look.border}] : null,
         style,
       ]}
-      {...rest}>
+      {...rest}
+      onPress={press}>
       {loading ? (
         // Part of the button, not a second thing to find inside it.
         <Pulse color={look.text} announce={false} />

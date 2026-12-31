@@ -20,6 +20,7 @@ import {
   ExpiredResetLink,
   resetPassword,
 } from '../../modules/PasswordReset/service/password-reset-service';
+import {useFirstError} from '../../hooks/useFirstError';
 import {KeyboardRoom} from '../../components/KeyboardRoom';
 import {ScreenTitle} from '../../components/ScreenTitle';
 import {Container, Footer, Form} from '../Login/styles';
@@ -48,8 +49,15 @@ export default function ResetPassword() {
   } = useForm<ResetPasswordForm>({
     resolver: yupResolver(resetPasswordSchema),
     mode: 'onTouched',
+    shouldFocusError: false,
     defaultValues: {password: '', confirmation: ''},
   });
+
+  const {showFirstError, place, scrollProps} = useFirstError(
+    control,
+    errors,
+    FIELDS.map(({name, label}) => ({name, label: t(label)})),
+  );
 
   const onSubmit = async ({password}: ResetPasswordForm) => {
     if (!token) {
@@ -71,6 +79,7 @@ export default function ResetPassword() {
         announce(t('passwordReset.expired'));
       } else if (err instanceof BaseFormError && err.fields.length) {
         setError('password', {type: 'server', message: err.message});
+        showFirstError();
       } else {
         showToast({
           type: 'error',
@@ -92,6 +101,7 @@ export default function ResetPassword() {
       <Container>
         <RegisterHeader onGoBack={() => popTo('Login')} />
         <ScrollView
+          {...scrollProps}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled">
           <ScreenTitle>
@@ -124,7 +134,7 @@ export default function ResetPassword() {
                         value={field.value}
                         onChangeText={field.onChange}
                         onBlur={field.onBlur}
-                        ref={field.ref}
+                        place={place(input.name)}
                         isError={!!errors[input.name]?.message}
                         messageError={errors[input.name]?.message}
                       />
@@ -147,7 +157,7 @@ export default function ResetPassword() {
                 type={'PRIMARY'}
                 loading={sending}
                 disabled={sending}
-                onPress={() => handleSubmit(onSubmit)()}
+                onPress={() => handleSubmit(onSubmit, () => showFirstError())()}
               />
             )}
           </Footer>
