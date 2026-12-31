@@ -8,12 +8,10 @@ This page says what the lessons are based on, how a lesson becomes official, and
 
 A lesson is official only when all of this is true:
 
-1. A teacher of introductory programming who didn't write it approved it.
-2. A person who knows autism in higher education approved it.
-3. Autistic students tried it, and what they said was taken into account.
-4. Every choice in it comes from a source, or from the experience of the teacher who reviewed it, and says which.
+1. A teacher of introductory programming who didn't write it approved it, in the exact version that students get.
+2. Every choice in it comes from a source, or from the experience of the teacher who reviewed it, and says which.
 
-Both approvals are for the exact version that students get.
+Autistic students are who we write for first. Their reviews, and those of people who know autism in higher education, are welcome at any time and are kept in the lesson's record. Until 2026-12-31 the rule waited for them. The project has one person working on it now, and a rule that depends on people we haven't found would keep the lessons from everyone, autistic students included. Until those reviews exist, we say that they don't.
 
 ## What the lessons are based on
 
@@ -41,15 +39,15 @@ Most of these studies were not made with autistic university students. A good re
 | **Show what the computer does, line by line** (the notional machine) | "Explain first" shows the value of each variable after each line | A long-standing idea in computing education. Source still to read |
 | **One new idea at a time** (cognitive load) | A lesson has one objective and uses nothing the path hasn't taught | A useful guide. A 2022 review found that computing education papers mostly mention the theory in passing [12], so we don't use it as proof |
 | **Order code before writing it** (Parsons problems) [13] | Code ordering ([#128](https://github.com/NortonLiaz88/code-x/issues/128)) | Studies found learning similar to writing the same code, in less time, as summed up in [14]. We haven't read them |
-| **Wrong options are real mistakes.** In a concept inventory, each wrong option stands for one misconception [5] | Every wrong option names the mistake behind it, and the explanation answers that mistake | Some mistakes were seen in code from students taking the course again [6]; others are hypotheses [5]. That our explanations help is what the trial has to show |
+| **Wrong options are real mistakes.** In a concept inventory, each wrong option stands for one misconception [5] | Every wrong option names the mistake behind it, and the explanation answers that mistake | Some mistakes were seen in code from students taking the course again [6]; others are hypotheses [5]. That our explanations help is still to be shown |
 | **Come back to it later** (retrieval and spaced practice) | The last step of a unit also uses an earlier one | Well known in the psychology of learning. Source still to read |
-| **Predictable and explicit** [15], and **Universal Design for Learning**, which an autistic research team suggests [16] | See [Written for autistic students](#written-for-autistic-students). We don't yet offer more than one way to do a lesson, which Universal Design for Learning asks for | Guidance, not trials |
+| **Predictable and explicit** [15], and **Universal Design for Learning**, which an autistic research team suggests [16] | See [Written for autistic students first](#written-for-autistic-students-first). We don't yet offer more than one way to do a lesson, which Universal Design for Learning asks for | Guidance, not trials |
 
 **What CodeX lessons don't do:** nobody writes a whole program in them. Students still need a computer and a teacher for that. The app must say so.
 
-## Written for autistic students
+## Written for autistic students first
 
-Autistic students differ from one another. These are defaults, and what can be a setting should be one.
+What helps them helps anyone who is starting out, so every lesson follows these rules, and the teacher checks them in the review form. Autistic students differ from one another: these are defaults, and what can be a setting should be one.
 
 - The question says what to do and what to look at.
 - Every lesson of the same kind has the same shape.
@@ -102,15 +100,15 @@ Each lesson keeps its reasons next to its content, so a test can check them and 
 | 1. Objective | Teacher and team | It is in the course map that a teacher approved |
 | 2. Draft | Team, with AI | It has a full record and follows this page |
 | 3. Checks | Tests | The program prints the answer, or stops with the error the lesson is about. A completed or ordered program runs. Exactly one option is right. Every wrong option has an explanation and a mistake. Nothing is used before it is taught |
-| 4. Review | A teacher of introductory programming who didn't write it, a person who knows autism in higher education, and at least one autistic student or graduate | Each fills in the [review form](ficha-de-revisao.md). Any "no" or "I don't know" sends the lesson back to step 2 |
-| 5. Trial | A few students, autistic students among them | They understand the question without help, and what they say changes the lesson |
-| 6. Official | The two approvals of the rule | A test refuses `official` without both approvals for this version, a note about the trial, and a source or a teacher's name for every mistake |
+| 4. Review | A teacher of introductory programming who didn't write it | They fill in the [review form](ficha-de-revisao.md), content and clarity. Any "no" sends the lesson back to step 2 |
+| 5. Official | The approval of the rule | A test refuses `official` without the teacher's approval for this version, and a source or a teacher's name for every mistake |
+| At any time | Autistic students, and people who know autism in higher education | What they say goes into the record, and a problem they find sends the lesson back to step 2 |
 
 Changing the question, the code, an option or an explanation makes a new version, which starts again at step 3.
 
 **What AI does here:** it writes drafts and looks for gaps. It never approves. A study of 651 questions about Python written by GPT-4 found them clear and close to their objectives [18]. Another found that judging the quality of such questions is still hard for the best models [19]. So people judge.
 
-**Before any trial with students** we ask the university whether it needs approval from its ethics committee (CEP). Students choose freely to take part, know what it is for, and can stop at any time. Nothing we keep links an answer to a diagnosis.
+**Before any study with students** (a trial we would write about) we ask the university whether it needs approval from its ethics committee (CEP). Students choose freely to take part, know what it is for, and can stop at any time. Nothing we keep links an answer to a diagnosis.
 
 ## After a lesson is official
 
@@ -125,21 +123,21 @@ Today the API saves whether each answer was right, but not which option was chos
 
 | Phase | Result | Who | Issue |
 | --- | --- | --- | --- |
-| 1. People | The project's owner, Vitor, teaches computer science and reviews the content. A person who knows autism in higher education, and autistic students, still have to accept to review. The open decisions below are made | Vitor | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
+| 1. People | The project's owner, Vitor, teaches computer science and reviews the lessons | Vitor | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
 | 2. Course map | The [beginner Python map](python-beginner.md) is corrected and approved before any lesson is written | Vitor, as the teacher | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
 | 3. Lesson record | The API has the record and its tests, and every lesson of today is marked `draft` | Team | [API #77](https://github.com/NortonLiaz88/code-x-node-api/issues/77) |
-| 4. Pilot | Units 1 to 3 go through all six steps: the smallest part a real beginner can try from the start. Unit 1 is reviewed first, so the form is corrected before the other two | Everyone | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
-| 5. What the pilot taught us | This page, the form and the map are corrected | Everyone | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
-| 6. The rest of the course | The other units, one at a time, in the order of the map | Everyone | [API #80](https://github.com/NortonLiaz88/code-x-node-api/issues/80) |
+| 4. Pilot | Units 1 to 3 go through all the steps: the smallest part a real beginner can try from the start | Vitor and team | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
+| 5. What the pilot taught us | This page, the form and the map are corrected | Vitor and team | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
+| 6. The rest of the course | The other units, one at a time, in the order of the map | Vitor and team | [API #80](https://github.com/NortonLiaz88/code-x-node-api/issues/80) |
 | 7. Learning from answers | Totals per lesson, looked at with a teacher every semester | Team and teacher | [API #81](https://github.com/NortonLiaz88/code-x-node-api/issues/81) |
 
 The learning path ([MVP 2](../mvps.md#mvp-2-learning-path)) is part of the first store version. It opens with the pilot, units 1 to 3, once they are official. The other units come as they are approved: lessons come from the API, so they need no new version in the store. While a course has no official lessons, the app says that they aren't ready yet and offers the tutor.
 
 ### Open decisions
 
-1. **Who else reviews?** Vitor reviews the content as a teacher: AI wrote the drafts, so they aren't his. Proposed: the other authors of the paper [17] help to find a person who knows autism in higher education and autistic students, and later a second teacher, from outside the project.
+1. **How do we hear autistic students without holding the launch?** Proposed: a "Relatar um problema" button in every lesson, as the tutor's answers already have, open to anyone. When the project has more people, reviews by autistic students and by specialists, and a second teacher.
 2. **How do we thank reviewers?** Proposed: their names in the lessons and on this page, if they want, and payment if the project gets funding.
-3. **What do people get before a lesson is official?** Proposed: testers of the closed test on Google Play get the drafts, marked as drafts. Students get only official lessons, except those who agree to take part in a trial.
+3. **What do people get before a lesson is official?** Proposed: testers of the closed test on Google Play get the drafts, marked as drafts. Everyone else gets only official lessons.
 4. **Which textbook do the reviewing teachers use?** Proposed: add it to the course map next to the other two.
 5. **Can other teachers reuse our lessons?** Proposed: yes, under an open licence, decided before the first one is official.
 
