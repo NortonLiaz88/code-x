@@ -46,7 +46,7 @@ We say only what the app does. The first version was tested with autistic studen
 - **Account:** profile, password, and switches for sounds, vibration and animations.
 - **Privacy (LGPD):** consent at sign-up, data export and account deletion.
 
-**Still open:** the testers build ([#9](https://github.com/NortonLiaz88/code-x/issues/9)) and the checks on a phone ([#43](https://github.com/NortonLiaz88/code-x/issues/43), [#81](https://github.com/NortonLiaz88/code-x/issues/81)). Both checks are better done once, after the React Native upgrade ([#123](https://github.com/NortonLiaz88/code-x/issues/123)).
+**Still open:** the review on a phone ([#123](https://github.com/NortonLiaz88/code-x/issues/123)), which now has every item of the two older ones.
 
 ## Launch
 
@@ -56,7 +56,7 @@ We say only what the app does. The first version was tested with autistic studen
 | --- | --- |
 | New Architecture, then React Native 0.89 | [#121](https://github.com/NortonLiaz88/code-x/issues/121), [#122](https://github.com/NortonLiaz88/code-x/issues/122) |
 | Device review | [#123](https://github.com/NortonLiaz88/code-x/issues/123) |
-| Google Play closed testing | [#31](https://github.com/NortonLiaz88/code-x/issues/31) |
+| Google Play closed testing: [what Play asks for](play-store.md) | [#31](https://github.com/NortonLiaz88/code-x/issues/31) |
 | iOS build and TestFlight | [#32](https://github.com/NortonLiaz88/code-x/issues/32) |
 | Backups and uptime alerts on the server | [API #47](https://github.com/NortonLiaz88/code-x-node-api/issues/47) |
 | Hosted model for the tutor | [Tutor #14](https://github.com/NortonLiaz88/code-x-ai/issues/14) |
@@ -75,7 +75,7 @@ We say only what the app does. The first version was tested with autistic studen
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The path, changing course, three kinds of lesson, the explanations, the result and the progress in Account are built, with the API rules behind them. Still to do: the official lessons. The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
+The path, changing course, the four kinds of lesson, the explanations, the result and the progress in Account are built, with the API rules behind them. Still to do: the official lessons. The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
 
 | Work | Issue |
 | --- | --- |
