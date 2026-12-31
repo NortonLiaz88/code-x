@@ -50,6 +50,8 @@ export const CodeOrdering: React.FC<Props> = ({route, navigation}) => {
   return (
     <LessonFrame
       state={state}
+      activity={route.params.activity}
+      onReport={problem => navigation.navigate('ProblemReport', problem)}
       response={lines.length ? orderResponse(lines, order) : null}
       instruction={t('lesson.ordering.instruction')}
       onBack={navigation.goBack}

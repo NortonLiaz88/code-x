@@ -19,6 +19,7 @@ import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {Course} from '../../../../models/course';
 import {useNotice} from '../../../../services/monitoring';
+import {ProblemContext} from '../../../ProblemReport/models';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
 import {languageName} from '../../../../utils/programming';
@@ -41,6 +42,8 @@ type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
 // How much of the path stays in view above the current lesson: the
 // lesson before it, so the student sees where they came from.
+const PATH_NOT_LOADED: ProblemContext = {screen: 'path_not_loaded'};
+
 const ABOVE_CURRENT = 76;
 
 // From this font size on, the progress and the line about drafts scroll
@@ -324,6 +327,8 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   // A line from the team, such as a service down for maintenance. It is
   // read when the app starts, and goes away when its end date passes.
   const notice = useNotice();
+  const reportProblem = () =>
+    navigation.navigate('ProblemReport', PATH_NOT_LOADED);
 
   // The lessons and the diamonds: a try again needs both, like opening.
   const load = useCallback(() => {
@@ -378,6 +383,7 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
             name="path-notice"
             text={t('path.loadFailed')}
             action={{title: t('common.tryAgain'), onPress: load}}
+            onReport={reportProblem}
           />
         ) : courseStatus === 'noCourse' ? (
           <Notice

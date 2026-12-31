@@ -127,7 +127,11 @@ let announce: jest.SpiedFunction<
 // choose are counted apart: there is one for every option or word.
 const played: string[] = [];
 let taps = 0;
-const navigation = {goBack: jest.fn(), replace: jest.fn()};
+const navigation = {
+  goBack: jest.fn(),
+  replace: jest.fn(),
+  navigate: jest.fn(),
+};
 
 beforeEach(() => {
   server.course = ok({id: 1, name: 'Python', language: 'Python'});
@@ -165,6 +169,7 @@ beforeEach(() => {
   });
   navigation.goBack.mockClear();
   navigation.replace.mockClear();
+  navigation.navigate.mockClear();
 });
 
 afterEach(() => {
@@ -916,6 +921,54 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
     );
     act(() => header.onBack());
     expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    act(() => tree.unmount());
+  });
+
+  it('opens "Relatar um problema" from the header, with the lesson and its version', async () => {
+    server.lesson = ok({...lesson, recordId: 'py-V2-1', recordVersion: 3});
+    const tree = await open(type);
+    const [flag] = tree.root.findByType(AppHeader).props.actions;
+
+    expect(flag.label).toBe('Relatar um problema');
+    act(() => flag.onPress());
+
+    expect(navigation.navigate).toHaveBeenCalledWith('ProblemReport', {
+      screen: 'lesson',
+      lesson: {
+        referenceId: LESSON_ID,
+        name: 'Lição',
+        recordId: 'py-V2-1',
+        version: 3,
+      },
+    });
+    act(() => tree.unmount());
+  });
+
+  it('opens it for a lesson without a record, by its id and name', async () => {
+    const tree = await open(type);
+    const [flag] = tree.root.findByType(AppHeader).props.actions;
+    act(() => flag.onPress());
+
+    expect(navigation.navigate).toHaveBeenCalledWith('ProblemReport', {
+      screen: 'lesson',
+      lesson: {referenceId: LESSON_ID, name: 'Lição'},
+    });
+    act(() => tree.unmount());
+  });
+
+  it('offers it under the message of a lesson that did not load', async () => {
+    server.lesson = fails;
+    const tree = await open(type);
+
+    expect(texts(tree)).toContain('Relatar um problema');
+    await press(tree, 'lesson-notice-report');
+
+    expect(navigation.navigate).toHaveBeenCalledWith('ProblemReport', {
+      screen: 'lesson_not_loaded',
+      lesson: {referenceId: LESSON_ID, name: 'Lição'},
+    });
+    // Trying again is still the button.
+    expect(mainButton(tree).title).toBe('Tentar de novo');
     act(() => tree.unmount());
   });
 

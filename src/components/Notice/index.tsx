@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 
+import {t} from '../../i18n';
 import theme from '../../styles/theme';
 import DefaultButton, {ButtonType} from '../DefaultButton';
 import {RESTING_LOGI_HEIGHT, RestingLogi} from '../RestingLogi';
@@ -19,6 +20,11 @@ interface Props {
    * `-words` and `-action` to it.
    */
   name?: string;
+  /**
+   * For a notice that says something failed: opens "Relatar um problema".
+   * It adds a plain link under the button, always in the same place.
+   */
+  onReport?: () => void;
 }
 
 /**
@@ -29,7 +35,12 @@ interface Props {
  * button, and goes away when there is too little. The words and the
  * button never shrink; if even they don't fit, the screen scrolls.
  */
-export const Notice: React.FC<Props> = ({text, action, name = 'notice'}) => {
+export const Notice: React.FC<Props> = ({
+  text,
+  action,
+  name = 'notice',
+  onReport,
+}) => {
   const [room, setRoom] = useState<number | null>(null);
   const [words, setWords] = useState<number | null>(null);
   const artHeight =
@@ -70,6 +81,15 @@ export const Notice: React.FC<Props> = ({text, action, name = 'notice'}) => {
             style={styles.button}
             testID={`${name}-action`}
           />
+          {onReport && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={onReport}
+              style={styles.report}
+              testID={`${name}-report`}>
+              <Text style={styles.reportText}>{t('report.title')}</Text>
+            </Pressable>
+          )}
         </View>
       </ScrollView>
     </View>
@@ -104,6 +124,20 @@ const styles = StyleSheet.create({
   button: {
     width: 'auto',
     alignSelf: 'center',
+  },
+  // A link, quieter than the button: trying again comes first.
+  report: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: theme.spacing.l,
+  },
+  reportText: {
+    fontFamily: theme.fonts.bold,
+    fontSize: 16,
+    lineHeight: 24,
+    color: theme.colors.primary,
+    textAlign: 'center',
+    textDecorationLine: 'underline',
   },
 });
 

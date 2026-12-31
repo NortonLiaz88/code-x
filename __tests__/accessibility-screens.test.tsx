@@ -91,6 +91,8 @@ import Login from '../src/screens/Login';
 import MultipleChoice from '../src/screens/MultipleChoice';
 import Onboarding from '../src/screens/Onboarding';
 import PrivacyPolicy from '../src/screens/PrivacyPolicy';
+import ProblemReport from '../src/screens/ProblemReport';
+import {forgetDrafts} from '../src/modules/ProblemReport/utils/draft';
 import ResetPassword from '../src/screens/ResetPassword';
 import Result from '../src/screens/Result';
 import SignUp from '../src/screens/SignUp';
@@ -853,7 +855,57 @@ const RESULT = {
   progress: {...PROFILE.progress, accumulatedDiamonds: 10},
 };
 
+// "Relatar um problema", opened from a lesson.
+const REPORT_IN_LESSON = {
+  screen: 'lesson',
+  lesson: {
+    referenceId: 'ref-2',
+    name: 'O que este código mostra na tela?',
+    recordId: 'py-V2-1',
+    version: 3,
+  },
+};
+const sendReport = (kind: string) => async (tree: Tree) => {
+  await pressId(`report-kind-${kind}`)(tree);
+  await pressTitle('Enviar relato')(tree);
+};
+
 const SCREENS: Screen[] = [
+  {
+    name: 'report a problem',
+    shows: 'O que vai junto com o relato',
+    draw: () => screen(ProblemReport, {screen: 'account'}),
+  },
+  {
+    name: 'report a problem, in a lesson',
+    shows: 'Lição: py-V2-1, versão 3',
+    draw: () => screen(ProblemReport, REPORT_IN_LESSON),
+  },
+  {
+    name: 'report a problem, nothing chosen',
+    shows: 'Escolha o que aconteceu.',
+    draw: () => screen(ProblemReport, {screen: 'account'}),
+    then: pressTitle('Enviar relato'),
+  },
+  {
+    name: 'report a problem, nothing written',
+    shows: 'Escreva o que aconteceu.',
+    draw: () => screen(ProblemReport, {screen: 'account'}),
+    then: sendReport('other'),
+  },
+  {
+    name: 'report a problem, not sent',
+    shows: 'O relato não foi enviado',
+    draw: () => screen(ProblemReport, REPORT_IN_LESSON),
+    then: sendReport('lesson_error'),
+  },
+  {
+    name: 'report a problem, sent',
+    shows: 'O número do seu relato é 12.',
+    draw: () => screen(ProblemReport, {screen: 'account'}),
+    api: {'/problem-reports': {id: 12}},
+    then: sendReport('unclear'),
+  },
   {
     name: 'welcome',
     shows: 'Olá! Eu sou o Logi.',
@@ -1290,6 +1342,8 @@ const drawnIn = (tree: Tree): Drawn[] =>
   [tree.toJSON()].flat().flatMap(root => (root ? walk(root) : []));
 
 beforeEach(() => {
+  // Each state starts with nothing chosen and nothing written.
+  forgetDrafts();
   mockAuth = {
     loading: false,
     loginAsTestUser: nothing,

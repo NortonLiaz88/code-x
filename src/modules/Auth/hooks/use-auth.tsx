@@ -35,6 +35,7 @@ import {JwtDecodedToken} from '../models/jwt-token';
 import {ILogin, ILoginForm} from '../models/login-form';
 import {t} from '../../../i18n';
 import {forgetSwitches} from '../../../services/monitoring';
+import {forgetDrafts} from '../../ProblemReport/utils/draft';
 
 // A test account for dev and test builds, so testers can open the app
 // without typing a login. Set both in .env.development or .env.staging only;
@@ -190,7 +191,13 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     });
   }, []);
 
-  const logout = endSession;
+  // The student's own choice, or the account was deleted: what they were
+  // writing in "Relatar um problema" goes too. A session the API ended
+  // keeps it: the same student signs in again and finds it.
+  const logout = useCallback(async () => {
+    forgetDrafts();
+    await endSession();
+  }, [endSession]);
 
   // The API ended it: the password changed on another phone, or the last
   // sign-in was long ago. The sign-in screen must not come up unexplained.

@@ -590,6 +590,7 @@ describe('Conta with progress (MVP 2)', () => {
       'Curso',
       'Progresso',
       'Preferências',
+      'Ajuda',
       'Privacidade',
     ]);
     expect(texts(page).slice(0, 16)).toEqual([
@@ -613,6 +614,7 @@ describe('Conta with progress (MVP 2)', () => {
     expect(texts(page)).toContain('pontos de experiência');
     expect(rows(page)).toEqual([
       'Configurações',
+      'Relatar um problema',
       'Política de privacidade',
       'Baixar meus dados',
       'Sair da conta',
@@ -785,6 +787,9 @@ describe('Conta with progress (MVP 2)', () => {
       'Preferências',
       'Configurações',
       'Sons, vibração, animações, dados e senha',
+      'Ajuda',
+      'Relatar um problema',
+      'Conte ao Vitor o que não funcionou.',
       'Privacidade',
       'Política de privacidade',
       'Baixar meus dados',
@@ -888,6 +893,9 @@ describe('Conta in MVP 1', () => {
       'Preferências',
       'Configurações',
       'Sons, vibração, animações, dados e senha',
+      'Ajuda',
+      'Relatar um problema',
+      'Conte ao Vitor o que não funcionou.',
       'Privacidade',
       'Política de privacidade',
       'Baixar meus dados',

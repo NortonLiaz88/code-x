@@ -58,6 +58,12 @@ export interface Lesson {
   level?: string;
   /** `draft` until a teacher reviewed the lesson. */
   status?: LessonStatus;
+  /**
+   * Which lesson this is and which version of it, for a problem report.
+   * Missing for a lesson without a record, and from an older API.
+   */
+  recordId?: string;
+  recordVersion?: number;
   /** Not sent today; shown after a wrong answer when the API adds one. */
   hint?: string;
   tip?: string;
