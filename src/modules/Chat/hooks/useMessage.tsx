@@ -145,6 +145,8 @@ const queueOwner = (token: string | null): string | null => {
   }
 };
 
+const today = () => new Date().toDateString();
+
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 interface ChatProviderProps {
@@ -172,6 +174,8 @@ interface ChatContextData {
   loadingResponse: boolean;
   waitingForTutor: boolean;
   loadingConversation: boolean;
+  /** Questions left today, once there are few. */
+  questionsLeft?: number;
   setCurrentMessage: (value: string) => void;
   sendMessage: (text?: string) => Promise<void>;
   resendMessage: (failed: Message) => Promise<void>;
@@ -210,6 +214,8 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   // True until the first piece of the tutor's answer is on screen.
   const [waitingForTutor, setWaitingForTutor] = useState(false);
   const [loadingConversation, setLoadingConversation] = useState(false);
+  // Of the student, not of the conversation, and only for the day it was said.
+  const [left, setLeft] = useState<{count?: number; day: string}>();
   const {token} = useAuthProvider();
 
   // The conversation on screen: its referenceId, or a draft key until the
@@ -356,6 +362,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
               );
 
           updateQueue(queue.current.filter(item => item.id !== question.id));
+          setLeft({count: reply.questionsLeft, day: today()});
           if (conversation.current === id) {
             setStatus(question.id, MessageStatus.Sended);
             feedback('messageReceived');
@@ -562,6 +569,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
     startNewConversation();
     owner.current = account;
     queue.current = [];
+    setLeft(undefined);
 
     const restore = async () => {
       if (!owner.current) {
@@ -628,6 +636,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
         loadingResponse,
         waitingForTutor,
         loadingConversation,
+        questionsLeft: left?.day === today() ? left.count : undefined,
         setCurrentMessage,
         sendMessage,
         resendMessage,

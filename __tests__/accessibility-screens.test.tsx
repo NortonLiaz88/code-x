@@ -102,7 +102,7 @@ import {AuthRoutes} from '../src/routes/auth.routes';
 import {ChatStackScreen} from '../src/routes/chat.stack.routes';
 import {HomeStackScreen} from '../src/routes/home.stack.routes';
 import {readTitleOnOpen} from '../src/hooks/useScreenTitle';
-import {DECORATION, DRAWN, Pair, TEXT, WAITING} from '../tools/colour-pairs';
+import {DECORATION, DRAWN, Pair, TEXT} from '../tools/colour-pairs';
 import {contrast, onTop} from '../tools/contrast';
 
 // Every screen of the first store version (MVP 1 and MVP 2), in the states
@@ -827,7 +827,11 @@ const fillStep = async (tree: Tree, step: number) => {
     for (const [index, field] of fields.entries()) {
       await act(async () => field.props.onChangeText?.(values[index]));
     }
-    await press(tree, props => props.accessibilityRole === 'checkbox');
+    await press(tree, props => props.label === 'Tenho 18 anos ou mais');
+    await press(
+      tree,
+      props => props.label === 'Li e aceito a política de privacidade',
+    );
     return;
   }
   await press(tree, props =>
@@ -1014,7 +1018,12 @@ const SCREENS: Screen[] = [
     name: 'tutor, offline and answering',
     shows: 'O tutor está respondendo…',
     draw: () =>
-      chat({online: false, loadingResponse: true, waitingForTutor: true}),
+      chat({
+        online: false,
+        loadingResponse: true,
+        waitingForTutor: true,
+        questionsLeft: 0,
+      }),
   },
   {
     name: 'conversations',
@@ -1475,9 +1484,7 @@ it('draws the colours of the table in tools/colour-pairs.ts, and no other', asyn
   });
   const same = {notInTheTable: [], notDrawn: []};
   expect(compare(seen.text, inTable(TEXT))).toEqual(same);
-  expect(
-    compare(seen.drawn, inTable([...DRAWN, ...WAITING, ...DECORATION])),
-  ).toEqual(same);
+  expect(compare(seen.drawn, inTable([...DRAWN, ...DECORATION]))).toEqual(same);
 });
 
 it('names every tab and says which one is open', async () => {

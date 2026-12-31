@@ -13,6 +13,8 @@ export interface SignUpForm {
   email: string;
   phoneNumber?: string;
   password: string;
+  /** CodeX is for adults. The student says so; nothing about it is sent. */
+  adult: boolean;
   /** Consent to the privacy policy (LGPD); sign-up sends its version. */
   privacyAccepted: boolean;
   programmingLanguage: string;
@@ -67,7 +69,14 @@ export const STEPS: SignUpStep[] = [
   {
     kind: 'account',
     question: t('signUp.questions.account'),
-    fields: ['username', 'email', 'phoneNumber', 'password', 'privacyAccepted'],
+    fields: [
+      'username',
+      'email',
+      'phoneNumber',
+      'password',
+      'adult',
+      'privacyAccepted',
+    ],
   },
   {
     kind: 'choice',
@@ -99,6 +108,7 @@ export const STEPS: SignUpStep[] = [
 
 const REQUIRED = t('validation.required');
 const CHOOSE = t('validation.choose');
+const ADULT = t('signUp.adultRequired');
 const PRIVACY = t('signUp.consentRequired');
 
 // The same rules the API checks, so most mistakes show before sending.
@@ -124,6 +134,7 @@ export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
       excludeEmptyString: true,
     }),
   password: passwordRule(),
+  adult: yup.boolean().required(ADULT).oneOf([true], ADULT),
   privacyAccepted: yup.boolean().required(PRIVACY).oneOf([true], PRIVACY),
   programmingLanguage: yup.string().required(CHOOSE),
   knowledge: yup.string().required(CHOOSE),
