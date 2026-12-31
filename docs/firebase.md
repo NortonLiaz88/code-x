@@ -1,8 +1,8 @@
 # Firebase in CodeX
 
 CodeX uses Google Firebase to know when the app breaks, to answer a few
-questions about how lessons are used, to send a rare notice, and to change a
-setting without a new version. This page says what is used, what leaves the
+questions about how lessons are used, to send a rare notice, and to show a
+line about maintenance without a new version. This page says what is used, what leaves the
 phone, the rules, and how to set it up.
 
 CodeX is made for autistic students first, and some students may be minors.
@@ -11,14 +11,25 @@ So predictability and privacy come before data:
 - **Nothing is sent until the student turns it on.** Every Firebase product is
   off when the app is installed. Three switches in Conta > Configurações turn
   them on, one by one. Each is off by default and belongs to that phone.
-- **Off means off.** Turning a switch off stops the product, deletes what was
-  on the phone and not sent yet, and resets its id. Signing out, deleting the
-  account or an expired session turns all three off.
+- **Off means off.** Turning a switch off stops the product and deletes what
+  was on the phone and not sent yet. For usage data it also resets the
+  Analytics id, and for notices it deletes the notification token. Signing
+  out, deleting the account or an expired session turns all three off.
+  Two limits, said plainly:
+  - Crash reports: Crashlytics reads its on/off only when the app starts. So
+    turning that switch on or off takes full effect when the app is closed and
+    opened again; the app finishes the clean-up at that start. The switch's
+    text says so.
+  - Nothing resets the Firebase installation id, a random code Firebase makes
+    the first time a switch is turned on. It stays on the phone until the app
+    is uninstalled or its data is cleared, and is not sent while every switch
+    is off.
 - **Nothing changes on screen because of Firebase while a student uses the
   app.** No pop-up, no sound, no setting that changes in the middle of a
   lesson.
 - **A build without a Firebase project works the same.** The switches are not
-  shown and no Firebase code runs.
+  shown and nothing is sent: the Firebase libraries are in the app, find no
+  project when it starts, and stay idle.
 
 ## What is used
 
@@ -26,11 +37,14 @@ So predictability and privacy come before data:
 | --- | --- | --- |
 | Crashlytics | Enviar avisos de falha | Where in the code the app failed |
 | Analytics | Enviar dados de uso | A short list of events (below) |
-| Performance Monitoring | Enviar dados de uso | How long the app takes to start and how smoothly it draws |
 | Cloud Messaging | Receber avisos do CodeX | A rare, silent notification |
 | Remote Config | Enviar dados de uso, or Receber avisos do CodeX | The `notice` line on Início, and A/B tests |
 
-Not used: Firebase Authentication, Firestore, In-App Messaging, Google Ads,
+Performance Monitoring is not used: Play Console already shows start time and
+slow frames for installs from the store, and it would be one more thing to
+ask consent for.
+
+Not used either: Firebase Authentication, Firestore, In-App Messaging, Google Ads,
 the advertising id. The app removes the advertising permissions that the
 Firebase libraries add (`android/app/src/main/AndroidManifest.xml`), and the
 CI build fails if the APK asks for one.
@@ -41,40 +55,42 @@ CI build fails if the APK asks for one.
 or account id; a question, an answer, a message to the tutor or its reply; a
 password or a session token. The app sets no user id in Firebase.
 
-**Enviar avisos de falha (Crashlytics).** When the app fails: the kind of
+**Enviar avisos de falha (Crashlytics).** When the app fails: the name of the
 error, the place in the code (file, function, line), the app version, the
 phone model, the Android version, free memory and disk, and a random id of
-this installation that Crashlytics makes. The message of an error is cleaned
-first (`src/services/monitoring/sanitize.ts`): web addresses, emails, tokens,
-long numbers and quoted text are replaced by `[url]`, `[email]`, `[token]`,
-`[number]`, `[text]`. A failed request keeps only its HTTP status. The app
-adds no custom key and no log line.
+this installation. The message of an error is not sent, because it can hold a
+name, a question or an answer. Two exceptions: an error raised by the
+JavaScript engine itself (`TypeError`, `ReferenceError`, `RangeError`) keeps
+its message, with web addresses, emails, long numbers and quoted text replaced
+by `[url]`, `[email]`, `[number]`, `[text]`; and a failed request keeps its
+HTTP status (`src/services/monitoring/sanitize.ts`). The app adds no custom
+key and no log line.
 
-**Enviar dados de uso (Analytics and Performance).** The events in
+**Enviar dados de uso (Analytics).** The events in
 `src/services/monitoring/events.ts`, and nothing else from the app:
 
 | Event | Values | The question it answers |
 | --- | --- | --- |
-| `lesson_opened` | kind of lesson, topic | Which kinds of lesson and which units do students reach? |
-| `lesson_finished` | kind of lesson, topic, outcome (`first_try`, `later_try`, `answer_shown`, `read`) | Which lessons are too hard? |
+| `lesson_opened` | kind of lesson, topic, programming language | Which kinds of lesson and which units do students reach? |
+| `lesson_finished` | kind of lesson, topic, programming language | Which do they get to the end of? Also the goal of an A/B test. |
 | `tutor_conversation_started` | none | Do students use the tutor? |
 
-Analytics adds its own events (first open, session start, app update, the
-phone model, the Android version, the country from the IP address) and a
-random id of this installation. Automatic screen reporting is off, and so are
-the advertising id, the Android id and everything about ads. Performance
-Monitoring sends how long the app takes to start and how smoothly screens are
-drawn. It does not record requests to the CodeX API: its Gradle plugin, which
-does that, is left out on purpose, because the address of a request can hold
-an id (a tutor conversation's, for example).
+How a lesson ended (right the first time, answer shown) is not sent: the API
+already counts that for every student. Analytics adds its own events (first
+open, session start, app update) and, with every event, the app version, the
+phone model, the Android version, the language of the phone, the country (from
+the IP address) and a random id of this installation. Automatic screen
+reporting is off, and so are the advertising id, the Android id and everything
+about ads.
 
-**Receber avisos do CodeX (Cloud Messaging).** A registration token that
-Firebase makes for this installation, so a notification can reach the phone.
-Turning the switch off deletes it.
+**Receber avisos do CodeX (Cloud Messaging and Remote Config).** A
+registration token that Firebase makes for this installation, so a
+notification can reach the phone. Turning the switch off deletes it.
 
-**Remote Config.** A fetch tells Firebase that this installation exists (a
-random id, the app version, the language and the country). So the app fetches
-only when "Enviar dados de uso" or "Receber avisos do CodeX" is on.
+**Remote Config**, for the notice on Início. A fetch tells Firebase that this
+installation exists: a random id, the app version, the language of the phone
+and the country. So the app fetches only when "Enviar dados de uso" or
+"Receber avisos do CodeX" is on, and both switches say so.
 
 ## Rules
 
@@ -114,7 +130,13 @@ notice that arrives while the app is open is not shown at all.
 - A setting has its default in the code (`settings.ts`), so the app is the
   same without Firebase.
 - `notice` is plain text on one line, at most 140 characters. It is for
-  facts: "O tutor está em manutenção até as 14h." Empty means no line.
+  facts, with the day in the text: "O tutor está em manutenção hoje, 12 de
+  janeiro, até as 14h." Empty means no line.
+- `notice_until` says when the notice stops being true, as an ISO date and
+  time: `2027-01-12T14:00:00-03:00`. A phone shows what it fetched the last
+  time it started, which can be days ago; after `notice_until` it shows
+  nothing. A notice without it, or with a date the app can't read, is never
+  shown.
 
 A/B tests:
 
@@ -239,15 +261,17 @@ GitHub deletes artifacts after 90 days.
 
 ### 7. Show a notice on Início
 
-1. Firebase console > Remote Config > Add parameter: `notice`, type String,
-   default value empty.
-2. To show a line, set its value and publish. To remove it, set it back to
-   empty and publish.
+1. Firebase console > Remote Config > Add two parameters, both of type String
+   with an empty default value: `notice` and `notice_until`.
+2. To show a line, set `notice` to the text and `notice_until` to when it
+   stops being true, such as `2027-01-12T14:00:00-03:00`, and publish. To
+   remove it earlier, set `notice` back to empty and publish.
 
 A phone fetches at most every 12 hours and applies the value at the next
-start, so a notice takes up to a day to appear and to go away. It reaches only
-students with one of the two switches on. It is not a way to warn everyone
-at once.
+start, so a notice takes up to a day to appear, or longer for a student who
+doesn't open the app. It goes away at `notice_until` on every phone. It
+reaches only students with one of the two switches on. It is not a way to warn
+everyone at once: write it some days ahead.
 
 ### 8. Run an A/B test
 
@@ -257,14 +281,34 @@ at once.
 2. Firebase console > A/B Testing > Create experiment > Remote Config.
 3. Target the app and the version that has the setting. Start with a small
    share of students.
-4. Goal: one of the events above, such as `lesson_finished`.
+4. Goal: `lesson_finished`.
 5. When it ends, write the result in the issue, publish the winner as the
    setting's value, and move the winner into the code as the default in the
    next version.
 
+## When Firebase is on, the store's data form changes
+
+Keep the `GOOGLE_SERVICES_JSON_BASE64` secret **unset** until the age of the
+students is decided: Brazil's data protection law (LGPD, article 14) asks for
+more when a student is a minor, and that needs an answer first.
+
+Before a release built with Firebase goes to Google Play, add these rows to
+the Data safety form (Play Console > App content). For each: collected, the
+user can choose (optional), not shared with other companies, not tied to the
+account.
+
+| Data type in the form | Why |
+| --- | --- |
+| App activity > App interactions | The usage events |
+| App info and performance > Crash logs | Crashlytics |
+| App info and performance > Diagnostics | Crashlytics (memory, disk, model) |
+| Device or other IDs | The random installation id and the notification token |
+
+The privacy policy served by the API must say the same before that release.
+
 ## What a Firebase project adds to the app
 
-Six libraries (`@react-native-firebase/app`, `crashlytics`, `analytics`,
-`perf`, `messaging`, `remote-config`, all at the same version) and the
+Five libraries (`@react-native-firebase/app`, `crashlytics`, `analytics`,
+`messaging`, `remote-config`, all at the same version) and the
 Firebase Android libraries they need. They are in every build, also one
 without a Firebase project, where nothing starts them.
