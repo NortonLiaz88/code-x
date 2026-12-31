@@ -5,7 +5,6 @@ import {
   ScrollView,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import {
@@ -38,6 +37,7 @@ jest.mock('../src/config/sections', () => ({isSectionEnabled: () => true}));
 
 import {AppHeader} from '../src/components/AppHeader';
 import DefaultButton from '../src/components/DefaultButton';
+import {Touchable} from '../src/components/Touchable';
 import DefaultInput from '../src/components/DefaultInput';
 import {HomeProvider} from '../src/modules/Home/hooks/use-home';
 import {HomeStackScreen} from '../src/routes/home.stack.routes';
@@ -378,9 +378,7 @@ describe('a form', () => {
       />
     );
     const tree = await render(button(false));
-    await act(async () =>
-      tree.root.findByType(TouchableOpacity).props.onPress(),
-    );
+    await act(async () => tree.root.findByType(Touchable).props.onPress());
     await act(async () => tree.update(button(true)));
     await act(async () => tree.update(button(true)));
     await act(async () => tree.update(button(false)));

@@ -1,6 +1,7 @@
 import {css} from 'styled-components';
 import styled from 'styled-components/native';
 import theme from '../../../../styles/theme';
+import {Touchable} from '../../../../components/Touchable';
 
 export interface TextMessageProps {
   isAuthor: boolean;
@@ -18,7 +19,7 @@ export const MessageWrapper = styled.View<TextMessageProps>`
   justify-content: ${({isAuthor}) => (isAuthor ? 'flex-end' : 'flex-start')};
 `;
 
-export const ResendButton = styled.TouchableOpacity`
+export const ResendButton = styled(Touchable)`
   width: 48px;
   height: 48px;
   border-radius: 24px;
@@ -30,7 +31,7 @@ export const ResendButton = styled.TouchableOpacity`
 
 // Quiet, in the answer's bottom corner: an outline icon in the muted colour.
 // The negative margins tuck it into the bubble's padding.
-export const ReportButton = styled.TouchableOpacity`
+export const ReportButton = styled(Touchable)`
   align-self: flex-end;
   width: 36px;
   height: 32px;

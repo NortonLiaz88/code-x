@@ -1,9 +1,18 @@
 import React from 'react';
-import {StyleSheet, useWindowDimensions, View} from 'react-native';
+import {
+  Pressable,
+  PressableProps,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {ChatStackScreen} from './chat.stack.routes';
 
 import theme from '../styles/theme';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {
+  BottomTabBarButtonProps,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import {
   Home as HomeIcon,
   Message,
@@ -18,6 +27,7 @@ import {HomeStackScreen} from './home.stack.routes';
 import {ScheduleStackScreen} from './schedule.stack.routes';
 import {AccountStackScreen} from './account.stack.routes';
 import {HOME_TAB, isSectionEnabled} from '../config/sections';
+import {useMotion} from '../hooks/useMotion';
 import {t} from '../i18n';
 
 // Definindo os tipos para o TabNavigator
@@ -83,12 +93,28 @@ const styles = StyleSheet.create({
   },
 });
 
+/**
+ * A tab for Reduce motion. React Navigation's own draws a grey circle that
+ * grows and fades where the finger lands, and always gives it a colour. The
+ * tab that was pressed is plain from the screen, which changes at once.
+ */
+export const StillTabButton = ({
+  android_ripple: _ripple,
+  pressColor: _pressColor,
+  pressOpacity: _pressOpacity,
+  hoverEffect: _hoverEffect,
+  href: _href,
+  ...rest
+}: BottomTabBarButtonProps) => <Pressable {...(rest as PressableProps)} />;
+
 export const AppStackRoutes = () => {
   const {fontScale} = useWindowDimensions();
+  const {reduced} = useMotion();
   return (
     <Tab.Navigator
       screenOptions={() => ({
         headerShown: false,
+        ...(reduced && {tabBarButton: StillTabButton}),
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.muted,
         tabBarLabelStyle: {

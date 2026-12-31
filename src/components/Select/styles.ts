@@ -1,5 +1,6 @@
 import styled, {css} from 'styled-components/native';
 import theme from '../../styles/theme';
+import {Touchable} from '../Touchable';
 
 interface Props {
   active: boolean;
@@ -11,7 +12,7 @@ export const SelectWrapper = styled.ScrollView`
 
 // A choice card: thin grey line when free, a thicker green line on soft
 // green when chosen, so the choice shows by more than colour.
-export const SelectButton = styled.TouchableOpacity.attrs({
+export const SelectButton = styled(Touchable).attrs({
   activeOpacity: 0.7,
 })<Props>`
   flex-direction: row;

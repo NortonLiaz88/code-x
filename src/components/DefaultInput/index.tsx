@@ -5,7 +5,6 @@ import {
   Text,
   TextInput,
   TextInputProps,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import {Eye, EyeSlash} from 'iconsax-react-native';
@@ -15,6 +14,7 @@ import {t} from '../../i18n';
 import {MessageHelper} from './styles';
 import theme from '../../styles/theme';
 import {announce} from '../../utils/screenReader';
+import {Touchable} from '../Touchable';
 
 interface DefaultInputProps extends TextInputProps {
   /**
@@ -137,7 +137,7 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
           {...rest}
         />
         {secureTextEntry && (
-          <TouchableOpacity
+          <Touchable
             accessibilityRole="button"
             accessibilityLabel={
               revealed ? t('common.hidePassword') : t('common.showPassword')
@@ -148,7 +148,7 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
               color={isError ? inputColors.error : inputColors.hint}
               size={REVEAL_ICON}
             />
-          </TouchableOpacity>
+          </Touchable>
         )}
       </View>
       {!!hint && !showError && <MessageHelper>{hint}</MessageHelper>}

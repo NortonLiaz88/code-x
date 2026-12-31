@@ -1,5 +1,6 @@
 import styled from 'styled-components/native';
 import theme from '../../../../styles/theme';
+import {Touchable} from '../../../../components/Touchable';
 
 // Under the tutor's answer, lined up with its bubble (past Logi).
 export const QuickRepliesWrapper = styled.View`
@@ -10,7 +11,7 @@ export const QuickRepliesWrapper = styled.View`
 `;
 
 // Dims slightly when pressed instead of almost vanishing (A-6).
-export const Chip = styled.TouchableOpacity.attrs({activeOpacity: 0.7})`
+export const Chip = styled(Touchable).attrs({activeOpacity: 0.7})`
   min-height: 48px;
   justify-content: center;
   border: 1px solid #a5d6a7;

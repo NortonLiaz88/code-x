@@ -2,7 +2,6 @@ import React from 'react';
 import {
   StyleSheet,
   Text,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -11,6 +10,7 @@ import {ArrowLeft2} from 'iconsax-react-native';
 import theme from '../../styles/theme';
 import {t} from '../../i18n';
 import {useScreenTitle} from '../../hooks/useScreenTitle';
+import {Touchable} from '../Touchable';
 
 export interface HeaderAction {
   /** An icon; it gets `color` and `size` from the header. */
@@ -72,14 +72,14 @@ export const AppHeader: React.FC<Props> = ({
   return (
     <View style={[styles.bar, !onBack && styles.barNoBack]}>
       {onBack && (
-        <TouchableOpacity
+        <Touchable
           accessibilityRole="button"
           accessibilityLabel={t('common.back')}
           onPress={onBack}
           style={styles.touch}
           testID="app-header-back">
           <ArrowLeft2 color={theme.colors.text} size={ICON} />
-        </TouchableOpacity>
+        </Touchable>
       )}
       {fontScale < VERY_LARGE && leading}
       <View
@@ -126,7 +126,7 @@ export const AppHeader: React.FC<Props> = ({
       {actions.slice(0, 2).map(action => {
         const Icon = action.icon;
         return (
-          <TouchableOpacity
+          <Touchable
             key={action.label}
             accessibilityRole="button"
             accessibilityLabel={action.label}
@@ -136,7 +136,7 @@ export const AppHeader: React.FC<Props> = ({
             style={[styles.touch, action.disabled && styles.disabled]}
             testID={action.testID}>
             <Icon color={theme.colors.text} size={ICON} />
-          </TouchableOpacity>
+          </Touchable>
         );
       })}
     </View>

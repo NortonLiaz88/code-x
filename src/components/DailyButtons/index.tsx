@@ -1,8 +1,9 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity, StyleSheet} from 'react-native';
+import {View, Text, StyleSheet} from 'react-native';
 import {DayOfWeek} from '../../enums';
 import theme from '../../styles/theme';
+import {Touchable} from '../Touchable';
 
 export const Days = DayOfWeek;
 export type Days = DayOfWeek;
@@ -71,7 +72,7 @@ export const DayPicker = ({
   return (
     <View style={styles.container}>
       {days.map(day => (
-        <TouchableOpacity
+        <Touchable
           key={day.key}
           style={[
             styles.day,
@@ -99,7 +100,7 @@ export const DayPicker = ({
             ]}>
             {day.label}
           </Text>
-        </TouchableOpacity>
+        </Touchable>
       ))}
     </View>
   );

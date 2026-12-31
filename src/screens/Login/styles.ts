@@ -1,5 +1,6 @@
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
+import {Touchable} from '../../components/Touchable';
 
 // Shared by sign-in and the two password reset screens.
 export const Container = styled.View`
@@ -26,7 +27,7 @@ export const Form = styled.View`
   padding: 0 20px;
 `;
 
-export const ForgotLink = styled.TouchableOpacity`
+export const ForgotLink = styled(Touchable)`
   align-self: flex-end;
   min-height: 48px;
   justify-content: center;

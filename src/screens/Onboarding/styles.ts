@@ -1,5 +1,6 @@
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
+import {Touchable} from '../../components/Touchable';
 
 // Scrolls when the font is large; otherwise it fills the screen.
 export const Wrapper = styled.ScrollView.attrs({
@@ -58,7 +59,7 @@ export const ButtonWrapper = styled.View`
   gap: 12px;
 `;
 
-export const TestLogin = styled.TouchableOpacity.attrs({activeOpacity: 0.7})`
+export const TestLogin = styled(Touchable).attrs({activeOpacity: 0.7})`
   min-height: 48px;
   flex-direction: row;
   align-items: center;

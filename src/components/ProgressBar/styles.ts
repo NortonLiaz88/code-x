@@ -1,4 +1,5 @@
 import styled from 'styled-components/native';
+import {Touchable} from '../Touchable';
 
 export const ProgressWrapper = styled.View`
   flex-direction: row;
@@ -7,7 +8,7 @@ export const ProgressWrapper = styled.View`
   padding: 0px 16px;
 `;
 
-export const IconWrapper = styled.TouchableOpacity``;
+export const IconWrapper = styled(Touchable)``;
 
 export const SizedBox = styled.View`
   width: 32px;

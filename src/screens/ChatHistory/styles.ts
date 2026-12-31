@@ -1,6 +1,7 @@
 import {StyleSheet} from 'react-native';
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
+import {Touchable} from '../../components/Touchable';
 
 export const ScreenWrapper = styled.View`
   flex: 1;
@@ -21,7 +22,7 @@ export const MessageStyle = StyleSheet.create({
   },
 }).text;
 
-export const RetryButton = styled.TouchableOpacity`
+export const RetryButton = styled(Touchable)`
   align-self: center;
   min-height: 48px;
   justify-content: center;

@@ -1,5 +1,6 @@
 import styled from 'styled-components/native';
 import theme from '../../../../styles/theme';
+import {Touchable} from '../../../../components/Touchable';
 
 export const PickerWrapper = styled.View`
   gap: 10px;
@@ -16,7 +17,7 @@ export const PickerTitle = styled.Text`
 
 // White cards on the soft grey chat, one choice per row; green is kept
 // for the icons, so the list does not turn into a wall of outlines.
-export const Choice = styled.TouchableOpacity.attrs({activeOpacity: 0.7})`
+export const Choice = styled(Touchable).attrs({activeOpacity: 0.7})`
   flex-direction: row;
   align-items: center;
   gap: 14px;
