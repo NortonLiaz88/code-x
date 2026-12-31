@@ -14,6 +14,7 @@ import {useReadWhenReady} from '../../../../hooks/useScreenTitle';
 import {t} from '../../../../i18n';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
+import {isGone} from '../../../../utils/api-message';
 import {translateConcepts} from '../../../../utils/programming';
 import {announce, readFrom} from '../../../../utils/screenReader';
 import {useHome} from '../../../Home/hooks/use-home';
@@ -49,10 +50,8 @@ type ReadStatus = 'idle' | 'sending' | 'failed';
 export const Explanation: React.FC<Props> = ({route, navigation}) => {
   const {activity} = route.params;
   const {course, finishLesson} = useHome();
-  const {phase, lesson, draft, reload, language, mounted} = useLessonLoad(
-    activity,
-    ActivityType.explanation,
-  );
+  const {phase, lesson, draft, reload, leftCourse, language, mounted} =
+    useLessonLoad(activity, ActivityType.explanation);
   const steps = useMemo(() => shownSteps(lesson), [lesson]);
   const [index, setIndex] = useState(0);
   const [read, setRead] = useState<ReadStatus>('idle');
@@ -112,9 +111,11 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
     setRead('sending');
     try {
       await markRead(courseLanguage, activity.referenceId);
-    } catch {
+    } catch (err) {
       busy.current = false;
-      if (mounted.current) {
+      if (mounted.current && isGone(err)) {
+        leftCourse();
+      } else if (mounted.current) {
         setRead('failed');
         announce(
           `${t('lesson.steps.readFailedTitle')} ${t('lesson.steps.readFailed', {

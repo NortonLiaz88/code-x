@@ -13,7 +13,12 @@ const newsOf = (
 ): {key: string; words: string} | null => {
   if (message.author.id === STUDENT_ID) {
     return message.status === MessageStatus.Failed
-      ? {key: `${message.id} failed`, words: t('chat.notSentSpoken')}
+      ? {
+          key: `${message.id} failed`,
+          words: message.failure
+            ? t('chat.failedSpoken', {reason: message.failure})
+            : t('chat.notSentSpoken'),
+        }
       : message.status === MessageStatus.Waiting
       ? {key: `${message.id} waiting`, words: t('chat.waiting')}
       : null;

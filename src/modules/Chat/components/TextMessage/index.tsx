@@ -69,7 +69,7 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
           <StatusText>{t('chat.waiting')}</StatusText>
         )}
         {item?.status === MessageStatus.Failed && (
-          <StatusText>{t('chat.notSent')}</StatusText>
+          <StatusText>{item.failure ?? t('chat.notSent')}</StatusText>
         )}
         {/* Google Play asks that AI answers can be reported in the app.
             Inside the bubble, so code answers keep their whole width. */}

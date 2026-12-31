@@ -10,6 +10,7 @@ import {
 } from '../src/modules/Chat/hooks/useMessage';
 import * as chatService from '../src/modules/Chat/service/chat-service';
 import {MessageStatus} from '../src/models/message';
+import {onToast, ToastMessage} from '../src/utils/toast';
 
 // A token whose payload names account 1, as the API issues them.
 const encode = (value: object) =>
@@ -154,5 +155,75 @@ describe('offline questions', () => {
 
     expect(student()[0].status).toBe(MessageStatus.Failed);
     expect(await AsyncStorage.getItem('@codex:chatQueue:1')).toBeNull();
+  });
+
+  const refuse = async (status: number, data?: object) => {
+    await mount();
+    service.streamChatMessage.mockRejectedValueOnce(new Error('refused'));
+    service.sendChatMessage.mockRejectedValueOnce({response: {status, data}});
+    await act(() => chat.sendMessage('Oi'));
+    return student()[0];
+  };
+
+  it.each([
+    [
+      503,
+      'O tutor está fora do ar agora. Tente de novo em alguns minutos.',
+      'TUTOR_UNAVAILABLE',
+    ],
+    [
+      429,
+      'Você chegou ao limite de perguntas de hoje. Amanhã você pode perguntar de novo.',
+      'TUTOR_DAILY_LIMIT',
+    ],
+  ])(
+    'says why, in the words of a %s from the API',
+    async (status, message, error) => {
+      expect(await refuse(status, {error, message})).toMatchObject({
+        status: MessageStatus.Failed,
+        failure: message,
+      });
+    },
+  );
+
+  it('keeps an error of the server to itself', async () => {
+    const question = await refuse(500, {message: 'Internal server error'});
+
+    expect(question.status).toBe(MessageStatus.Failed);
+    expect(question.failure).toBeUndefined();
+  });
+
+  it('forgets why once the question is sent again', async () => {
+    await refuse(503, {error: 'TUTOR_UNAVAILABLE', message: 'Fora do ar.'});
+
+    await act(() => chat.resendMessage(student()[0]));
+
+    expect(student()).toHaveLength(1);
+    expect(student()[0]).toMatchObject({status: MessageStatus.Sended});
+    expect(student()[0].failure).toBeUndefined();
+  });
+
+  it('says that a question is too long before sending it, and keeps the text', async () => {
+    const toasts: ToastMessage[] = [];
+    const stop = onToast(toast => toasts.push(toast));
+    await mount();
+    const long = 'x'.repeat(4001);
+    act(() => chat.setCurrentMessage(long));
+
+    await act(() => chat.sendMessage());
+
+    expect(chat.currentMessage).toBe(long);
+    expect(student()).toHaveLength(0);
+    expect(service.streamChatMessage).not.toHaveBeenCalled();
+    expect(toasts).toEqual([
+      expect.objectContaining({
+        message: expect.stringContaining('4000 caracteres, e a sua tem 4001'),
+      }),
+    ]);
+
+    act(() => chat.setCurrentMessage('x'.repeat(4000)));
+    await act(() => chat.sendMessage());
+    expect(student()).toHaveLength(1);
+    stop();
   });
 });

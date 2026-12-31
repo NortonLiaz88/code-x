@@ -49,6 +49,10 @@ const ok =
 const fails: Reply = async () => {
   throw new Error('Network Error');
 };
+/** The API's answer for a lesson that the team took out of the course. */
+const gone: Reply = async () => {
+  throw {response: {status: 404}};
+};
 /** An answer that arrives when the test says so. */
 const later = () => {
   let arrive!: (data: unknown) => void;
@@ -590,6 +594,19 @@ describe('the end of an explanation', () => {
     await slow.arrive(wasRead);
     expect(reads()).toHaveLength(1);
     expect(stack()).toEqual(['Home', 'MultipleChoiceExercise']);
+    act(() => tree.unmount());
+  });
+
+  it('says that the explanation left the course', async () => {
+    server.read = gone;
+    const tree = await open();
+    await toLastStep(tree);
+    await goForward(tree);
+
+    expect(texts(screen(tree))).toContain(
+      'Esta lição saiu do curso. O que você já fez continua guardado.',
+    );
+    expect(texts(screen(tree))).not.toContain('Passo 3 de 3');
     act(() => tree.unmount());
   });
 

@@ -19,6 +19,8 @@ export interface Message {
   author: Author;
   createdAt?: number;
   status?: MessageStatus;
+  /** Why it failed, in the API's words, when it said why. */
+  failure?: string;
   /** A whole answer from the tutor's model, which the student can report. */
   generated?: boolean;
 }

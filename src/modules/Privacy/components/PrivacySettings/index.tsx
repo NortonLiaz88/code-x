@@ -8,6 +8,7 @@ import {DocumentDownload} from 'iconsax-react-native';
 import {ListGroup, ListRow} from '../../../../components/List';
 import {useConfirmDialog} from '../../../../components/ConfirmDialog';
 import {useAuthProvider} from '../../../Auth/hooks/use-auth';
+import {forgetQueues} from '../../../Chat/utils/question-queue';
 import {deleteMyAccount, exportMyData} from '../../service/privacy-service';
 import {t} from '../../../../i18n';
 
@@ -55,6 +56,7 @@ export const PrivacySettings: React.FC = () => {
     setDeleting(true);
     try {
       await deleteMyAccount();
+      await forgetQueues().catch(() => undefined);
       await logout();
     } catch (err) {
       setDeleting(false);

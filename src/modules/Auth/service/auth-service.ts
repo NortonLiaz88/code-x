@@ -5,6 +5,7 @@ import {ILoginResponse} from '../models/login-response';
 import {ConnectionError, FieldError} from '../../../models/connection-error';
 import {BaseFormError} from '../../../models/base-form-error';
 import {t} from '../../../i18n';
+import {apiMessage} from '../../../utils/api-message';
 
 export const authService = async (
   userCredentials: ILogin,
@@ -17,6 +18,15 @@ export const authService = async (
     let name = 'Form error';
     let code = 400;
     let message = 'Bad request';
+    // Too many tries: the password may be right, so no field is marked.
+    if (err instanceof AxiosError && err.response?.status === 429) {
+      throw new BaseFormError(
+        'Too many requests',
+        apiMessage(err) ?? t('common.serverError'),
+        429,
+        fields,
+      );
+    }
     if (err instanceof AxiosError) {
       if (err.code === AxiosError.ERR_BAD_REQUEST) {
         message = t('login.invalidCredentials');
