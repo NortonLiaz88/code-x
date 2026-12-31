@@ -125,21 +125,21 @@ Today the API saves whether each answer was right, but not which option was chos
 
 | Phase | Result | Who | Issue |
 | --- | --- | --- | --- |
-| 1. People | A programming teacher and a person who knows autism in higher education accept to review. The open decisions below are made | Vitor, the project's owner | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
-| 2. Course map | The [beginner Python map](python-beginner.md) is corrected and approved before any lesson is written | The teacher from phase 1 | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
+| 1. People | The project's owner, Vitor, teaches computer science and reviews the content. A person who knows autism in higher education, and autistic students, still have to accept to review. The open decisions below are made | Vitor | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
+| 2. Course map | The [beginner Python map](python-beginner.md) is corrected and approved before any lesson is written | Vitor, as the teacher | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
 | 3. Lesson record | The API has the record and its tests, and today's 10 lessons are marked `draft` | Team | [API #77](https://github.com/NortonLiaz88/code-x-node-api/issues/77) |
 | 4. Pilot | Units 1 to 3 go through all six steps: the smallest part a real beginner can try from the start. Unit 1 is reviewed first, so the form is corrected before the other two | Everyone | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
 | 5. What the pilot taught us | This page, the form and the map are corrected | Everyone | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
 | 6. The rest of the course | The other units, one at a time, in the order of the map | Everyone | [API #80](https://github.com/NortonLiaz88/code-x-node-api/issues/80) |
 | 7. Learning from answers | Totals per lesson, looked at with a teacher every semester | Team and teacher | [API #81](https://github.com/NortonLiaz88/code-x-node-api/issues/81) |
 
-The learning path ([MVP 2](../mvps.md#mvp-2-learning-path)) opens to students when the whole beginner course is official. Until then it stays hidden.
+The learning path ([MVP 2](../mvps.md#mvp-2-learning-path)) is part of the first store version. It opens with the pilot, units 1 to 3, once they are official. The other units come as they are approved: lessons come from the API, so they need no new version in the store. While a course has no official lessons, the app says that they aren't ready yet and offers the tutor.
 
 ### Open decisions
 
-1. **Who reviews?** Proposed: the authors of the paper [17] help to find reviewers, and at least one reviewing teacher is from outside the project.
+1. **Who else reviews?** Vitor reviews the content as a teacher: AI wrote the drafts, so they aren't his. Proposed: the other authors of the paper [17] help to find a person who knows autism in higher education and autistic students, and later a second teacher, from outside the project.
 2. **How do we thank reviewers?** Proposed: their names in the lessons and on this page, if they want, and payment if the project gets funding.
-3. **What do students get before a lesson is official?** Proposed: nothing, except students who agree to take part in a trial.
+3. **What do people get before a lesson is official?** Proposed: testers of the closed test on Google Play get the drafts, marked as drafts. Students get only official lessons, except those who agree to take part in a trial.
 4. **Which textbook do the reviewing teachers use?** Proposed: add it to the course map next to the other two.
 5. **Can other teachers reuse our lessons?** Proposed: yes, under an open licence, decided before the first one is official.
 

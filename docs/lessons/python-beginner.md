@@ -1,6 +1,6 @@
 # Course map: beginner Python
 
-**Status: proposal. No teacher has reviewed it yet.** Lessons are written only after one approves it ([how lessons are made](README.md)).
+**Status: in review.** Vitor, who teaches computer science, decided the order, `while` and the size of the pilot on 2026-12-31. The objectives still need his approval before lessons are written for them ([how lessons are made](README.md)).
 
 The student has never programmed. At the end, they can read a short program with variables, decisions and loops, say what it shows, and complete or put in order the code of one like it.
 
@@ -60,11 +60,12 @@ Functions, lists, text in depth, dictionaries and finding errors in longer progr
 
 ## Mistakes each unit must deal with
 
-These become the wrong options. *PM* is Progmiscon and *USP* is the catalogue from IME-USP, both in the [sources](README.md#sources). A blank means that we haven't found a source yet, and a teacher's experience is needed most there.
+These become the wrong options. *PM* is Progmiscon and *USP* is the catalogue from IME-USP, both in the [sources](README.md#sources). *Vitor* is the project's teacher, from his own classes.
 
 | Unit | Mistake | Source | Kind of lesson |
 | --- | --- | --- | --- |
 | 1 | `print` followed by `=` | USP `P_OF5` | Complete |
+| 1 | Writing a text in `print` without quotes | Vitor, in his classes | Investigate, complete |
 | 2 | Thinking that `+` can join a text and a number | PM `PlusConcatenatesNumbers` (a draft entry there) | Investigate |
 | 2 | Using the wrong operator | USP `P_AE2` | Predict, complete |
 | 3 | Thinking that a variable keeps the operation, and not its result | PM `VariablesHoldExpressions` | Predict |
@@ -77,9 +78,9 @@ These become the wrong options. *PM* is Progmiscon and *USP* is the catalogue fr
 | 5 | Treating `if`/`else` like two separate `if`s | PM `ConditionalIsSequence` | Predict |
 | 5 | Thinking that a condition must be compared with `True` | PM `ComparisonWithBoolLiteral` | Explain only: the code still works |
 | 5 | Forgetting the `:` | USP `P_SS1` | Complete |
-| 6 | Thinking that `range(3)` counts from 1 to 3 | | Predict |
+| 6 | Thinking that `range(3)` counts from 1 to 3 | None yet. Vitor didn't pick it among the mistakes he sees, so use it only if a study shows it | Predict |
 | 6 | Putting a line inside the loop that belongs after it | USP `P_RS1`, to confirm | Predict, order |
-| 7 | Forgetting to change the variable of the condition | | Investigate |
+| 7 | Forgetting to change the variable of the condition | Vitor, in his classes | Investigate |
 
 ## Where the 10 drafts fit
 
@@ -98,10 +99,17 @@ They stay as drafts, and are written again or withdrawn when their unit is made.
 | O que este programa mostra com um print dentro da função? | Intermediate | |
 | O que este programa mostra depois do append? | Intermediate | |
 
-## Questions for the teacher
+## Decided by the teacher
 
-1. Is the order right? Think Python teaches functions before `if`. This map leaves them for the intermediate course.
-2. Is `while` for beginners here, or for later?
-3. Which mistakes do your students make that are missing here, above all in units 1, 6 and 7?
-4. What must a student of your first course know that this map doesn't have?
-5. Is 46 lessons too many before functions?
+Vitor, on 2026-12-31:
+
+1. **Order:** decisions and loops come before functions, which stay in the intermediate course. Think Python teaches functions first.
+2. **`while`** stays here, after `for`.
+3. **First store version:** units 1 to 3.
+4. **Mistakes he sees in class:** a text without quotes in `print`, and a `while` that never changes its variable. He didn't pick two others he was asked about: `range(3)` counting 1, 2, 3, and `print(x)` showing the letter x.
+
+## Still to answer
+
+1. Are the objectives right, above all the 11 of units 1 to 3?
+2. What must a student of a first course know that this map doesn't have?
+3. Which other mistakes do students make in units 1 to 3?
