@@ -1,10 +1,11 @@
-import React, {useCallback, useMemo} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {ArrowRight2} from 'iconsax-react-native';
 
 import DefaultButton from '../../../../components/DefaultButton';
 import {ListGroup} from '../../../../components/List';
+import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import theme from '../../../../styles/theme';
 import {languageName} from '../../../../utils/programming';
@@ -31,6 +32,18 @@ export const CourseProgress: React.FC = () => {
       fetchCourses();
     }, [fetchCourses]),
   );
+
+  // Said here too: the Início tab is quiet while Conta is open. A failure
+  // left from that tab is not news: the course is loading again.
+  const announce = useAnnounceHere();
+  const failed = !course && courseStatus === 'failed';
+  const known = useRef(failed);
+  useEffect(() => {
+    if (failed && !known.current) {
+      announce(t('account.courseFailed'));
+    }
+    known.current = failed;
+  }, [failed, announce]);
 
   const path = useMemo(() => buildPath(course?.activities), [course]);
   // The tab, as tapping it would open it: a lesson left open stays open.
