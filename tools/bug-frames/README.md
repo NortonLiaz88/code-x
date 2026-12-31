@@ -30,7 +30,7 @@ It reads every frame with its own timestamp, splits the changes on screen into e
 - **overshoot**: something moves past where it ends and comes back (bounce, spring);
 - **fast loop**: a loop repeating faster than every 0.8 s (`--min-period`);
 - **flash**: part of the screen gets brighter and darker again within half a second;
-- **animated** (with `--reduced`): anything that takes more than one frame, or loops, with Reduce motion on.
+- **animated** (with `--reduced`): anything that changes little by little (a fade, a slide), or loops, with Reduce motion on. Instant changes close together, like a button that dims and then the new screen, are fine. A fade of only a few grey levels, like a very pale button cut short by the next screen, is too faint to tell from video compression, and text typed by adb is flagged: look at the frames.
 
 Loops and long changes (scrolling, the keyboard, typing) are listed under "Check by eye": a loop is fine only if it is the calm loading pulse. Output goes to `bug-frames-out/<name>-motion/`: `report.md`, `report.json` and a strip of frames per episode in `episodes/`. It exits with 1 when a rule is broken.
 

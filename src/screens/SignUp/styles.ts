@@ -1,6 +1,7 @@
 import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
+import {Touchable} from '../../components/Touchable';
 
 export const Wrapper = styled.View`
   flex: 1;
@@ -44,7 +45,7 @@ export const Consent = styled.View`
 
 // 48 dp to touch. The words stay under the checkbox's; the rest of the
 // target is below them, clear of the checkbox.
-export const ConsentLink = styled.TouchableOpacity`
+export const ConsentLink = styled(Touchable)`
   min-height: 48px;
   padding: 0 16px 0 72px;
 `;

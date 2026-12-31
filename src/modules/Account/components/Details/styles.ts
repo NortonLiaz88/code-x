@@ -1,5 +1,6 @@
 import styled from 'styled-components/native';
 import theme from '../../../../styles/theme';
+import {Touchable} from '../../../../components/Touchable';
 
 export const Card = styled.View<{$tall?: boolean}>`
   flex-direction: row;
@@ -53,7 +54,7 @@ export const Since = styled.Text`
 
 // With the course and the progress under it (MVP 2) the button is a
 // little narrower, so the date stays on one line.
-export const EditButton = styled.TouchableOpacity.attrs({activeOpacity: 0.7})<{
+export const EditButton = styled(Touchable).attrs({activeOpacity: 0.7})<{
   $tall?: boolean;
 }>`
   min-height: 48px;

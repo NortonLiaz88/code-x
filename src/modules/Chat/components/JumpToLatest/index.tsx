@@ -1,10 +1,11 @@
 import React from 'react';
-import {StyleSheet, TouchableOpacity} from 'react-native';
+import {StyleSheet} from 'react-native';
 import {ArrowDown} from 'iconsax-react-native';
 
 import theme from '../../../../styles/theme';
 import {Fade} from '../../../../components/Fade';
 import {t} from '../../../../i18n';
+import {Touchable} from '../../../../components/Touchable';
 
 interface Props {
   visible: boolean;
@@ -18,13 +19,13 @@ interface Props {
 // Memoized: it sits in the chat screen, which renders on every keystroke.
 export const JumpToLatest = React.memo(({visible, onPress}: Props) => (
   <Fade visible={visible} style={styles.wrapper}>
-    <TouchableOpacity
+    <Touchable
       accessibilityRole="button"
       accessibilityLabel={t('chat.jumpToLatest')}
       onPress={onPress}
       style={styles.button}>
       <ArrowDown color="#fff" size={24} />
-    </TouchableOpacity>
+    </Touchable>
   </Fade>
 ));
 

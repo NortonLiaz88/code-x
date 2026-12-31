@@ -163,6 +163,37 @@ class MotionCheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertTrue(report['episodes'][0]['broken'][0].startswith('animated'))
 
+    def test_reduced_instant_changes_close_together_pass(self):
+        # A button dims, the new screen comes, and the button comes back.
+        rec = self.recording('steps')
+        base = bubble(rec.last, 500)
+        rec.hold(0.5, base)
+        rec.hold(0.07, bubble(rec.last, 500, 0.3))
+        other = cv2.flip(base, 1)
+        rec.hold(0.07, bubble(other, 200, 0.7))
+        rec.hold(0.5, bubble(other, 200))
+        code, report = self.check(rec.close(), '--reduced')
+        self.assertEqual(code, 0, report)
+
+    def test_reduced_fade_cut_short_by_a_new_screen_fails(self):
+        rec = self.recording('cutshort')
+        base = rec.last
+        rec.hold(0.5, bubble(base, 500))
+        rec.animate(0.14, lambda p: bubble(base, 500, 1 - 0.35 * p))
+        rec.hold(0.5, cv2.flip(base, 1))
+        code, report = self.check(rec.close(), '--reduced')
+        self.assertEqual(code, 1)
+        self.assertTrue(report['episodes'][-1]['broken'][0].startswith('animated'))
+
+    def test_reduced_slide_fails(self):
+        rec = self.recording('slide')
+        base = rec.last
+        rec.animate(0.2, lambda p: bubble(base, 600 - round(100 * p)))
+        rec.hold(0.5)
+        code, report = self.check(rec.close(), '--reduced')
+        self.assertEqual(code, 1)
+        self.assertTrue(report['episodes'][0]['broken'][0].startswith('animated'))
+
 
 class BugFramesTest(unittest.TestCase):
     def setUp(self):

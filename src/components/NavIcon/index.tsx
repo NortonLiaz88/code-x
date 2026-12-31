@@ -1,10 +1,10 @@
 import React from 'react';
 import {
   StyleSheet,
-  TouchableOpacity,
   TouchableOpacityProps,
 } from 'react-native';
 import {Title} from './styles';
+import {Touchable} from '../Touchable';
 // import { Container } from './styles';
 
 interface NavIconProps extends TouchableOpacityProps {
@@ -15,10 +15,10 @@ interface NavIconProps extends TouchableOpacityProps {
 
 const NavIcon: React.FC<NavIconProps> = ({name, icon, selected, ...rest}) => {
   return (
-    <TouchableOpacity {...rest} style={styles.button}>
+    <Touchable {...rest} style={styles.button}>
       {icon}
       <Title style={selected ? styles.selected : styles.idle}>{name}</Title>
-    </TouchableOpacity>
+    </Touchable>
   );
 };
 

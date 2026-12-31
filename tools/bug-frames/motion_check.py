@@ -12,7 +12,8 @@ episode is measured and checked:
   - flash: an area of the screen gets brighter and darker again (or the
     reverse) within half a second;
   - animated: with --reduced (a recording made with Reduce motion on), any
-    change that takes more than one frame, and any loop.
+    change that is gradual (a fade, a slide), and any loop. Several instant
+    changes in a row, like a button that dims and then the new screen, pass.
 
 Loops, and changes that last longer than a second without repeating
 (scrolling, the keyboard, typing), are listed to check by eye.
@@ -66,6 +67,22 @@ MAX_EPISODE_FRAMES = 600
 FLASH_SWING = 0.1
 FLASH_SECONDS = 0.5
 FLASH_GRID = (3, 6)
+
+# Gradual change, for --reduced. A fade takes a pixel through several levels:
+# within FADE_SECONDS it moves by at least FADE_CHANGE, and no single frame
+# makes more than FADE_STEP of that. An instant change makes all of it in one
+# frame, and two in a row make at least half in one.
+FADE_SECONDS = 0.15
+FADE_CHANGE = 6
+FADE_STEP = 0.45
+# A slide or a scroll changes each pixel at once, but other pixels in every
+# frame: this many frames running, no further apart than RUN_SECONDS, with a
+# change stronger than what compression leaves.
+SLIDE_FRAMES = 3
+SLIDE_CHANGE = 16
+RUN_SECONDS = 0.04
+# Pixels of the small working frame that must take part, in either case.
+MIN_PIXELS = 40
 
 # sRGB gray level to relative luminance.
 LINEAR = ((np.arange(256) / 255.0) ** 2.2).astype(np.float32)
@@ -161,6 +178,41 @@ def settled_span(crops):
     return first, final
 
 
+def fades(crops, ts):
+    """True when enough of the screen passes through levels in between."""
+    frames = [c.astype(np.int16) for c in crops]
+    steps = [np.abs(b - a) for a, b in zip(frames, frames[1:])]
+    for a in range(len(frames) - 3):
+        biggest = np.maximum(steps[a], steps[a + 1])
+        for b in range(a + 3, len(frames)):
+            if ts[b] - ts[a] > FADE_SECONDS:
+                break
+            biggest = np.maximum(biggest, steps[b - 1])
+            whole = np.abs(frames[b] - frames[a])
+            mask = ((whole >= FADE_CHANGE) & (biggest <= FADE_STEP * whole)).astype(np.uint8)
+            mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+            if mask.sum() > MIN_PIXELS:
+                return True
+    return False
+
+
+def slides(crops, ts):
+    """True when something strong changes in every frame for a while."""
+    run = 0
+    for k in range(1, len(crops)):
+        mask = (cv2.absdiff(crops[k], crops[k - 1]) > SLIDE_CHANGE).astype(np.uint8)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        if mask.sum() <= MIN_PIXELS:
+            run = 0
+        elif run and ts[k] - ts[k - 1] <= RUN_SECONDS:
+            run += 1
+        else:
+            run = 1
+        if run >= SLIDE_FRAMES:
+            return True
+    return False
+
+
 def loop_period(crops, ts):
     """The period in seconds when the frames repeat, else None."""
     # Up to 4 s of frames, about 30 per second, is enough to see a repeat.
@@ -247,6 +299,10 @@ def measure(ep):
         crops = crops[first:final + 1]
         frames = final - first
     ts, idx = ep['ts'], ep['idx']
+    # The first frame's time can be a guess, which only matters for the first
+    # step: a real animation has more.
+    gradual = kind == 'transition' and (
+        fades(crops, ts[first:final + 1]) or slides(crops, ts[first:final + 1]))
     return {
         'start': ts[first], 'end': ts[final], 'ms': round((ts[final] - ts[first]) * 1000),
         'frames': frames, 'kind': kind,
@@ -254,6 +310,7 @@ def measure(ep):
         'area': round(float(ep['union'].mean()), 4),
         'box': [x, y, w, h],
         'overshoot': kind == 'transition' and len(crops) > 2 and overshoots(crops),
+        'gradual': gradual,
         'unfinished': ep.get('unfinished', False),
         'first': idx[first], 'final': idx[final],
         'all': idx[first:final + 1],
@@ -303,8 +360,8 @@ def check(ep, args, frame_dt):
     if args.reduced:
         if ep['kind'] == 'loop':
             broken.append('animated: loops with Reduce motion on')
-        elif ep['kind'] == 'transition' and ep['frames'] > 2:
-            broken.append(f"animated: takes {ep['ms']} ms over {ep['frames']} frames "
+        elif ep['gradual']:
+            broken.append(f"animated: changes little by little over {ep['ms']} ms "
                           'with Reduce motion on')
         return broken
     # Visible time: the last ~quarter of an ease-out changes too little to
