@@ -56,7 +56,8 @@ const GREETING = t('chat.greeting');
 
 // How long to wait before asking again about a question the API is still
 // answering from an earlier attempt.
-const BUSY_RETRY_MS = 3000;
+// It takes 20 questions a minute from one student, and these count.
+const BUSY_RETRY_MS = 5000;
 
 const textMessage = (
   text: string,
@@ -282,9 +283,13 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       );
       showText(reply.answer, true);
       return reply;
-    } catch {
+    } catch (err) {
       if (controller.signal.aborted) {
         throw new SendAborted();
+      }
+      // The other route would only say the same.
+      if (classifySendError(err) === 'busy') {
+        throw err;
       }
       setMessages(old => old.filter(item => item.id !== tutorMessage.id));
       setWaitingForTutor(true);
@@ -549,10 +554,13 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
   // A new login never sees the previous account's conversation, but gets
   // back the questions it left waiting, on the conversation they belong to.
+  // The token itself changes every hour, with the same student in the chat.
+  const account = queueOwner(token);
+  const person = account ?? token;
   useEffect(() => {
     let cancelled = false;
     startNewConversation();
-    owner.current = queueOwner(token);
+    owner.current = account;
     queue.current = [];
 
     const restore = async () => {
@@ -586,7 +594,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [person]);
 
   // Waiting questions go out as soon as the connection is back.
   useEffect(
