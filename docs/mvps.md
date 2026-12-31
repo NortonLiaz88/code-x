@@ -47,7 +47,7 @@ We say only what the app does. The first version was tested with autistic studen
 - **Tutor:** four subject agents (fundamentals, data structures, algorithms, recursion and dynamic programming) and five things to do: understand a concept, understand code, fix an error, plan an exercise, practise. Answers arrive one sentence at a time, with quick replies.
 - **Hints before answers:** when fixing an error or planning, the tutor goes from a question to the full solution in four levels.
 - **Conversations:** history with previews, questions kept while offline, and a button to report an answer.
-- **Account:** profile, password, and switches for sounds, vibration and animations.
+- **Account:** profile, password, email (changed in two steps, with a code the API sends to the current email), and switches for sounds, vibration and animations.
 - **Privacy (LGPD):** consent at sign-up, data export and account deletion.
 
 **Still open:** the review on a phone ([#123](https://github.com/NortonLiaz88/code-x/issues/123)), which now has every item of the two older ones.
