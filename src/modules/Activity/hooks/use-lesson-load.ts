@@ -53,7 +53,11 @@ export function useLessonLoad(activity: Activity, type: ActivityType) {
         return;
       }
       setLesson(loaded);
-      setPhase(lessonFits(loaded, type) ? 'ready' : 'unavailable');
+      const fits = lessonFits(loaded, type);
+      setPhase(fits ? 'ready' : 'unavailable');
+      if (!fits) {
+        AccessibilityInfo.announceForAccessibility(t('lesson.unavailable'));
+      }
     } catch {
       if (current()) {
         setPhase('loadFailed');

@@ -484,9 +484,8 @@ const ptBR = {
     },
     // "Explain first": a few short steps to read before the questions.
     steps: {
+      // Also read aloud when a step opens, with the step's title.
       step: 'Passo {{step}} de {{total}}',
-      // Read aloud when a step opens: "Passo 2 de 3. O range conta do 0".
-      spoken: 'Passo {{step}} de {{total}}. {{title}}',
       code: 'Exemplo de código',
       output: 'O programa mostra',
       error: 'O programa para com este erro',

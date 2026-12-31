@@ -916,8 +916,8 @@ describe('the learning path', () => {
       'Você ainda não tem um curso.',
       'Escolher um curso',
     ]);
-    // Not an error: nothing is announced as one.
-    expect(announce).not.toHaveBeenCalled();
+    // Not an error: the end of the loading, in the screen's own words.
+    expect(announce.mock.calls).toEqual([['Você ainda não tem um curso.']]);
 
     await press(screen, 'path-notice-action');
     expect(stack().screens).toEqual(['Home', 'Courses']);
@@ -1016,10 +1016,15 @@ describe('changing course', () => {
         node.props.accessibilityRole === 'radiogroup' &&
         node.parent?.props.accessibilityRole !== 'radiogroup',
     );
+    // Named by the heading above each. A name on the group as well would
+    // make TalkBack stop there and say it twice.
     expect(groups.map(group => group.props.accessibilityLabel)).toEqual([
-      'Linguagem',
-      'Nível',
+      undefined,
+      undefined,
     ]);
+    expect(texts(screen)).toEqual(
+      expect.arrayContaining(['Linguagem', 'Nível']),
+    );
     const radios = (group: Node) =>
       group
         .findAll(

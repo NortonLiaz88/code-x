@@ -345,6 +345,8 @@ describe('a code ordering lesson', () => {
       )[0]?.instance;
     const before = pressed();
     expect(before).toBeTruthy();
+    // It went to the question when the lesson loaded.
+    focus.mockClear();
 
     await up(tree, 3);
 
