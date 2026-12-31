@@ -28,10 +28,11 @@ export function lessonBefore(
   const activity = activities[index];
   return {
     number: activity ? index + 1 : null,
-    nothingEarned: activity?.finished
-      ? 'doneBefore'
-      : activity?.revealed
+    // A lesson whose answer was shown is finished too, so that goes first.
+    nothingEarned: activity?.revealed
       ? 'answerShown'
+      : activity?.finished
+      ? 'doneBefore'
       : 'unknown',
   };
 }

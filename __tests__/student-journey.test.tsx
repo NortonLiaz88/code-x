@@ -67,6 +67,11 @@ let diamonds = 0;
 const of = (id: string) => answers.filter(answer => answer.lesson === id);
 const isFinished = (id: string) =>
   of(id).some(answer => answer.correct || answer.revealed);
+// As the API says it: shown, and not answered right since.
+const isRevealed = (id: string) =>
+  of(id)
+    .filter(answer => answer.correct || answer.revealed)
+    .pop()?.revealed ?? false;
 const wrongInARow = (id: string) => {
   const mine = of(id);
   const last = mine.map(a => a.correct || a.revealed).lastIndexOf(true);
@@ -89,7 +94,7 @@ const course = () => ({
     type,
     topic,
     finished: isFinished(referenceId),
-    revealed: of(referenceId).some(answer => answer.revealed),
+    revealed: isRevealed(referenceId),
     enabled:
       index === 0 ||
       isFinished(referenceId) ||
@@ -326,6 +331,28 @@ it('takes a student from the first lesson to the end of the course', async () =>
   await tap('lesson-option-b');
   await tap('lesson-send');
   await tap('lesson-continue');
+  expect(words()).toContain(
+    'Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
+  );
+  expect(diamonds).toBe(20);
+  await tap('result-back');
+
+  // Lesson 1 again, right this time: its answer had been shown.
+  const again = async () => {
+    await tap('path-lesson-1');
+    await tap('lesson-option-b');
+    await tap('lesson-send');
+    await tap('lesson-continue');
+  };
+  await again();
+  expect(words()).toContain(
+    'A resposta desta lição já tinha sido mostrada. Por isso ela não dá diamantes nem XP.',
+  );
+  expect(diamonds).toBe(20);
+  await tap('result-back');
+
+  // Once more: now the student has finished it themselves.
+  await again();
   expect(words()).toContain(
     'Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
   );

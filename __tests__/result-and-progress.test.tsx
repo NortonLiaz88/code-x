@@ -435,7 +435,8 @@ describe('lesson result', () => {
   });
 
   it('says so when the answer of the lesson had been shown', async () => {
-    server.course = ok(python(lessons(15, 7, {8: {revealed: true}})));
+    // The API counts a lesson whose answer was shown as finished too.
+    server.course = ok(python(lessons(15, 8, {8: {revealed: true}})));
     const result = await openResult(graded(8, NOTHING));
 
     expect(texts(result)).toContain(
