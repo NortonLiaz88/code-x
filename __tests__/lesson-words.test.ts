@@ -27,17 +27,72 @@ import {
   spokenWord,
 } from '../src/modules/Activity/utils/spoken-code';
 
-// The lessons the team wrote, as they are stored for the API.
-const lessons: {
-  _id: {$oid: string};
-  template_name: string;
-  code?: string;
+// The four code completion lessons of the API today, then longer ones: an
+// answer with repeated words, with a line break, and with a space before it.
+const completion: {
+  id: string;
+  code: string;
   answer: string;
   alternatives: Record<string, string>;
-}[] = require('../activity.json');
-const completion = lessons.filter(
-  lesson => lesson.template_name === 'code_completion_exercise',
-);
+}[] = [
+  {
+    id: 'py-S2-4',
+    code: '```python\nprint(____)\n```',
+    answer: '"Tchau"',
+    alternatives: {a: 'Tchau', b: '"Tchau"', c: '"Tchau', d: '(Tchau)'},
+  },
+  {
+    id: 'py-O2-5',
+    code: '```python\nprint(6 ____ 2)\n```',
+    answer: '*',
+    alternatives: {a: '+', b: '*', c: '/', d: '-'},
+  },
+  {
+    id: 'py-V4-3',
+    code: '```python\n____ = 4.5\n```',
+    answer: 'valor_total',
+    alternatives: {a: 'valor-total', b: 'valor_total', c: '2valor', d: 'class'},
+  },
+  {
+    id: 'py-F1-2',
+    code: '```python\nfor i in ____(3):\n    print(i)\n```',
+    answer: 'range',
+    alternatives: {a: 'list', b: 'range', c: 'loop', d: 'repeat'},
+  },
+  {
+    id: 'repeated-words',
+    code: '```\nhora = 10\nif ----:\n  print("Bom dia!")\n```',
+    answer: 'hora >= 6 and hora < 12',
+    alternatives: {
+      a: 'hora > 6 and hora <= 12',
+      b: 'hora >= 6 and hora < 12',
+      c: 'hora == 6 or hora == 12',
+      d: 'hora < 6 or hora > 12',
+    },
+  },
+  {
+    id: 'line-break',
+    code: '```\ndef soma(a, b):\n  ----\n```\n',
+    answer: 'total = a + b\nreturn total',
+    alternatives: {
+      a: 'total = a + b\nreturn total',
+      b: 'total = a - b\nreturn total',
+      c: 'return a',
+      d: 'print(a + b)',
+    },
+  },
+  {
+    id: 'space-before',
+    code: '```\nnome = ----\nprint(nome)\n```',
+    answer: " input('Seu nome: ')",
+    alternatives: {
+      a: " print('Seu nome: ')",
+      b: " input('Seu nome: ')",
+      c: " input('Nome')",
+      d: ' nome',
+    },
+  },
+];
 
 const texts = (alternatives: Record<string, string>, seed = 'lesson') =>
   buildWordBank(alternatives, seed).map(word => word.text);
@@ -89,29 +144,16 @@ describe('word bank', () => {
     expect(graded(joinWords(inOrder))).toBe(graded('return a + b'));
   });
 
-  it('can build every alternative of every real lesson', () => {
-    expect(completion.length).toBeGreaterThan(40);
-    completion.forEach(lesson => {
-      const bank = texts(lesson.alternatives, lesson._id.$oid);
-      Object.values(lesson.alternatives).forEach(alternative => {
-        const left = [...bank];
-        wordsOf(alternative).forEach(word => {
-          const at = left.indexOf(word);
-          expect(at).toBeGreaterThanOrEqual(0);
-          left.splice(at, 1);
-        });
+  it.each(completion)('can build every alternative of $id', lesson => {
+    const bank = texts(lesson.alternatives, lesson.id);
+    Object.values(lesson.alternatives).forEach(alternative => {
+      const left = [...bank];
+      wordsOf(alternative).forEach(word => {
+        const at = left.indexOf(word);
+        expect(at).toBeGreaterThanOrEqual(0);
+        left.splice(at, 1);
       });
     });
-  });
-
-  it('makes the real lesson that repeats a word answerable', () => {
-    const lesson = completion.find(
-      item => item.answer === 'hora >= 6 and hora < 12',
-    )!;
-    const bank = texts(lesson.alternatives, lesson._id.$oid);
-    expect(bank.filter(text => text === 'hora').length).toBeGreaterThanOrEqual(
-      2,
-    );
   });
 });
 
@@ -147,22 +189,10 @@ describe('the words of a shown answer', () => {
     expect(built({a: 'x = 10'}, 'x==10')).toBeNull();
   });
 
-  it('builds the answer of every real lesson that its words can build', () => {
-    let cannot = 0;
-    completion.forEach(lesson => {
-      const bank = buildWordBank(lesson.alternatives, lesson._id.$oid);
-      const ids = wordsForAnswer(bank, lesson.answer);
-      if (!ids) {
-        cannot++;
-        return;
-      }
-      expect(new Set(ids).size).toBe(ids.length);
-      const text = joinWords(ids.map(id => bank.find(w => w.id === id)!));
-      expect(graded(text)).toBe(graded(lesson.answer));
-    });
-    // Some old lessons are broken: their answer is written out instead.
-    expect(cannot).toBeGreaterThan(0);
-    expect(cannot).toBeLessThan(completion.length / 2);
+  it.each(completion)('builds the answer of $id from its words', lesson => {
+    const answer = built(lesson.alternatives, lesson.answer)!;
+    expect(new Set(answer.ids).size).toBe(answer.ids.length);
+    expect(graded(answer.text)).toBe(graded(lesson.answer));
   });
 
   it('takes a fenced answer out of its fence to write it out', () => {
@@ -211,15 +241,11 @@ describe('lesson code', () => {
     expect(splitAtGaps('def __init__(self): x -= 1')).toHaveLength(1);
   });
 
-  it('reads every real lesson', () => {
-    lessons.forEach(lesson => {
-      const parsed = parseLessonCode(lesson.code);
-      expect(parsed?.code).toBeTruthy();
-      expect(parsed?.code).not.toContain('```');
-      if (lesson.template_name === 'code_completion_exercise') {
-        expect(splitAtGaps(parsed!.code).length).toBeGreaterThan(1);
-      }
-    });
+  it.each(completion)('reads the code of $id, with its gap', lesson => {
+    const parsed = parseLessonCode(lesson.code);
+    expect(parsed?.code).toBeTruthy();
+    expect(parsed?.code).not.toContain('```');
+    expect(splitAtGaps(parsed!.code)).toHaveLength(2);
   });
 });
 

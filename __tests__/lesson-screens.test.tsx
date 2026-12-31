@@ -74,7 +74,7 @@ const multipleChoice = {
   alternatives: {a: '5', b: '6', c: '23', d: 'x * 3'},
 };
 
-// From activity.json: the answer needs "hora" twice.
+// The answer needs "hora" twice.
 const codeCompletion = {
   _id: LESSON_ID,
   template_name: 'code_completion_exercise',

@@ -2,7 +2,7 @@
 
 This page says what the lessons are based on, how a lesson becomes official, and the plan to get there. The [course map](python-beginner.md) says what the beginner Python course teaches, and the [review form](ficha-de-revisao.md) (in Portuguese) is what each reviewer fills in.
 
-**Where we are on 2026-12-31: CodeX has no official lessons.** Every lesson in the API is a draft written with AI. Its record says what it is based on and which of its mistakes still have no source, and tests run its programs. Vitor, the project's teacher, approved the objectives of units 1 to 3 on 2026-12-31, and their lessons are the first he reviews. The 49 older lessons in `activity.json` are not used: in 18 of them the right answer isn't among the options.
+**Where we are on 2026-12-31: CodeX has no official lessons.** Every lesson in the API is a draft written with AI. Its record says what it is based on and which of its mistakes still have no source, and tests run its programs. Vitor, the project's teacher, approved the objectives of units 1 to 3 on 2026-12-31, and their lessons are the first he reviews. The 49 older lessons of the app's `activity.json` were never used here, and were removed: in 18 of them the right answer wasn't among the options.
 
 ## The rule
 
