@@ -18,7 +18,7 @@ import {Pulse} from '../../../../components/Pulse';
 import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {Course} from '../../../../models/course';
-import {useSettings} from '../../../../services/monitoring';
+import {useNotice} from '../../../../services/monitoring';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
 import {languageName} from '../../../../utils/programming';
@@ -322,8 +322,8 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   // Knows every screen by name: the tutor is another tab.
   const tabs = useNavigation();
   // A line from the team, such as a service down for maintenance. It is
-  // read when the app starts and stays the same until it is closed.
-  const {notice} = useSettings();
+  // read when the app starts, and goes away when its end date passes.
+  const notice = useNotice();
 
   // The lessons and the diamonds: a try again needs both, like opening.
   const load = useCallback(() => {

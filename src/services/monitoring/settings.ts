@@ -15,9 +15,15 @@ import {hasFirebase} from './firebase';
  *
  * `notice`: one short line on Início, for when a service is down for
  * maintenance. Empty means no line.
+ *
+ * `notice_until`: when the notice stops being true, as an ISO date and
+ * time (`2027-01-12T14:00:00-03:00`). A phone shows today what it
+ * fetched the last time it started, which can be days ago, so a notice
+ * without an end, or with one that can't be read, is not shown.
  */
 export const DEFAULT_SETTINGS = {
   notice: '',
+  notice_until: '',
 };
 
 export type Settings = typeof DEFAULT_SETTINGS;
@@ -34,8 +40,18 @@ export const plainNotice = (value: string): string =>
     .trim()
     .slice(0, NOTICE_MAX_LENGTH);
 
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+
+/** The notice to show at `now`: none once its end has passed. */
+export const noticeAt = (current: Settings, now: number): string => {
+  const until = ISO_DATE_TIME.test(current.notice_until)
+    ? Date.parse(current.notice_until)
+    : NaN;
+  return now <= until ? current.notice : '';
+};
+
 // This run's settings. Set once, at start-up, and never again: nothing
-// changes on screen while a student uses the app.
+// new appears on screen while a student uses the app.
 let settings: Settings = DEFAULT_SETTINGS;
 let started = false;
 const listeners = new Set<() => void>();
@@ -54,11 +70,18 @@ export async function loadSettings(): Promise<void> {
   try {
     const remoteConfig = getRemoteConfig();
     await activate(remoteConfig);
-    const notice = getValue(remoteConfig, 'notice');
-    if (notice.getSource() === 'remote') {
-      settings = {notice: plainNotice(notice.asString())};
-      listeners.forEach(listener => listener());
-    }
+    // A value Firebase didn't send is the one in the code.
+    const remote = (key: keyof Settings) => {
+      const value = getValue(remoteConfig, key);
+      return value.getSource() === 'remote'
+        ? value.asString().trim()
+        : DEFAULT_SETTINGS[key];
+    };
+    settings = {
+      notice: plainNotice(remote('notice')),
+      notice_until: remote('notice_until'),
+    };
+    listeners.forEach(listener => listener());
     // Not awaited and not applied: it is for the next start.
     fetchConfig(remoteConfig).catch(() => {});
   } catch {
@@ -73,8 +96,11 @@ export async function clearSettings(): Promise<void> {
   }
 }
 
-/** This run's settings. They arrive once, shortly after start-up. */
-export function useSettings(): Settings {
+/**
+ * The notice of this run, for Início: empty when there is none or its
+ * end has passed. It arrives once, shortly after start-up.
+ */
+export function useNotice(): string {
   const [current, setCurrent] = useState(settings);
 
   useEffect(() => {
@@ -86,5 +112,5 @@ export function useSettings(): Settings {
     };
   }, []);
 
-  return current;
+  return noticeAt(current, Date.now());
 }

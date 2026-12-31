@@ -13,7 +13,7 @@ import {isOn, loadSwitches} from './switches';
  */
 export {hasFirebase} from './firebase';
 export {reportError} from './report';
-export {useSettings} from './settings';
+export {useNotice} from './settings';
 export {forgetSwitches, setSwitch, useSwitches} from './switches';
 export type {MonitoringSwitch, SwitchResult} from './switches';
 
