@@ -26,8 +26,16 @@ interface AccountProviderProps {
   children: React.ReactNode;
 }
 
+/** How the last load of the profile went. */
+export type ProfileStatus = 'idle' | 'loading' | 'ready' | 'failed';
+
 interface AccountContextData {
+  /**
+   * The last profile that loaded. It stays while a refresh runs or
+   * fails, so `profileStatus` can be `failed` with a profile still here.
+   */
   profile: ProfileResponseDTO | null;
+  profileStatus: ProfileStatus;
   loading: boolean;
 
   fetchProfile: () => Promise<void>;
@@ -48,6 +56,8 @@ export const AccountContext = createContext<AccountContextData | null>(null);
 
 const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
   const [profile, setProfile] = React.useState<ProfileResponseDTO | null>(null);
+  const [profileStatus, setProfileStatus] =
+    React.useState<ProfileStatus>('idle');
   const [loading, setLoading] = React.useState(false);
 
   const schema = yup.object().shape({
@@ -123,8 +133,10 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
   const fetchProfile = React.useCallback(async () => {
     try {
       setLoading(true);
+      setProfileStatus('loading');
       const response = await api.get('/profile/me');
       setProfile(response.data);
+      setProfileStatus('ready');
       reset({
         email: response.data.email,
         username: response.data.username,
@@ -149,8 +161,8 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         soundEffects: response.data?.userPreference?.soundEffects,
         hapticFeedback: response.data?.userPreference?.vibration,
       });
-    } catch (error) {
-      console.log('Error fetching profile', error);
+    } catch {
+      setProfileStatus('failed');
     } finally {
       setLoading(false);
     }
@@ -247,6 +259,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         handleEditAccount,
         toggleSwitch,
         profile,
+        profileStatus,
         loading,
 
         errors,

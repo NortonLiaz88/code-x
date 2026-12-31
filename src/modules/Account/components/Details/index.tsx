@@ -22,12 +22,15 @@ import {initialOf} from '../../../../utils/initial';
  * this card is about them), name, how long they have been here, and a way
  * to the settings.
  */
-export const DetailsComponent: React.FC = () => {
+export const DetailsComponent: React.FC<{
+  /** The MVP 2 card: a 48 dp button, as in the design with progress. */
+  tall?: boolean;
+}> = ({tall}) => {
   const {profile} = useAccount();
   const {navigate} = useNavigation();
 
   return (
-    <Card>
+    <Card $tall={tall}>
       <ProfileImageWrapper
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants">
@@ -50,6 +53,7 @@ export const DetailsComponent: React.FC = () => {
         )}
       </UsernameWrapper>
       <EditButton
+        $tall={tall}
         accessibilityRole="button"
         accessibilityLabel={t('account.editLabel')}
         onPress={() => navigate('AccountEdit')}>

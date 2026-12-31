@@ -6,7 +6,7 @@ import {Activity} from '../models/course';
 import MultipleChoice from '../screens/MultipleChoice';
 import CodeCompletion from '../screens/CodeCompletion';
 import LessonUnavailable from '../screens/LessonUnavailable';
-import {FinishActivity} from '../modules/FinishActivity/pages';
+import Result from '../screens/Result';
 import {AnswerResult} from '../modules/Activity/models/lesson';
 
 // The learning path, changing course, one screen per kind of lesson, and
@@ -41,7 +41,7 @@ export function HomeStackScreen() {
         name="CodeOrderingExercise"
         component={LessonUnavailable}
       />
-      <HomeStack.Screen name="Finish" component={FinishActivity} />
+      <HomeStack.Screen name="Finish" component={Result} />
     </HomeStack.Navigator>
   );
 }

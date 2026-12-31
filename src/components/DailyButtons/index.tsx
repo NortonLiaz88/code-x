@@ -60,7 +60,6 @@ export const DayPicker = ({
     }
 
     if (previousDays) {
-      console.log('previousDays', previousDays);
       setSelectedDays(previousDays?.map(ele => ele?.key));
     }
 

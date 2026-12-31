@@ -1,10 +1,10 @@
 import styled from 'styled-components/native';
 import theme from '../../../../styles/theme';
 
-export const Card = styled.View`
+export const Card = styled.View<{$tall?: boolean}>`
   flex-direction: row;
   align-items: center;
-  gap: 14px;
+  gap: ${({$tall}) => ($tall ? 12 : 14)}px;
   padding: 14px 16px;
   margin-bottom: 16px;
   border-radius: ${theme.radii.card}px;
@@ -46,11 +46,15 @@ export const Since = styled.Text`
   color: ${theme.colors.muted};
 `;
 
-export const EditButton = styled.TouchableOpacity.attrs({activeOpacity: 0.7})`
-  min-height: 44px;
+// With the course and the progress under it (MVP 2) the button is the
+// design's 48 dp, a little narrower, so the date stays on one line.
+export const EditButton = styled.TouchableOpacity.attrs({activeOpacity: 0.7})<{
+  $tall?: boolean;
+}>`
+  min-height: ${({$tall}) => ($tall ? 48 : 44)}px;
   justify-content: center;
-  padding: 0 16px;
-  border-radius: 22px;
+  padding: 0 ${({$tall}) => ($tall ? 14 : 16)}px;
+  border-radius: ${({$tall}) => ($tall ? 24 : 22)}px;
   background-color: ${theme.colors.tint};
 `;
 

@@ -10,7 +10,6 @@ export const authService = async (
   userCredentials: ILogin,
 ): Promise<ILoginResponse> => {
   try {
-    console.log('API', api.getUri());
     const {data} = await api.post('/auth/login', {...userCredentials});
     return data;
   } catch (err) {
@@ -19,7 +18,6 @@ export const authService = async (
     let code = 400;
     let message = 'Bad request';
     if (err instanceof AxiosError) {
-      console.log('ERROR', err);
       if (err.code === AxiosError.ERR_BAD_REQUEST) {
         message = t('login.invalidCredentials');
         code = 400;
@@ -32,7 +30,6 @@ export const authService = async (
         err.code === AxiosError.ERR_NETWORK ||
         err.code === AxiosError.ECONNABORTED
       ) {
-        console.log('Connection ERROR CONDITION');
         throw new ConnectionError('Network Error', t('common.connectionError'));
       } else {
         throw new BaseFormError(

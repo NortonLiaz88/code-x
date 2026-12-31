@@ -1,5 +1,6 @@
-// Every text the MVP 1 screens, the learning path and the lesson screens show. Keys are
-// grouped by screen; `common` holds what several screens share.
+// Every text the MVP 1 screens, the learning path, the lesson screens, the
+// lesson result and the progress in Conta show. Keys are grouped by screen;
+// `common` holds what several screens share.
 const ptBR = {
   common: {
     continue: 'Continuar',
@@ -288,6 +289,59 @@ const ptBR = {
     animationsHint: 'Movimentos suaves nas telas e no chat.',
     switchFailed: 'Não deu para salvar. A opção voltou como estava.',
     switchesSaveOnTap: 'Cada opção é salva assim que você toca nela.',
+    // MVP 2: the student's course and what they have done, in numbers
+    // with their unit. A cell is a number over what it counts.
+    course: 'Curso',
+    // "Python · Nível iniciante"
+    courseName: '{{language}} · {{level}}',
+    courseHint: 'Abre as lições na aba Início.',
+    courseEmpty: 'Este curso ainda não tem lições.',
+    courseNone: 'Você ainda não tem um curso.',
+    courseNoneHint: 'Escolha um curso na aba Início.',
+    courseLoading: 'Carregando o curso…',
+    courseFailed: 'Não foi possível carregar o curso.',
+    progress: 'Progresso',
+    progressLoading: 'Carregando o progresso…',
+    progressFailed: 'Não foi possível carregar o progresso.',
+    progressStale:
+      'Não foi possível atualizar o progresso. Ele pode estar desatualizado.',
+    daysThisMonth: 'de estudo em {{month}}',
+    daysTotal: 'de estudo no total',
+    diamondsEarnedOne: 'ganho nas lições',
+    diamondsEarnedMany: 'ganhos nas lições',
+    xpName: 'pontos de experiência',
+  },
+  // Amounts with their unit, wherever they show. Two keys per plural,
+  // like the path's.
+  amount: {
+    daysOne: '{{count}} dia',
+    daysMany: '{{count}} dias',
+    xp: '{{count}} XP',
+  },
+  // After a right answer (MVP 2): what the lesson earned and where to go.
+  result: {
+    title: 'Lição {{number}} concluída',
+    // When the app doesn't know the lesson's place in the course.
+    titleNoNumber: 'Lição concluída',
+    right: 'Sua resposta está certa.',
+    earned: 'Você ganhou',
+    xpName: 'Pontos de experiência',
+    // In the place of "Você ganhou", when the lesson earned nothing.
+    doneBefore:
+      'Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
+    answerShown:
+      'A resposta desta lição já tinha sido mostrada. Por isso ela não dá diamantes nem XP.',
+    nothingEarned: 'Esta lição não dá diamantes nem XP desta vez.',
+    spokenEarned: 'Você ganhou {{diamonds}} e {{xp}}.',
+    studyDays: 'Dias de estudo',
+    todayCounts: 'Hoje conta como dia de estudo',
+    inMonth: '{{days}} em {{month}}',
+    inTotal: '{{days}} no total',
+    saved: 'Seu progresso está salvo. Você pode parar por aqui.',
+    savedCourseDone:
+      'Seu progresso está salvo. Você concluiu as lições deste curso.',
+    next: 'Ir para a lição {{number}}',
+    backToLessons: 'Voltar para as lições',
   },
   // The learning path (MVP 2): the Início tab. i18next's plurals need
   // Intl.PluralRules, which Hermes lacks, so each plural has two keys.

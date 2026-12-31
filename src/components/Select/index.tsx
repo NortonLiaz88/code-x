@@ -23,8 +23,6 @@ export default function Select({
 
   useEffect(() => {
     if (stepValue) {
-      console.log('Step Value ==>', stepValue);
-
       if (multiple) {
         setCurrentValues(oldValue => [...oldValue, stepValue]);
       } else {
@@ -36,7 +34,6 @@ export default function Select({
   const handlePress = (value: any) => {
     onSelect(value);
     if (multiple) {
-      console.log(value);
       if (currentValues.includes(value)) {
         const updatedArray = currentValues.filter(select => select !== value);
         setCurrentValues(updatedArray);
@@ -51,7 +48,6 @@ export default function Select({
   const handleIsActive = (item: any) => {
     if (multiple) {
       if (currentValues.length > 0) {
-        console.log('CURRENT VALUES', currentValues);
         return currentValues.includes(item);
       } else {
         return false;

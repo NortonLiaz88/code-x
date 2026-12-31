@@ -43,13 +43,9 @@ import {HomeStackScreen} from '../src/routes/home.stack.routes';
 import {registerFeedbackPlayer} from '../src/hooks/useFeedback';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
-// Used by the language icons and by the result screen, which is still the
-// old one (issue #127): Jest can't load them as they are published.
+// Used by the language icons: Jest can't load it as it is published.
 jest.mock('react-native-responsive-fontsize', () => ({
   RFValue: (value: number) => value,
-}));
-jest.mock('../src/modules/FinishActivity/pages', () => ({
-  FinishActivity: () => null,
 }));
 
 // The path and "Trocar de curso" run for real, inside the app's own Home
@@ -789,6 +785,26 @@ describe('the learning path', () => {
     act(() => tree.unmount());
   });
 
+  it('brings the diamonds back too when trying again after a start with no network', async () => {
+    server.course = fails;
+    server.profile = fails;
+    const tree = await open();
+    const screen = path(tree);
+    expect(texts(screen)).toContain('Não foi possível carregar a trilha.');
+
+    server.course = ok(python());
+    server.profile = ok(profile(70));
+    const again = screen
+      .findAllByType(DefaultButton)
+      .find(button => button.props.title === 'Tentar de novo')!;
+    await act(async () => again.props.onPress());
+
+    expect(texts(screen)).toEqual(
+      expect.arrayContaining(['7 de 15 lições concluídas', '70 diamantes']),
+    );
+    act(() => tree.unmount());
+  });
+
   it('keeps the path on screen when a refresh fails, and says so', async () => {
     const tree = await open();
     const screen = path(tree);
@@ -810,9 +826,11 @@ describe('the learning path', () => {
     );
 
     server.course = ok(python(lessons(15, 8)));
+    server.profile = ok(profile(80));
     await press(screen, 'path-stale-retry');
     expect(find(screen, 'path-stale')).toBeUndefined();
     expect(texts(screen)).toContain('Começar a lição 9');
+    expect(texts(screen)).toContain('80 diamantes');
     act(() => tree.unmount());
   });
 

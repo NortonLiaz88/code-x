@@ -139,7 +139,6 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       let title = t('common.error');
       if (err instanceof BaseFormError) {
         const httpError = err.code;
-        console.log('Code', err.code);
         if (httpError === 422 || httpError === 400) {
           message = err.message;
           title = t('login.failedTitle');
@@ -152,7 +151,6 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
           });
         }
       } else if (err instanceof ConnectionError) {
-        console.log('Connection Error', err);
         message = err.message;
         title = t('common.noConnection');
       }
@@ -188,7 +186,6 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       lastName: decodedToken?.payload?.lastName,
       workStage: decodedToken?.payload?.workStage,
     });
-    console.log(decodedToken.payload);
   }, []);
 
   const logout = endSession;

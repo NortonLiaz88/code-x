@@ -6,15 +6,16 @@ const I18N_UI = [
   'src/routes/**',
   'src/screens/{Onboarding,SignUp,Login,ForgotPassword,ResetPassword,PrivacyPolicy,Chat,ChatHistory,Account,AccountForm}/**',
   'src/modules/{Auth,Chat,SignUp,PasswordReset,Privacy}/**',
-  // Account blocks for course progress ship in MVP 2.
-  'src/modules/Account/{hooks,pages}/**',
-  'src/modules/Account/components/{Details,Form,Header}/**',
+  'src/modules/Account/**',
   // MVP 2: the learning path and changing course.
   'src/screens/{Home,Courses}/**',
   'src/modules/Home/**',
   // MVP 2 lesson screens: multiple choice and code completion.
   'src/screens/{MultipleChoice,CodeCompletion,LessonUnavailable}/**',
   'src/modules/Activity/**',
+  // MVP 2: the lesson result. Progress in Conta is under Account, above.
+  'src/screens/Result/**',
+  'src/modules/Result/**',
 ];
 
 module.exports = {
@@ -34,6 +35,9 @@ module.exports = {
       },
     ],
     'react-hooks/exhaustive-deps': 'warn',
+    // The phone's log is readable by other tools, and a log of a response
+    // once wrote the student's record there, also in the beta build.
+    'no-console': 'error',
   },
   overrides: [
     {

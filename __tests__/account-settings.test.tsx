@@ -39,6 +39,7 @@ const WithAccount: React.FC<{
     <AccountContext.Provider
       value={{
         profile: null,
+        profileStatus: 'idle',
         loading: false,
         fetchProfile: async () => undefined,
         handleEditAccount: async () => true,

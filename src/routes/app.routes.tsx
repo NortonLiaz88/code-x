@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, useWindowDimensions, View} from 'react-native';
 import {ChatStackScreen} from './chat.stack.routes';
 
 import theme from '../styles/theme';
@@ -37,6 +37,18 @@ const PILL_WIDTH = 64;
 // React Navigation pads each tab by this much and has no option to change
 // it. The bar is too short for that, so the icon and label take it back.
 const TAB_PADDING = 5;
+const LABEL_SIZE = 12;
+// Nunito's line is this much taller than its size.
+const LABEL_LINE = 1.37;
+
+/**
+ * The bar's height. With a larger font in the phone's settings the label
+ * grows, and the bar by the same amount: the pill above it keeps its room
+ * instead of crossing the bar's top line.
+ */
+export const tabBarHeight = (fontScale: number) =>
+  heightPercentageToDP(8) +
+  RFValue(LABEL_SIZE) * LABEL_LINE * Math.max(0, fontScale - 1);
 
 // The active tab gets a soft pill and a filled icon, so it differs by
 // shape as well as by colour.
@@ -67,6 +79,7 @@ const styles = StyleSheet.create({
 });
 
 export const AppStackRoutes = () => {
+  const {fontScale} = useWindowDimensions();
   return (
     <Tab.Navigator
       screenOptions={() => ({
@@ -74,7 +87,7 @@ export const AppStackRoutes = () => {
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.muted,
         tabBarLabelStyle: {
-          fontSize: RFValue(12),
+          fontSize: RFValue(LABEL_SIZE),
           fontFamily: theme.fonts.bold,
           paddingTop: 2,
           marginBottom: -TAB_PADDING,
@@ -90,7 +103,7 @@ export const AppStackRoutes = () => {
           backgroundColor: theme.colors.primary,
         },
         tabBarStyle: {
-          height: heightPercentageToDP(8),
+          height: tabBarHeight(fontScale),
           paddingBottom: 10,
           alignContent: 'center',
           alignItems: 'center',

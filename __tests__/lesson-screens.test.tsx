@@ -875,11 +875,40 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
     laidOut();
     expect(scrollToEnd).not.toHaveBeenCalled();
 
+    // Seen on a phone: the first layout after an answer can still be the
+    // old message going away. The next one, with the new message, counts.
     await pressMain(tree);
     laidOut();
     laidOut();
-    expect(scrollToEnd).toHaveBeenCalledTimes(1);
-    expect(scrollToEnd).toHaveBeenCalledWith({animated: !reduced});
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
+    expect(scrollToEnd).toHaveBeenLastCalledWith({animated: !reduced});
+    act(() => tree.unmount());
+  });
+
+  it('leaves the place alone once the student scrolls, until the next message', async () => {
+    server.answer = ok(wrongOnce());
+    const tree = await open(type);
+    const column = tree.root
+      .findAllByType(ScrollView)
+      .find(node => node.props.onContentSizeChange)!;
+    const scrollToEnd = column.instance.scrollToEnd as jest.Mock;
+    const laidOut = () => act(() => column.props.onContentSizeChange());
+
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    laidOut();
+    scrollToEnd.mockClear();
+    act(() => column.props.onScrollBeginDrag());
+    laidOut();
+    act(() => column.props.onLayout());
+    expect(scrollToEnd).not.toHaveBeenCalled();
+
+    // The next answer brings its own message into view.
+    server.answer = ok(graded(true));
+    await answer[type].right(tree);
+    await pressMain(tree);
+    laidOut();
+    expect(scrollToEnd).toHaveBeenCalled();
     act(() => tree.unmount());
   });
 
