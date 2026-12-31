@@ -1,6 +1,8 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
 import {readTitleOnOpen} from '../hooks/useScreenTitle';
+import ProblemReport from '../screens/ProblemReport';
+import {ProblemContext} from '../modules/ProblemReport/models';
 import {Account} from '../screens/Account';
 import {AccountForm} from '../screens/AccountForm';
 import {AccountPassword} from '../screens/AccountPassword';
@@ -12,6 +14,8 @@ export type AccountStackParamList = {
   AccountEdit: undefined;
   AccountPassword: undefined;
   PrivacyPolicy: undefined;
+  /** "Relatar um problema"; also in the stack of Início. */
+  ProblemReport: ProblemContext | undefined;
 };
 
 const AccountStack = createNativeStackNavigator<AccountStackParamList>();
@@ -26,6 +30,7 @@ export function AccountStackScreen() {
       <AccountStack.Screen name="AccountEdit" component={AccountForm} />
       <AccountStack.Screen name="AccountPassword" component={AccountPassword} />
       <AccountStack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
+      <AccountStack.Screen name="ProblemReport" component={ProblemReport} />
     </AccountStack.Navigator>
   );
 }

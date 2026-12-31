@@ -1,6 +1,8 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
 import {readTitleOnOpen} from '../hooks/useScreenTitle';
+import ProblemReport from '../screens/ProblemReport';
+import {ProblemContext} from '../modules/ProblemReport/models';
 import Home from '../screens/Home';
 import Courses from '../screens/Courses';
 import {Activity} from '../models/course';
@@ -24,6 +26,8 @@ export type HomeStackParamList = {
   /** A kind of lesson this version of the app doesn't know. */
   LessonUnavailable: {activity: Activity};
   Finish: {activity: AnswerResult};
+  /** "Relatar um problema", from a lesson or a screen that didn't load. */
+  ProblemReport: ProblemContext | undefined;
 };
 
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
@@ -51,6 +55,7 @@ export function HomeStackScreen() {
         component={LessonUnavailable}
       />
       <HomeStack.Screen name="Finish" component={Result} />
+      <HomeStack.Screen name="ProblemReport" component={ProblemReport} />
     </HomeStack.Navigator>
   );
 }
