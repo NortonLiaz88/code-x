@@ -16,6 +16,7 @@ const toReply = (data: any): ChatReply => ({
   scenario: data?.scenario ?? '',
   subject: asSubject(data?.subject),
   suggestedSubject: asSubject(data?.suggestedSubject),
+  questionsLeft: data?.questionsLeft ?? undefined,
 });
 
 export const startChatSession = async (): Promise<string> => {

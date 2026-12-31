@@ -520,6 +520,7 @@ describe('a form', () => {
 
   it('keeps the missing consent in view, until the student types or scrolls', async () => {
     const tree = await openSignUp();
+    await press(tree, 'Tenho 18 anos ou mais');
     const scroll = scrollOf(tree);
 
     // Its error is drawn a moment later, a line under the consent.
@@ -550,6 +551,7 @@ describe('a form', () => {
 
   it('starts each sign-up step at its top, with the focus on its question', async () => {
     const tree = await openSignUp();
+    await press(tree, 'Tenho 18 anos ou mais');
     await press(tree, 'Li e aceito a política de privacidade');
     const scroll = scrollOf(tree);
     await press(tree, 'Continuar');

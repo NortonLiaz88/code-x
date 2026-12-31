@@ -288,9 +288,10 @@ everyone at once: write it some days ahead.
 
 ## When Firebase is on, the store's data form changes
 
-Keep the `GOOGLE_SERVICES_JSON_BASE64` secret **unset** until the age of the
-students is decided: Brazil's data protection law (LGPD, article 14) asks for
-more when a student is a minor, and that needs an answer first.
+CodeX is for adults (decided on 2026-12-31), so the rules of the Brazilian
+law for minors (LGPD, article 14) don't apply. Set the
+`GOOGLE_SERVICES_JSON_BASE64` secret only after the server has the privacy
+policy that describes Firebase.
 
 Before a release built with Firebase goes to Google Play, add these rows to
 the Data safety form (Play Console > App content). For each: collected, the

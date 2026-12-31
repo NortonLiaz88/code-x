@@ -130,7 +130,7 @@ interface SwitchRowProps {
 }
 
 // Paper's own grey for a switch that is off is 2.2:1 on white.
-const TRACK_OFF = {false: theme.colors.switchOff};
+const TRACK_OFF = {false: theme.colors.lineStrong};
 
 /**
  * A row that is one big switch: tapping anywhere on it flips it, and

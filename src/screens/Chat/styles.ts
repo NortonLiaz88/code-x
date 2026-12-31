@@ -26,3 +26,11 @@ export const OfflineNotice = styled.Text`
   font-size: 14px;
   font-family: ${theme.fonts.regular};
 `;
+
+// Calm, like a caption: it informs, and nothing is wrong.
+export const QuestionsLeft = styled.Text`
+  margin: 8px 16px 0;
+  color: ${theme.colors.muted};
+  font-size: 14px;
+  font-family: ${theme.fonts.regular};
+`;

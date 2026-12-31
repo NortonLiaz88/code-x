@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     padding: theme.spacing.m,
     borderRadius: theme.radii.card,
     borderWidth: 1,
-    borderColor: theme.colors.lineStrong,
+    borderColor: theme.colors.line,
     backgroundColor: theme.colors.ground,
   },
   correct: {

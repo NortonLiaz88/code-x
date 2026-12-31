@@ -70,6 +70,9 @@ const ALL_FIELDS = STEPS.flatMap(step =>
   })),
 );
 
+// Each says one thing, so each has its own box.
+const CHECKS = ['adult', 'privacyAccepted'] as const;
+
 export default function SignUp() {
   const {goBack, navigate} = useNavigation();
   const {form, step, stepIndex, isLast, sending, next, back} = useSignUp();
@@ -147,35 +150,41 @@ export default function SignUp() {
                 )}
               />
             ))}
-            <Controller
-              control={control}
-              name={'privacyAccepted'}
-              render={({field}) => (
-                <Consent>
-                  <Checkbox.Item
-                    label={t('signUp.consent')}
-                    status={field.value ? 'checked' : 'unchecked'}
-                    onPress={() => field.onChange(!field.value)}
-                    color={theme.colors.primary}
-                    position={'leading'}
-                    mode={'android'}
-                    labelStyle={styles.consentLabel}
-                    // Paper stops the label at 150 %; 0 is no limit.
-                    labelMaxFontSizeMultiplier={0}
-                  />
+            {CHECKS.map(name => (
+              <Consent key={name}>
+                <Controller
+                  control={control}
+                  name={name}
+                  render={({field}) => (
+                    <Checkbox.Item
+                      label={t(
+                        name === 'adult' ? 'signUp.adult' : 'signUp.consent',
+                      )}
+                      status={field.value ? 'checked' : 'unchecked'}
+                      onPress={() => field.onChange(!field.value)}
+                      color={theme.colors.primary}
+                      position={'leading'}
+                      mode={'android'}
+                      labelStyle={styles.consentLabel}
+                      // Paper stops the label at 150 %; 0 is no limit.
+                      labelMaxFontSizeMultiplier={0}
+                    />
+                  )}
+                />
+                {name === 'privacyAccepted' && (
                   <ConsentLink
                     accessibilityRole="link"
                     onPress={() => navigate('PrivacyPolicy')}>
                     <ConsentLinkText>{t('signUp.readPolicy')}</ConsentLinkText>
                   </ConsentLink>
-                </Consent>
-              )}
-            />
-            <View ref={place('privacyAccepted')}>
-              <Fade visible={!!errorOf('privacyAccepted')}>
-                <ErrorText>{errorOf('privacyAccepted')}</ErrorText>
-              </Fade>
-            </View>
+                )}
+                <View style={styles.consentError} ref={place(name)}>
+                  <Fade visible={!!errorOf(name)}>
+                    <ErrorText>{errorOf(name)}</ErrorText>
+                  </Fade>
+                </View>
+              </Consent>
+            ))}
           </Fields>
         );
       case 'choice': {
@@ -300,6 +309,8 @@ export default function SignUp() {
 
 const styles = StyleSheet.create({
   fill: {flex: 1},
+  // Back in line with the fields.
+  consentError: {marginLeft: 16},
   consentLabel: {
     textAlign: 'left',
     color: theme.colors.ink,

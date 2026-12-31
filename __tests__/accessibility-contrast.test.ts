@@ -2,7 +2,7 @@ import {describe, expect, it} from '@jest/globals';
 
 import {AGENT_COLORS} from '../src/components/AgentIcon';
 import theme from '../src/styles/theme';
-import {DECORATION, DRAWN, Pair, TEXT, WAITING} from '../tools/colour-pairs';
+import {DECORATION, DRAWN, Pair, TEXT} from '../tools/colour-pairs';
 import {contrast, onTop} from '../tools/contrast';
 
 // The table is in tools/colour-pairs.ts. Change a token and this says what
@@ -17,7 +17,7 @@ const NOT_SEEN: Pair[] = [
   ...Object.entries(AGENT_COLORS).map(
     ([agent, color]): Pair => [`the eyes of ${agent}`, '#081340', color],
   ),
-  ['the knob of a switch that is off', '#FAFAFA', colors.switchOff],
+  ['the knob of a switch that is off', '#FAFAFA', colors.lineStrong],
   ['the knob of a switch that is on', colors.primary, colors.surface],
 ];
 
@@ -32,10 +32,6 @@ describe('contrast', () => {
     expect(ratio(pair)).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(WAITING)('%s: still waiting for a colour', (...pair) => {
-    expect(ratio(pair)).toBeLessThan(3);
-  });
-
   it('keeps the CodeX green off text and off anything that has to be seen', () => {
     // 2.5:1 on white.
     expect(contrast(colors.brand, colors.surface)).toBeLessThan(3);
@@ -45,7 +41,7 @@ describe('contrast', () => {
   });
 
   it('has each pair in one list only', () => {
-    const drawn = [...DRAWN, ...WAITING, ...DECORATION].map(([, over, under]) =>
+    const drawn = [...DRAWN, ...DECORATION].map(([, over, under]) =>
       `${over} on ${under}`.toLowerCase(),
     );
     expect(drawn.filter((pair, at) => drawn.indexOf(pair) !== at)).toEqual([]);

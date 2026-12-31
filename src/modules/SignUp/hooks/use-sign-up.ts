@@ -58,6 +58,7 @@ export function useSignUp() {
       email: '',
       phoneNumber: '',
       password: '',
+      adult: false,
       privacyAccepted: false,
       programmingLanguage: '',
       knowledge: '',
