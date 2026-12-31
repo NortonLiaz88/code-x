@@ -10,12 +10,15 @@ import {
 } from '../src/modules/Chat/hooks/useMessage';
 import * as chatService from '../src/modules/Chat/service/chat-service';
 import {MessageStatus} from '../src/models/message';
+import {StreamHttpError} from '../src/modules/Chat/service/event-stream';
 import {onToast, ToastMessage} from '../src/utils/toast';
 
 // A token whose payload names account 1, as the API issues them.
 const encode = (value: object) =>
   Buffer.from(JSON.stringify(value)).toString('base64url');
-const mockToken = `${encode({alg: 'HS256'})}.${encode({payload: {id: 1}})}.sig`;
+const tokenOf = (id: number, exp = 0) =>
+  `${encode({alg: 'HS256'})}.${encode({payload: {id}, exp})}.sig`;
+let mockToken = tokenOf(1);
 
 jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
   useAuthProvider: () => ({token: mockToken}),
@@ -49,13 +52,15 @@ const Probe = () => {
   return null;
 };
 
+const screen = () => (
+  <ChatProvider>
+    <Probe />
+  </ChatProvider>
+);
+let tree: renderer.ReactTestRenderer;
 const mount = async () => {
   await act(async () => {
-    renderer.create(
-      <ChatProvider>
-        <Probe />
-      </ChatProvider>,
-    );
+    tree = renderer.create(screen());
   });
 };
 
@@ -65,6 +70,7 @@ const tutor = () => chat.messages.filter(m => m.author.id === 'tutor');
 describe('offline questions', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockToken = tokenOf(1);
     await AsyncStorage.clear();
     (NetInfo.addEventListener as jest.Mock).mockImplementation(
       (listener: any) => {
@@ -120,6 +126,57 @@ describe('offline questions', () => {
     expect(service.streamChatMessage.mock.calls[1][4]).toBe(firstId);
     expect(student()[0].status).toBe(MessageStatus.Sended);
     expect(tutor().filter(m => m.text === 'Uma pilha é LIFO.')).toHaveLength(1);
+  });
+
+  it('waits five seconds, on one route, while the API still answers it', async () => {
+    jest.useFakeTimers();
+    try {
+      await mount();
+      service.streamChatMessage.mockRejectedValueOnce(new StreamHttpError(409));
+
+      let sent: Promise<void> | undefined;
+      await act(async () => {
+        sent = chat.sendMessage('O que é uma pilha?');
+        await jest.advanceTimersByTimeAsync(4900);
+      });
+
+      expect(service.streamChatMessage).toHaveBeenCalledTimes(1);
+      expect(service.sendChatMessage).not.toHaveBeenCalled();
+      expect(student()[0].status).toBe(MessageStatus.Pending);
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(200);
+        await sent;
+      });
+
+      expect(service.streamChatMessage).toHaveBeenCalledTimes(2);
+      expect(service.sendChatMessage).not.toHaveBeenCalled();
+      expect(student()[0].status).toBe(MessageStatus.Sended);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('keeps the open conversation when the session is renewed', async () => {
+    await mount();
+    await act(() => chat.sendMessage('O que é uma pilha?'));
+
+    mockToken = tokenOf(1, 3600);
+    await act(async () => tree.update(screen()));
+
+    expect(student().map(m => m.text)).toEqual(['O que é uma pilha?']);
+    expect(chat.referenceId).toBe('ref-1');
+  });
+
+  it("never shows one student's conversation to the next", async () => {
+    await mount();
+    await act(() => chat.sendMessage('O que é uma pilha?'));
+
+    mockToken = tokenOf(2);
+    await act(async () => tree.update(screen()));
+
+    expect(student()).toEqual([]);
+    expect(chat.referenceId).toBeNull();
   });
 
   it('sends the questions left waiting when the app is opened again', async () => {
