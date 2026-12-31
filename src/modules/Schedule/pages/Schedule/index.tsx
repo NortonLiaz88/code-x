@@ -22,9 +22,6 @@ export const SchedulePage: React.FC = () => {
     <ScrollView style={styles.screen}>
       <ScheduleHeader title="Seu cronograma" hasEdit />
       <Calendar
-        onDayPress={day => {
-          console.log('selected day', day);
-        }}
         style={styles.calendar}
         theme={{
           backgroundColor: '#eeee',

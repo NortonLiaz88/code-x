@@ -161,8 +161,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         soundEffects: response.data?.userPreference?.soundEffects,
         hapticFeedback: response.data?.userPreference?.vibration,
       });
-    } catch (error) {
-      console.log('Error fetching profile', error);
+    } catch {
       setProfileStatus('failed');
     } finally {
       setLoading(false);

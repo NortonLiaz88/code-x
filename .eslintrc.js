@@ -35,6 +35,9 @@ module.exports = {
       },
     ],
     'react-hooks/exhaustive-deps': 'warn',
+    // The phone's log is readable by other tools, and a log of a response
+    // once wrote the student's record there, also in the beta build.
+    'no-console': 'error',
   },
   overrides: [
     {

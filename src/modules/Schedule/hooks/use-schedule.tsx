@@ -104,9 +104,8 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
         const markedDates = parseDatesToMarkedDates(response.data.calendar);
         setParsedData(markedDates);
         setTimeSlot(response.data.timeSlot);
-        console.log(response.data);
-      } catch (error) {
-        console.log(error);
+      } catch {
+        // The screen keeps what it had; MVP 3 says it in words (#130).
       }
     },
     [],
@@ -128,8 +127,8 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
       });
       const markedDates = parseSelectedDaysToObjects(response.data.days, days);
       setSelectedDays(markedDates as unknown as SelectedDay[]);
-    } catch (error) {
-      console.log(error);
+    } catch {
+      // The screen keeps what it had; MVP 3 says it in words (#130).
     }
   }, [reset]);
 
@@ -137,8 +136,8 @@ const ScheduleProvider: React.FC<ScheduleProviderProps> = ({children}) => {
     try {
       setSendingForm(true);
       await api.put(`profile/schedule/${schedule?.id}`, getValues());
-    } catch (error) {
-      console.log(error);
+    } catch {
+      // The screen keeps what it had; MVP 3 says it in words (#130).
     } finally {
       setSendingForm(false);
     }
