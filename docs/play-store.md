@@ -80,6 +80,8 @@ Read from the code on 2026-12-31. Look at it again whenever the app starts to ke
 | User ID (the username) | Yes | Yes | The account |
 | Other content: questions to the tutor, and why the student wants to learn | Yes | Yes for the questions | How the app works |
 | App interactions: answers to lessons, progress, study days | Yes | Yes | How the app works, and better lessons |
+| Other content: a problem report ("Relatar um problema"): what happened, from a list, and a text if the student writes one | Only when the student sends one | No | To fix problems |
+| Diagnostics with a problem report: the screen, the lesson, the app's version, the Android version and the phone's model | Only when the student sends one; the screen lists them first | No | To fix problems |
 | Crash logs and diagnostics | Only with Firebase, and only if the student turns it on | No | To fix problems |
 | Location, contacts, photos, microphone, health, payments | No | | |
 
