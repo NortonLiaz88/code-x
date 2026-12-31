@@ -1,6 +1,7 @@
-import {createContext, useContext, useState} from 'react';
+import {createContext, useContext, useRef, useState} from 'react';
 
 import React from 'react';
+import {CourseLevel, Language} from '../../../enums';
 import {Course} from '../../../models/course';
 import api from '../../../services/api';
 import {ProfileResponseDTO} from '../../../models/profile';
@@ -11,35 +12,94 @@ interface HomeProviderProps {
   children: React.ReactNode;
 }
 
+/**
+ * How the last load of the student's course went. `noCourse` is the API
+ * saying the student has no active course (404).
+ */
+export type CourseStatus = 'idle' | 'loading' | 'ready' | 'failed' | 'noCourse';
+
 interface HomeContextData {
+  /**
+   * The last course that loaded. It stays while a refresh runs or fails,
+   * so `courseStatus` can be `failed` with a course still here.
+   */
   course: Course | null;
+  courseStatus: CourseStatus;
   profile: ProfileResponseDTO | null;
   loading: boolean;
-  /** Loads the student's course and returns it, or null when it fails. */
+  /**
+   * Loads the student's course and returns it, or null when it fails;
+   * `courseStatus` then says how it failed.
+   */
   fetchCourses: () => Promise<Course | null>;
+  /**
+   * Makes another course the student's active one. The new course is in
+   * `course` as soon as this resolves; it rejects when the API refuses.
+   */
+  chooseCourse: (language: Language, level: CourseLevel) => Promise<Course>;
   fetchProfile: () => Promise<void>;
 }
+
+const isNotFound = (error: unknown) =>
+  (error as {response?: {status?: number}} | null)?.response?.status === 404;
 
 export const HomeContext = createContext<HomeContextData | null>(null);
 
 const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
   const [course, setCourses] = useState<Course | null>(null);
   const [profile, setProfile] = useState<ProfileResponseDTO | null>(null);
+  const [courseStatus, setCourseStatus] = useState<CourseStatus>('idle');
   const [loading, setLoading] = useState(false);
+  // Only the latest course request may change the course: a slow refresh
+  // must not bring back the course the student just left.
+  const courseRequest = useRef(0);
 
   // Stable, so screens can list them as effect dependencies.
   const fetchCourses = React.useCallback(async () => {
+    const request = ++courseRequest.current;
+    const latest = () => request === courseRequest.current;
     try {
       setLoading(true);
+      setCourseStatus('loading');
       const response = await api.get<Course>('/courses/active');
-      setCourses(response.data);
+      if (latest()) {
+        setCourses(response.data);
+        setCourseStatus('ready');
+      }
       return response.data;
-    } catch {
+    } catch (error) {
+      if (latest()) {
+        if (isNotFound(error)) {
+          setCourses(null);
+          setCourseStatus('noCourse');
+        } else {
+          setCourseStatus('failed');
+        }
+      }
       return null;
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const chooseCourse = React.useCallback(
+    async (language: Language, level: CourseLevel) => {
+      const {data} = await api.put<Course>('/courses/active', {
+        language,
+        level,
+      });
+      if (!data || typeof data.language !== 'string') {
+        throw new Error('Unexpected course');
+      }
+      // Counted after the answer, so it also beats a refresh that began
+      // while it was on its way.
+      courseRequest.current += 1;
+      setCourses(data);
+      setCourseStatus('ready');
+      return data;
+    },
+    [],
+  );
 
   const fetchProfile = React.useCallback(async () => {
     try {
@@ -62,8 +122,10 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
     <HomeContext.Provider
       value={{
         fetchCourses,
+        chooseCourse,
         fetchProfile,
         course,
+        courseStatus,
         profile,
         loading,
       }}>

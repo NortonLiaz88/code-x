@@ -6,7 +6,7 @@ CodeX ships in four MVPs. MVP 1 is a tutor the student can talk to. The next one
 | --- | --- | --- |
 | [MVP 1](#mvp-1-tutor-and-account) | Ask the tutor and manage the account | Built, device checks open |
 | [Launch](#launch) | Install the app from the store | In progress |
-| [MVP 2](#mvp-2-learning-path) | Follow a path of lessons and see progress | Hidden, needs rework |
+| [MVP 2](#mvp-2-learning-path) | Follow a path of lessons and see progress | Hidden, mostly built |
 | [MVP 3](#mvp-3-study-schedule) | Plan study days and get reminders | Hidden, needs rework |
 | [MVP 4](#mvp-4-store-and-personalization) | Trade diamonds for fonts, wallpapers and sounds | Hidden, mostly to build |
 
@@ -66,12 +66,13 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 
 **Goal:** a student learns through short lessons, in order, and sees what they have done.
 
-- A path of lessons, each one done, current or locked
+- A path of lessons in sections by topic, each one done, current or locked
+- A course for each language and level, which the student can change at any time
 - Three kinds of lesson: multiple choice, code completion and code ordering
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The screens exist, but no lesson can be answered correctly yet, and the API rewards wrong answers. The API rules come first, since the screens depend on them.
+The path, changing course and three kinds of lesson are built, with the API rules behind them. Still to do: the result and progress screens, the lesson content, code ordering and "Explain first". Nothing here has been checked on a phone yet.
 
 | Work | Issue |
 | --- | --- |
@@ -85,6 +86,10 @@ The screens exist, but no lesson can be answered correctly yet, and the API rewa
 | Code ordering | [#128](https://github.com/NortonLiaz88/code-x/issues/128) |
 | Explain first: a short explanation before the questions | [#141](https://github.com/NortonLiaz88/code-x/issues/141) |
 | What does this code show? | [#142](https://github.com/NortonLiaz88/code-x/issues/142) |
+
+**Learning path** ([#126](https://github.com/NortonLiaz88/code-x/issues/126)): the Início tab is the student's course as a list of lessons, numbered through the whole course and grouped by topic, with how many are finished and the student's diamonds. Each lesson says its state in words and has its own shape: done, the current one with its "Começar a lição" button, open, or locked with the lesson that opens it. A finished lesson can be done again. The screen opens with the current lesson in view and moves only when another lesson becomes the current one; nothing on it is animated. When every lesson is finished, a short card says so in the place of the current lesson. That lives in `src/modules/Home`, and the rule for states and sections in `src/modules/Home/utils/path.ts`.
+
+**Courses:** a course is a language at a level. "Trocar de curso" lists the four languages of sign-up and three levels, says which have lessons, and makes the chosen course the active one; the API keeps the progress of each. A course with no lessons yet says so and sends the student to the tutor. Which courses have lessons is the API's to say; today only Python has them.
 
 **Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. A code ordering lesson opens a notice until [#128](https://github.com/NortonLiaz88/code-x/issues/128). That notice and a lesson that fails to load show a resting Logi in soft greys above the words.
 
@@ -104,7 +109,7 @@ That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
 
 **Decided:** the rule above for a wrong answer, and study days instead of a streak: the app counts the days the student studied.
 
-**To decide:** which languages ship first.
+**Decided:** only Python has lessons in MVP 2. The other languages can be chosen, say their lessons aren't ready yet, and send the student to the tutor.
 
 ## MVP 3: study schedule
 
@@ -147,4 +152,10 @@ It depends on MVP 2 for the diamond balance ([API #64](https://github.com/Norton
 
 ## Not planned yet
 
-The paper also describes a review section, with different ways to go over the content, and programming news. Neither has a defined scope or issues.
+The paper also describes a review section, with different ways to go over the content, and programming news. Neither has a defined scope.
+
+Ideas that need to mature before they get a milestone:
+
+- [#144](https://github.com/NortonLiaz88/code-x/issues/144): a newsletter to read and save, whose best texts become lessons (the paper's programming news)
+- [#145](https://github.com/NortonLiaz88/code-x/issues/145): free libraries, as reading for students and as sources for the tutor
+- [#146](https://github.com/NortonLiaz88/code-x/issues/146): algorithms and data structures shown step by step, also in augmented and virtual reality. It is the first to plan when the MVPs are done

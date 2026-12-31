@@ -1,0 +1,176 @@
+import {ActivityType, CourseLevel} from '../../../enums';
+import {t} from '../../../i18n';
+import {Activity} from '../../../models/course';
+import {translateConcepts} from '../../../utils/programming';
+
+/**
+ * Where a lesson stands for the student. `current` is the one to do next:
+ * the first that is open and not finished. `open` is any other open one,
+ * which only happens when a course's order changed after the student
+ * went past it.
+ */
+export type LessonStatus = 'done' | 'current' | 'open' | 'locked';
+
+export interface PathLesson {
+  activity: Activity;
+  /** Its place in the whole course, from 1: "Lição 8". */
+  number: number;
+  status: LessonStatus;
+}
+
+/** A run of consecutive lessons with the same topic. */
+export interface PathSection {
+  /** The id of its first lesson: stable while the course is. */
+  key: string;
+  /** The translated topic, or null when its lessons have none. */
+  title: string | null;
+  lessons: PathLesson[];
+  finished: number;
+}
+
+export interface LearningPath {
+  sections: PathSection[];
+  total: number;
+  finished: number;
+  current: PathLesson | null;
+  /** True when the course has lessons and every one is finished. */
+  allDone: boolean;
+}
+
+// A lesson whose answer was shown is finished too: it opened the next.
+const isDone = (activity: Activity) =>
+  !!activity.finished || !!activity.revealed;
+
+const topicOf = (activity: Activity) => activity.topic?.trim() || null;
+
+/**
+ * The course's lessons as the path shows them, in the order the API
+ * sends: numbered through the whole course and grouped by topic. A topic
+ * that comes back later starts a new section, so the order never changes.
+ */
+export function buildPath(activities: Activity[] = []): LearningPath {
+  const sections: PathSection[] = [];
+  let current: PathLesson | null = null;
+  let finished = 0;
+  let topic: string | null = null;
+
+  activities.forEach((activity, index) => {
+    const done = isDone(activity);
+    const status: LessonStatus = done
+      ? 'done'
+      : !activity.enabled
+      ? 'locked'
+      : current
+      ? 'open'
+      : 'current';
+    const lesson: PathLesson = {activity, number: index + 1, status};
+    if (status === 'current') {
+      current = lesson;
+    }
+    finished += done ? 1 : 0;
+
+    const lessonTopic = topicOf(activity);
+    let section = sections[sections.length - 1];
+    if (!section || lessonTopic !== topic) {
+      topic = lessonTopic;
+      section = {
+        key: String(activity.id),
+        title: lessonTopic && translateConcepts(lessonTopic),
+        lessons: [],
+        finished: 0,
+      };
+      sections.push(section);
+    }
+    section.lessons.push(lesson);
+    section.finished += done ? 1 : 0;
+  });
+
+  const total = activities.length;
+  return {
+    sections,
+    total,
+    finished,
+    current,
+    allDone: total > 0 && finished === total,
+  };
+}
+
+/** "7 de 15 lições concluídas", and "1 de 1 lição concluída". */
+export const courseProgressText = (finished: number, total: number) =>
+  t(total === 1 ? 'path.progressOne' : 'path.progressMany', {finished, total});
+
+/** A section's count, after its title: "2 de 5 concluídas". */
+export const sectionProgressText = (finished: number, total: number) =>
+  t(total === 1 ? 'path.sectionOne' : 'path.sectionMany', {finished, total});
+
+export const diamondsText = (count: number) =>
+  t(count === 1 ? 'path.diamondsOne' : 'path.diamondsMany', {count});
+
+const KINDS: Record<ActivityType, string> = {
+  [ActivityType.multiple_choice]: t('path.kind.multiple_choice'),
+  [ActivityType.code_completion_exercise]: t(
+    'path.kind.code_completion_exercise',
+  ),
+  [ActivityType.code_organization]: t('path.kind.code_organization'),
+};
+
+/** The kind of a lesson in words, or null for one the app doesn't know. */
+export const kindText = (type: ActivityType): string | null =>
+  KINDS[type] ?? null;
+
+const LEVELS: Record<CourseLevel, string> = {
+  [CourseLevel.beginner]: t('path.level.beginner'),
+  [CourseLevel.intermediate]: t('path.level.intermediate'),
+  [CourseLevel.advanced]: t('path.level.advanced'),
+};
+
+/** "Nível iniciante", or nothing for a level the app doesn't know. */
+export const levelText = (level?: CourseLevel | null): string | undefined =>
+  level ? LEVELS[level] : undefined;
+
+/** Why a locked lesson is locked: "abre depois da lição 8". */
+const opensAfter = (lesson: PathLesson) =>
+  lesson.number > 1 ? t('path.opensAfter', {number: lesson.number - 1}) : null;
+
+/**
+ * The line under a lesson's number: its state in words, then its kind or,
+ * for a locked one, what opens it. The current lesson has its own card.
+ */
+export function lessonCaption(lesson: PathLesson): string {
+  const {status} = lesson;
+  const parts =
+    status === 'locked'
+      ? [t('path.state.locked'), opensAfter(lesson)]
+      : [
+          status === 'done' ? t('path.state.done') : t('path.state.open'),
+          kindText(lesson.activity.type),
+        ];
+  return parts.filter(Boolean).join(' · ');
+}
+
+/** What a screen reader says for a lesson: number, state and kind. */
+export function lessonSpokenName(lesson: PathLesson): string {
+  const {status} = lesson;
+  return [
+    t('path.lesson', {number: lesson.number}),
+    status === 'current'
+      ? t('path.current')
+      : status === 'done'
+      ? t('path.state.done')
+      : status === 'open'
+      ? t('path.state.open')
+      : t('path.state.locked'),
+    status === 'locked' && opensAfter(lesson),
+    kindText(lesson.activity.type),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+/** The screen that opens a lesson of each kind. */
+export const lessonRoute = (type: ActivityType) =>
+  type === ActivityType.code_completion_exercise
+    ? ('CodeCompletionExercise' as const)
+    : type === ActivityType.multiple_choice
+    ? ('MultipleChoiceExercise' as const)
+    : ('CodeOrderingExercise' as const);

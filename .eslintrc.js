@@ -9,6 +9,9 @@ const I18N_UI = [
   // Account blocks for course progress ship in MVP 2.
   'src/modules/Account/{hooks,pages}/**',
   'src/modules/Account/components/{Details,Form,Header}/**',
+  // MVP 2: the learning path and changing course.
+  'src/screens/{Home,Courses}/**',
+  'src/modules/Home/**',
   // MVP 2 lesson screens: multiple choice and code completion.
   'src/screens/{MultipleChoice,CodeCompletion,LessonUnavailable}/**',
   'src/modules/Activity/**',

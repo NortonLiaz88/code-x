@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -9,11 +9,8 @@ import {
 
 import {AppHeader} from '../../../../components/AppHeader';
 import DefaultButton from '../../../../components/DefaultButton';
+import {Notice} from '../../../../components/Notice';
 import {Pulse} from '../../../../components/Pulse';
-import {
-  RESTING_LOGI_HEIGHT,
-  RestingLogi,
-} from '../../../../components/RestingLogi';
 import {useMotion} from '../../../../hooks/useMotion';
 import {t} from '../../../../i18n';
 import theme from '../../../../styles/theme';
@@ -35,70 +32,6 @@ const Loading: React.FC = () => (
     </Text>
   </View>
 );
-
-// Below this height the drawing is too small to read, and goes away.
-const ART_MIN_HEIGHT = 96;
-// Under the drawing: the column's gap and 8 dp more, as in the design.
-const ART_MARGIN = theme.spacing.s;
-const NOTICE_PADDING_BOTTOM = 64;
-
-interface NoticeProps {
-  text: string;
-  action: {title: string; onPress: () => void};
-}
-
-/**
- * What went wrong and what to do, in the centre of the screen under a
- * resting Logi. The drawing is decoration: on a short screen or with a
- * large font it shrinks to the room left by the words and the button, and
- * goes away when there is too little. The words and the button never
- * shrink; if even they don't fit, the screen scrolls.
- */
-const Notice: React.FC<NoticeProps> = ({text, action}) => {
-  const [room, setRoom] = useState<number | null>(null);
-  const [words, setWords] = useState<number | null>(null);
-  const artHeight =
-    room === null || words === null
-      ? RESTING_LOGI_HEIGHT
-      : Math.min(
-          RESTING_LOGI_HEIGHT,
-          Math.floor(
-            room -
-              theme.spacing.xl -
-              NOTICE_PADDING_BOTTOM -
-              words -
-              theme.spacing.l -
-              ART_MARGIN,
-          ),
-        );
-
-  return (
-    <View
-      style={styles.scroll}
-      onLayout={event => setRoom(event.nativeEvent.layout.height)}
-      testID="lesson-notice">
-      <ScrollView contentContainerStyle={styles.notice}>
-        {artHeight >= ART_MIN_HEIGHT && (
-          <View style={styles.noticeArt}>
-            <RestingLogi height={artHeight} testID="lesson-notice-art" />
-          </View>
-        )}
-        <View
-          style={styles.noticeWords}
-          onLayout={event => setWords(event.nativeEvent.layout.height)}
-          testID="lesson-notice-words">
-          <Text style={styles.messageText}>{text}</Text>
-          <DefaultButton
-            type="SECONDARY"
-            title={action.title}
-            onPress={action.onPress}
-            style={styles.messageButton}
-          />
-        </View>
-      </ScrollView>
-    </View>
-  );
-};
 
 // The footer's buttons, from the design: 16 sp extra bold with 6 dp at
 // each side. In Nunito ExtraBold their titles are 0.48 to 0.52 em wide
@@ -148,6 +81,7 @@ export const LessonScreen: React.FC<FrameProps> = ({
 /** For a kind of lesson the app can't show yet, such as code ordering. */
 export const LessonUnavailable: React.FC<{onBack: () => void}> = ({onBack}) => (
   <Notice
+    name="lesson-notice"
     text={t('lesson.unavailable')}
     action={{title: t('lesson.backToLessons'), onPress: onBack}}
   />
@@ -251,6 +185,7 @@ export const LessonFrame: React.FC<Props> = ({
 
       {phase === 'loadFailed' && (
         <Notice
+          name="lesson-notice"
           text={t('lesson.loadFailed')}
           action={{title: t('common.tryAgain'), onPress: state.reload}}
         />
@@ -379,30 +314,10 @@ const styles = StyleSheet.create({
     gap: theme.spacing.l,
     padding: theme.spacing.xl,
   },
-  notice: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.l,
-    padding: theme.spacing.xl,
-    paddingBottom: NOTICE_PADDING_BOTTOM,
-  },
-  noticeArt: {
-    marginBottom: ART_MARGIN,
-  },
-  noticeWords: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    gap: theme.spacing.l,
-  },
   messageText: {
     ...theme.type.body,
     color: theme.colors.text,
     textAlign: 'center',
-  },
-  messageButton: {
-    width: 'auto',
-    alignSelf: 'center',
   },
   scroll: {
     flex: 1,
