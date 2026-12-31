@@ -59,8 +59,8 @@ Before publishing, check each line against the build that goes to the store. "Li
 
 | What Play asks | Address |
 | --- | --- |
-| Privacy policy | `https://<API domain>/privacidade` |
-| Delete an account without the app | `https://<API domain>/apagar-conta` |
+| Privacy policy | `https://<API domain>/privacy` |
+| Delete an account without the app | `https://<API domain>/delete-account` |
 | Contact email | Vitor decides |
 
 ## Data safety form
