@@ -49,6 +49,7 @@ import {ChatContext} from '../src/modules/Chat/hooks/useMessage';
 import {useSpokenMessages} from '../src/modules/Chat/hooks/useSpokenMessages';
 import Chat from '../src/screens/Chat';
 import {Account} from '../src/screens/Account';
+import {AccountEmail} from '../src/screens/AccountEmail';
 import {AccountPassword} from '../src/screens/AccountPassword';
 import {ChatHistory} from '../src/screens/ChatHistory';
 import ForgotPassword from '../src/screens/ForgotPassword';
@@ -490,6 +491,7 @@ describe('a form', () => {
     ['sign-up', SignUp, 'Continuar', 'Nome de usuário'],
     ['forgot password', ForgotPassword, 'Enviar link', 'Email'],
     ['new password', ResetPassword, 'Salvar nova senha', 'Nova senha'],
+    ['change email', AccountEmail, 'Enviar código', 'Novo email'],
   ])(
     'brings the first wrong field of %s into view, says it once and opens no keyboard',
     async (_, component, send, label) => {
@@ -621,6 +623,112 @@ describe('a form', () => {
     await press(tree, 'Salvar nova senha');
     expect(said).toHaveLength(1);
     act(() => tree.unmount());
+  });
+
+  describe('Trocar email', () => {
+    const code = {
+      email: 'maria.nova@example.com',
+      sentTo: 'm***@example.com',
+      expiresAt: '2027-01-02T15:15:00.000Z',
+    };
+    const refused = (status: number, field: string, message: string) =>
+      new AxiosError('', String(status), undefined, undefined, {
+        status,
+        data: {fields: [{field, message}]},
+      } as never);
+    const openOnStep1 = async () => {
+      jest.spyOn(api, 'get').mockResolvedValue({data: {pending: null}});
+      const tree = await render(inScreen(AccountEmail));
+      await type(tree, 0, code.email);
+      return tree;
+    };
+
+    it('reads each step from its start when it takes the place of the other', async () => {
+      jest.spyOn(api, 'post').mockResolvedValue({data: code});
+      const tree = await openOnStep1();
+      focused = [];
+
+      await press(tree, 'Enviar código');
+      expect(focused).toEqual(['focus Passo 2 de 2: código']);
+
+      await press(tree, 'Mudar o novo email');
+      expect(focused).toEqual([
+        'focus Passo 2 de 2: código',
+        'focus Passo 1 de 2: novo email',
+      ]);
+      // The steps speak for themselves: nothing else is said over them.
+      expect(said).toEqual([]);
+      focusOf(tree).forEach(focus => expect(focus).not.toHaveBeenCalled());
+      act(() => tree.unmount());
+    });
+
+    it('does not move the focus when the screen opens on the step that waits', async () => {
+      jest.spyOn(api, 'get').mockResolvedValue({data: {pending: code}});
+      const tree = await render(inScreen(AccountEmail));
+
+      // The stack sends the focus to the title, as on every screen.
+      expect(focused).toEqual([]);
+      expect(said).toEqual([]);
+      act(() => tree.unmount());
+    });
+
+    it('says what the API refused about the code, once, with the name of the field', async () => {
+      const post = jest.spyOn(api, 'post').mockResolvedValue({data: code});
+      const tree = await openOnStep1();
+      await press(tree, 'Enviar código');
+      said = [];
+      focused = [];
+      const scroll = scrollOf(tree);
+      post.mockRejectedValue(
+        refused(
+          400,
+          'code',
+          'O código não confere. Você pode tentar mais 4 vezes.',
+        ),
+      );
+      await type(tree, 0, '000000');
+
+      await press(tree, 'Trocar email');
+
+      expect(said).toEqual([
+        'Código: O código não confere. Você pode tentar mais 4 vezes.',
+      ]);
+      expect(scroll.measured).toEqual(['Código']);
+      // The step is the same: the focus stays where the student left it.
+      expect(focused).toEqual([]);
+      focusOf(tree).forEach(focus => expect(focus).not.toHaveBeenCalled());
+      act(() => tree.unmount());
+    });
+
+    it('says why it went back to the new email when someone else got it', async () => {
+      const post = jest.spyOn(api, 'post').mockResolvedValue({data: code});
+      const tree = await openOnStep1();
+      await press(tree, 'Enviar código');
+      said = [];
+      focused = [];
+      post.mockRejectedValue(
+        refused(409, 'email', 'Este email já está em uso.'),
+      );
+      await type(tree, 0, '482913');
+
+      await press(tree, 'Trocar email');
+
+      expect(focused).toEqual(['focus Passo 1 de 2: novo email']);
+      expect(said).toEqual(['Novo email: Este email já está em uso.']);
+      act(() => tree.unmount());
+    });
+
+    it('says nothing itself when a toast says why', async () => {
+      const post = jest.spyOn(api, 'post');
+      post.mockRejectedValue(new AxiosError('down', AxiosError.ERR_NETWORK));
+      const tree = await openOnStep1();
+
+      await press(tree, 'Enviar código');
+
+      expect(said).toEqual([]);
+      expect(focused).toEqual([]);
+      act(() => tree.unmount());
+    });
   });
 
   it('says that the reset link is on its way', async () => {

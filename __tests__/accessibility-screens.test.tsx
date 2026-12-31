@@ -76,6 +76,7 @@ import {ChatContext} from '../src/modules/Chat/hooks/useMessage';
 import {HomeProvider} from '../src/modules/Home/hooks/use-home';
 import {STEPS} from '../src/modules/SignUp/steps';
 import ptBR from '../src/i18n/pt-BR';
+import {AccountEmail} from '../src/screens/AccountEmail';
 import {AccountForm} from '../src/screens/AccountForm';
 import {AccountPassword} from '../src/screens/AccountPassword';
 import Chat from '../src/screens/Chat';
@@ -849,6 +850,15 @@ const RESULT = {
   progress: {...PROFILE.progress, accumulatedDiamonds: 10},
 };
 
+// Trocar email: the longest addresses a student is likely to have.
+const EMAIL_CHANGE = '/profile/me/email-change';
+const LONG_EMAIL = 'maria.eduarda.nascimento.oliveira@estudante.example.com';
+const CODE_SENT = {
+  email: 'maria.eduarda.oliveira.nova@estudante.example.com',
+  sentTo: 'm***@estudante.example.com',
+  expiresAt: '2027-01-02T15:15:00.000Z',
+};
+
 const SCREENS: Screen[] = [
   {
     name: 'welcome',
@@ -1162,6 +1172,49 @@ const SCREENS: Screen[] = [
     name: 'change password',
     shows: 'Senha atual',
     draw: () => screen(AccountPassword),
+  },
+  {
+    name: 'change email',
+    shows: 'Passo 1 de 2: novo email',
+    draw: () => screen(AccountEmail, {currentEmail: LONG_EMAIL}),
+    api: {[EMAIL_CHANGE]: {pending: null}},
+  },
+  {
+    name: 'change email, loading',
+    draw: () => screen(AccountEmail, {currentEmail: LONG_EMAIL}),
+    api: {[EMAIL_CHANGE]: NEVER},
+  },
+  {
+    name: 'change email, not an email',
+    shows: 'Email inválido.',
+    draw: () => screen(AccountEmail, {currentEmail: LONG_EMAIL}),
+    api: {[EMAIL_CHANGE]: {pending: null}},
+    then: async tree => {
+      const [field] = tree.root.findAll(
+        node => (node.type as unknown) === 'TextInput',
+      );
+      await act(async () => field!.props.onChangeText('maria'));
+      await pressTitle('Enviar código')(tree);
+    },
+  },
+  {
+    name: 'change email, the code',
+    shows: 'Passo 2 de 2: código',
+    draw: () => screen(AccountEmail, {currentEmail: LONG_EMAIL}),
+    api: {[EMAIL_CHANGE]: {pending: CODE_SENT}},
+  },
+  {
+    name: 'change email, a code that is too short',
+    shows: 'O código tem 6 números.',
+    draw: () => screen(AccountEmail, {currentEmail: LONG_EMAIL}),
+    api: {[EMAIL_CHANGE]: {pending: CODE_SENT}},
+    then: async tree => {
+      const [field] = tree.root.findAll(
+        node => (node.type as unknown) === 'TextInput',
+      );
+      await act(async () => field!.props.onChangeText('123'));
+      await pressTitle('Trocar email')(tree);
+    },
   },
 
   // Pieces that open over a screen, or that the screens above don't show.
