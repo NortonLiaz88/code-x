@@ -1,5 +1,6 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
+import {AccessibilityInfo, TextInput} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Keychain from 'react-native-keychain';
 import {useController} from 'react-hook-form';
@@ -18,8 +19,16 @@ import {
   loadSession,
   saveSession,
 } from '../src/modules/Auth/service/session-store';
+import {BaseFormError} from '../src/models/base-form-error';
+import Login from '../src/screens/Login';
 import api from '../src/services/api';
+import {onToast, ToastMessage} from '../src/utils/toast';
 
+jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual<object>('@react-navigation/native'),
+  useNavigation: () => ({navigate: jest.fn(), goBack: jest.fn()}),
+}));
 jest.mock('../src/modules/Auth/service/auth-service');
 jest.mock('../src/modules/Auth/service/refresh-service', () => ({
   ...(jest.requireActual(
@@ -27,7 +36,6 @@ jest.mock('../src/modules/Auth/service/refresh-service', () => ({
   ) as object),
   refreshSession: jest.fn(),
 }));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 
 const login = authService as jest.MockedFunction<typeof authService>;
 const refresh = refreshSession as jest.MockedFunction<typeof refreshSession>;
@@ -91,6 +99,56 @@ describe('session', () => {
     });
     const stored = await AsyncStorage.getMany(await AsyncStorage.getAllKeys());
     expect(JSON.stringify(stored)).not.toContain('codex123');
+  });
+
+  it('says a refused sign-in once, in a toast, and marks both fields', async () => {
+    const toasts: ToastMessage[] = [];
+    const stop = onToast(toast => toasts.push(toast));
+    const said = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockImplementation(() => {});
+    said.mockClear();
+    const refused = 'E-mail ou senha não conferem.';
+    login.mockRejectedValue(
+      new BaseFormError('Form error', refused, 422, [
+        {field: 'email', message: refused},
+        {field: 'password', message: refused},
+      ]),
+    );
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <AuthProvider>
+          <Login />
+        </AuthProvider>,
+      );
+    });
+    const fields = tree.root.findAllByType(TextInput);
+    await act(async () => fields[0]!.props.onChangeText('maria@example.com'));
+    await act(async () => fields[1]!.props.onChangeText('segredo1'));
+    await act(async () =>
+      tree.root.findByProps({title: 'Entrar'}).props.onPress(),
+    );
+    // Leaving a field says nothing either: the toast did.
+    for (const field of tree.root.findAllByType(TextInput)) {
+      await act(async () => field.props.onBlur({}));
+    }
+
+    expect(toasts).toEqual([
+      {type: 'error', title: 'Não deu para entrar', message: refused},
+    ]);
+    expect(
+      tree.root
+        .findAllByType(TextInput)
+        .map(field => field.props.accessibilityHint),
+    ).toEqual([refused, refused]);
+    // The toast is announced by AppToast, which isn't in this test.
+    expect(said.mock.calls.flat()).not.toContain(refused);
+    expect(said.mock.calls.flat().join()).not.toContain('conferem');
+
+    stop();
+    said.mockRestore();
+    act(() => tree.unmount());
   });
 
   it('signs back in at launch with a fresh token pair', async () => {

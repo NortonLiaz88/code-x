@@ -1,5 +1,5 @@
 import React from 'react';
-import {FlatList} from 'react-native';
+import {FlatList, Text} from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
@@ -13,8 +13,8 @@ import {
 import {listConversations} from '../../modules/Chat/service/chat-service';
 import {ChatStackParamList} from '../../routes/chat.stack.routes';
 import {
-  EmptyText,
   ListContent,
+  MessageStyle,
   RetryButton,
   RetryText,
   ScreenWrapper,
@@ -26,6 +26,8 @@ import {subjectLabel} from '../../modules/Chat/components/SubjectPicker';
 import {t} from '../../i18n';
 import {AppHeader} from '../../components/AppHeader';
 import {useStableCallback} from '../../hooks/useStableCallback';
+import {useReadWhenReady} from '../../hooks/useScreenTitle';
+import {announce} from '../../utils/screenReader';
 
 type State = 'loading' | 'ready' | 'error';
 
@@ -73,19 +75,39 @@ export function ChatHistory() {
   const [sections, setSections] = React.useState<ConversationSection[]>([]);
   const [state, setState] = React.useState<State>('loading');
 
-  const load = React.useCallback(async () => {
-    setState('loading');
-    try {
-      setSections(groupByDay(await listConversations()));
-      setState('ready');
-    } catch {
-      setState('error');
-    }
+  const start = useReadWhenReady<React.ComponentRef<typeof Text>>(
+    state === 'ready',
+  );
+  const fail = React.useCallback(() => {
+    setState('error');
+    announce(t('chatHistory.loadFailed'));
   }, []);
 
+  // With `keep` the list stays while a newer one loads, and also when that
+  // fails: the student didn't ask for it.
+  const load = React.useCallback(
+    async (keep = false) => {
+      if (!keep) {
+        setState('loading');
+      }
+      try {
+        setSections(groupByDay(await listConversations()));
+        setState('ready');
+      } catch {
+        if (!keep) {
+          fail();
+        }
+      }
+    },
+    [fail],
+  );
+
+  // Each time the screen comes into view, as from another tab.
+  const listed = React.useRef(false);
+  listed.current = state === 'ready';
   useFocusEffect(
     React.useCallback(() => {
-      load();
+      load(listed.current);
     }, [load]),
   );
 
@@ -95,7 +117,7 @@ export function ChatHistory() {
       await openConversation(conversation);
       navigation.popTo('ChatHome');
     } catch {
-      setState('error');
+      fail();
     }
   });
 
@@ -106,12 +128,16 @@ export function ChatHistory() {
         onBack={() => navigation.goBack()}
       />
 
-      {state === 'loading' && <EmptyText>{t('chatHistory.loading')}</EmptyText>}
+      {state === 'loading' && (
+        <Text accessibilityLiveRegion="polite" style={MessageStyle}>
+          {t('chatHistory.loading')}
+        </Text>
+      )}
 
       {state === 'error' && (
         <>
-          <EmptyText>{t('chatHistory.loadFailed')}</EmptyText>
-          <RetryButton accessibilityRole="button" onPress={load}>
+          <Text style={MessageStyle}>{t('chatHistory.loadFailed')}</Text>
+          <RetryButton accessibilityRole="button" onPress={() => load()}>
             <RetryText>{t('common.tryAgain')}</RetryText>
           </RetryButton>
         </>
@@ -123,8 +149,10 @@ export function ChatHistory() {
           data={sections}
           keyExtractor={section => section.title}
           contentContainerStyle={ListContent}
-          renderItem={({item: section}) => (
-            <ListGroup title={section.title}>
+          renderItem={({item: section, index}) => (
+            <ListGroup
+              title={section.title}
+              titleRef={index ? undefined : start}>
               {section.data.map(conversation => (
                 <ConversationRow
                   key={conversation.referenceId}
@@ -134,7 +162,11 @@ export function ChatHistory() {
               ))}
             </ListGroup>
           )}
-          ListEmptyComponent={<EmptyText>{t('chatHistory.empty')}</EmptyText>}
+          ListEmptyComponent={
+            <Text ref={start} style={MessageStyle}>
+              {t('chatHistory.empty')}
+            </Text>
+          }
         />
       )}
     </ScreenWrapper>

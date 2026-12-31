@@ -6,6 +6,7 @@ import {describe, expect, it, jest} from '@jest/globals';
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual<object>('@react-navigation/native'),
   useNavigation: () => ({navigate: mockNavigate, goBack: jest.fn()}),
 }));
 let mockTestLogin = false;
@@ -64,7 +65,7 @@ describe('StepProgress', () => {
     const bar = tree.root.findAll(
       n => n.props.accessibilityRole === 'progressbar',
     )[0];
-    expect(bar.props.accessibilityValue).toEqual({min: 1, max: 5, now: 2});
+    expect(bar.props.accessibilityValue).toEqual({min: 0, max: 5, now: 2});
   });
 });
 

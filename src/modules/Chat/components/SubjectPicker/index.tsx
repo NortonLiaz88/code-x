@@ -21,7 +21,7 @@ interface Props {
 
 /** The tutor's subject agents, in the order a course meets them. */
 export const SubjectPicker: React.FC<Props> = ({onPick}) => (
-  <PickerWrapper accessibilityRole="menu">
+  <PickerWrapper>
     <PickerTitle accessibilityRole="header">
       {t('chat.subject.pick')}
     </PickerTitle>
@@ -37,9 +37,7 @@ export const SubjectPicker: React.FC<Props> = ({onPick}) => (
           <AgentIcon subject={subject} size={44} />
           <ChoiceTexts>
             <ChoiceText>{subjectLabel(subject)}</ChoiceText>
-            <ChoiceHint numberOfLines={1}>
-              {t(`chat.subject.${subject}.hint`)}
-            </ChoiceHint>
+            <ChoiceHint>{t(`chat.subject.${subject}.hint`)}</ChoiceHint>
           </ChoiceTexts>
         </Choice>
       );

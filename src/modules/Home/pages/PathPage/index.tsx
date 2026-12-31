@@ -1,10 +1,10 @@
 import React, {useCallback, useEffect, useMemo, useRef} from 'react';
 import {
-  AccessibilityInfo,
   LayoutChangeEvent,
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
@@ -15,6 +15,7 @@ import DefaultButton from '../../../../components/DefaultButton';
 import {Logi} from '../../../../components/Logi';
 import {Notice} from '../../../../components/Notice';
 import {Pulse} from '../../../../components/Pulse';
+import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {Course} from '../../../../models/course';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
@@ -37,12 +38,13 @@ import {
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
 
-const announce = (message: string) =>
-  AccessibilityInfo.announceForAccessibility(message);
-
 // How much of the path stays in view above the current lesson: the
 // lesson before it, so the student sees where they came from.
 const ABOVE_CURRENT = 76;
+
+// From this font size on, the progress and the line about drafts scroll
+// with the lessons: fixed above them, they took half of a small screen.
+const SUMMARY_SCROLLS_FROM = 1.5;
 
 const connectorAfter = (lesson: PathLesson): Connector =>
   lesson.status === 'done' ? 'solid' : 'dotted';
@@ -138,6 +140,8 @@ const AllDone: React.FC<{
 );
 
 interface ListProps {
+  /** The progress and the line about drafts, when they scroll with it. */
+  summary?: React.ReactNode;
   course: Course;
   path: LearningPath;
   onOpen: (lesson: PathLesson) => void;
@@ -151,6 +155,7 @@ interface ListProps {
  * a refresh that changes nothing, nor the student's own scrolling.
  */
 const LessonList: React.FC<ListProps> = ({
+  summary,
   course,
   path,
   onOpen,
@@ -288,6 +293,7 @@ const LessonList: React.FC<ListProps> = ({
       style={styles.scroll}
       contentContainerStyle={styles.list}
       testID="path-list">
+      {!!summary && <View style={styles.summary}>{summary}</View>}
       {path.sections.map(renderSection)}
       {path.allDone && (
         <AllDone
@@ -311,6 +317,7 @@ const LessonList: React.FC<ListProps> = ({
  */
 export const PathPage: React.FC<Props> = ({navigation}) => {
   const {course, courseStatus, profile, fetchCourses, fetchProfile} = useHome();
+  const {fontScale} = useWindowDimensions();
   // Knows every screen by name: the tutor is another tab.
   const tabs = useNavigation();
 
@@ -325,12 +332,32 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   const failed = courseStatus === 'failed';
   const stale = failed && !!course;
 
-  // Said once for each failure: the words are also on screen.
+  // Said once for each failure: the words are also on screen. Not while
+  // another tab is open: this screen stays alive under it, and loads again
+  // when the student comes back.
+  const announce = useAnnounceHere();
   useEffect(() => {
     if (failed) {
       announce(t(stale ? 'path.refreshFailed' : 'path.loadFailed'));
     }
-  }, [failed, stale]);
+  }, [failed, stale, announce]);
+
+  // The end of "Carregando a trilha…": what came in its place. Not said
+  // again when the path is refreshed.
+  const waiting = useRef(!course);
+  const arrived = course
+    ? path.total > 0
+      ? courseProgressText(path.finished, path.total)
+      : t('path.empty.title', {language: languageName(course.language)})
+    : courseStatus === 'noCourse'
+    ? t('path.noCourse')
+    : null;
+  useEffect(() => {
+    if (arrived && waiting.current) {
+      announce(arrived);
+    }
+    waiting.current = !arrived;
+  }, [arrived, announce]);
 
   const changeCourse = () => navigation.navigate('Courses');
   const open = (lesson: PathLesson) =>
@@ -370,6 +397,19 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   const diamonds =
     profile?.progress?.accumulatedDiamonds ?? profile?.diamonds ?? undefined;
 
+  const summary = (
+    <>
+      <ProgressBand path={path} diamonds={diamonds} />
+      {path.hasDrafts && (
+        // Once for the course, above the list: not on every lesson.
+        <Text style={styles.drafts} testID="path-drafts">
+          {t('path.drafts')}
+        </Text>
+      )}
+    </>
+  );
+  const summaryScrolls = fontScale >= SUMMARY_SCROLLS_FROM;
+
   return (
     <View style={styles.screen}>
       <PathHeader
@@ -381,13 +421,7 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
         <EmptyPath language={language} onTalk={() => tabs.navigate('Chat')} />
       ) : (
         <>
-          <ProgressBand path={path} diamonds={diamonds} />
-          {path.hasDrafts && (
-            // Once for the course, above the list: not on every lesson.
-            <Text style={styles.drafts} testID="path-drafts">
-              {t('path.drafts')}
-            </Text>
-          )}
+          {!summaryScrolls && summary}
           {stale && (
             // Above the list, not in it: it shows wherever the list is.
             <View style={styles.stale} testID="path-stale">
@@ -404,6 +438,7 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
           <LessonList
             // A new course starts from its own current lesson.
             key={course.id}
+            summary={summaryScrolls && summary}
             course={course}
             path={path}
             onOpen={open}
@@ -476,6 +511,11 @@ const styles = StyleSheet.create({
   list: {
     gap: theme.spacing.l,
     padding: theme.spacing.l,
+  },
+  // As wide as the screen: it takes back the list's padding.
+  summary: {
+    marginTop: -theme.spacing.l,
+    marginHorizontal: -theme.spacing.l,
   },
   section: {
     gap: theme.spacing.s,

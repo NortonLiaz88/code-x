@@ -8,7 +8,7 @@ import api from '../../../services/api';
 import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {IEditAccount} from '../../../models/account';
 import {t} from '../../../i18n';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../../utils/toast';
 import {BaseFormError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
 import {
@@ -105,6 +105,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
   } = useForm<IEditAccount>({
     resolver: yupResolver(schema),
     mode: 'onChange',
+    shouldFocusError: false,
     reValidateMode: 'onChange',
     criteriaMode: 'all',
   });
@@ -182,10 +183,9 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
               hapticFeedback: form.hapticFeedback,
               animations: form.animations,
             };
-            Toast.show({
-              type: 'customSuccess',
-              text1: t('account.saved'),
-              visibilityTime: 2500,
+            showToast({
+              type: 'success',
+              title: t('account.saved'),
             });
             resolve(true);
           } catch (err) {
@@ -197,14 +197,13 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
                 }),
               );
             } else {
-              Toast.show({
-                type: 'customError',
-                text1:
+              showToast({
+                type: 'error',
+                title:
                   err instanceof ConnectionError
                     ? t('common.noConnection')
                     : t('common.error'),
-                text2: t('account.saveFailed'),
-                visibilityTime: 3500,
+                message: t('account.saveFailed'),
               });
             }
             resolve(false);
@@ -240,14 +239,13 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
         return;
       }
       apply(confirmed.current[name]);
-      Toast.show({
-        type: 'customError',
-        text1:
+      showToast({
+        type: 'error',
+        title:
           err instanceof ConnectionError
             ? t('common.noConnection')
             : t('common.error'),
-        text2: t('account.switchFailed'),
-        visibilityTime: 3500,
+        message: t('account.switchFailed'),
       });
     }
   };

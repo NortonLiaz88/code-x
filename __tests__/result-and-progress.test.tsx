@@ -10,7 +10,6 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 // Used by the language icons: Jest can't load it as it is published.
 jest.mock('react-native-responsive-fontsize', () => ({
   RFValue: (value: number) => value,
@@ -343,9 +342,7 @@ describe('lesson result', () => {
     expect(texts(result)).toContain('Ir para a lição 9');
 
     expect(announce.mock.calls).toEqual([
-      [
-        'Lição 8 concluída. Sua resposta está certa. Você ganhou 10 diamantes e 20 XP.',
-      ],
+      ['Sua resposta está certa. Você ganhou 10 diamantes e 20 XP.'],
     ]);
     expect(played).toEqual(['activityDone']);
   });
@@ -430,7 +427,7 @@ describe('lesson result', () => {
     ]);
     expect(find(result, 'result-earned')).toBeUndefined();
     expect(announce).toHaveBeenCalledWith(
-      'Lição 3 concluída. Sua resposta está certa. Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
+      'Sua resposta está certa. Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
     );
   });
 
@@ -526,7 +523,7 @@ describe('lesson result', () => {
     expect(texts(result)).toEqual(shown);
     expect(buttons(result)).toEqual([['PRIMARY', 'Voltar para as lições']]);
     expect(announce).toHaveBeenCalledWith(
-      'Lição concluída. Sua resposta está certa. Esta lição não dá diamantes nem XP desta vez.',
+      'Sua resposta está certa. Esta lição não dá diamantes nem XP desta vez.',
     );
 
     // The course arrives: nothing moves under the student's finger.

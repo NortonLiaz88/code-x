@@ -1,8 +1,9 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 
 import DefaultButton from '../../../../components/DefaultButton';
 import {ListGroup} from '../../../../components/List';
+import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {ProfileResponseDTO} from '../../../../models/profile';
 import theme from '../../../../styles/theme';
@@ -82,10 +83,20 @@ export const ProgressStats: React.FC = () => {
   const {width, fontScale} = useWindowDimensions();
   const twoColumns = statsInTwoColumns(width, fontScale);
 
+  // Said once for each failure, while Conta is the screen that is open.
+  const announce = useAnnounceHere();
+  const failed = profileStatus === 'failed';
+  const stale = failed && !!profile;
+  useEffect(() => {
+    if (failed) {
+      announce(t(stale ? 'account.progressStale' : 'account.progressFailed'));
+    }
+  }, [failed, stale, announce]);
+
   if (!profile) {
     return (
       <ListGroup title={t('account.progress')}>
-        {profileStatus === 'failed' ? (
+        {failed ? (
           <View style={styles.message} testID="account-progress-failed">
             <Text style={styles.messageText}>
               {t('account.progressFailed')}
@@ -113,9 +124,7 @@ export const ProgressStats: React.FC = () => {
     <ListGroup
       title={t('account.progress')}
       // The numbers on screen are the last ones that arrived.
-      footnote={
-        profileStatus === 'failed' ? t('account.progressStale') : undefined
-      }>
+      footnote={stale ? t('account.progressStale') : undefined}>
       <View style={styles.grid} testID="account-progress">
         {progressStats(profile).map((stat, index) => (
           <View

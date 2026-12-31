@@ -158,6 +158,15 @@ const ptBR = {
     send: 'Enviar',
     resend: 'Enviar de novo',
     waiting: 'Aguardando conexão para enviar',
+    // Under a question that didn't go out, beside the button to resend it.
+    notSent: 'Não foi enviada',
+    // What a screen reader hears when that happens.
+    notSentSpoken:
+      'Sua mensagem não foi enviada. Para tentar de novo, use o botão Enviar de novo.',
+    // Who wrote a message, for a screen reader: the tutor's have no name.
+    yourMessage: 'Você: {{text}}',
+    // Read aloud once the whole answer has arrived.
+    spokenAnswer: 'O tutor respondeu: {{text}}',
     report: {
       button: 'Reportar resposta',
       title: 'Reportar esta resposta?',
@@ -475,9 +484,8 @@ const ptBR = {
     },
     // "Explain first": a few short steps to read before the questions.
     steps: {
+      // Also read aloud when a step opens, with the step's title.
       step: 'Passo {{step}} de {{total}}',
-      // Read aloud when a step opens: "Passo 2 de 3. O range conta do 0".
-      spoken: 'Passo {{step}} de {{total}}. {{title}}',
       code: 'Exemplo de código',
       output: 'O programa mostra',
       error: 'O programa para com este erro',

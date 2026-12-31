@@ -38,6 +38,7 @@ export const ChoiceIcon = styled.View`
 `;
 
 export const ChoiceText = styled.Text`
+  flex-shrink: 1;
   font-family: ${theme.fonts.extraBold};
   font-size: 16px;
   line-height: 22px;

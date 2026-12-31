@@ -13,14 +13,6 @@ export const Intro = styled.View`
   padding: 16px 20px 0;
 `;
 
-export const Title = styled.Text`
-  font-family: ${theme.fonts.extraBold};
-  font-size: 28px;
-  line-height: 34px;
-  color: ${theme.colors.ink};
-  padding: 8px 20px 0;
-`;
-
 export const Subtitle = styled.Text`
   font-family: ${theme.fonts.regular};
   font-size: 16px;
@@ -36,7 +28,7 @@ export const Form = styled.View`
 
 export const ForgotLink = styled.TouchableOpacity`
   align-self: flex-end;
-  min-height: 44px;
+  min-height: 48px;
   justify-content: center;
   margin-top: -8px;
 `;
@@ -54,12 +46,15 @@ export const Footer = styled.View`
   padding: 16px 20px 0;
 `;
 
+// With a large font the link goes under the question instead of off the
+// screen.
 export const SignUpRow = styled.View`
-  min-height: 44px;
+  min-height: 48px;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  column-gap: 6px;
 `;
 
 export const SignUpText = styled.Text`

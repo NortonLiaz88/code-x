@@ -7,6 +7,7 @@ import {
   View,
 } from 'react-native';
 
+import {useScreenTitle} from '../../../../hooks/useScreenTitle';
 import {t} from '../../../../i18n';
 import theme from '../../../../styles/theme';
 
@@ -67,6 +68,7 @@ export const PathHeader: React.FC<Props> = ({
   onChangeCourse,
 }) => {
   const {width, fontScale} = useWindowDimensions();
+  const screenTitle = useScreenTitle();
   const button = t('path.changeCourse');
   const beside =
     !onChangeCourse ||
@@ -78,6 +80,7 @@ export const PathHeader: React.FC<Props> = ({
       testID="path-header">
       <View style={beside ? styles.titles : styles.titlesStacked}>
         <Text
+          ref={screenTitle}
           accessibilityRole="header"
           style={subtitle ? styles.titleWithSubtitle : styles.title}>
           {title}

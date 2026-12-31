@@ -4,6 +4,7 @@ import {Switch} from 'react-native-paper';
 import {ArrowRight2} from 'iconsax-react-native';
 
 import {Pulse} from '../Pulse';
+import {useSpokenLoading} from '../../hooks/useSpokenLoading';
 import theme from '../../styles/theme';
 
 /**
@@ -16,19 +17,25 @@ interface GroupProps {
   title?: string;
   /** A short note under the card, such as how the rows save. */
   footnote?: string;
+  /** To send a screen reader to the title. */
+  titleRef?: React.Ref<React.ComponentRef<typeof Text>>;
   children: React.ReactNode;
 }
 
 export const ListGroup: React.FC<GroupProps> = ({
   title,
   footnote,
+  titleRef,
   children,
 }) => {
   const rows = React.Children.toArray(children).filter(Boolean);
   return (
     <View style={styles.group}>
       {!!title && (
-        <Text style={styles.groupTitle} accessibilityRole="header">
+        <Text
+          ref={titleRef}
+          style={styles.groupTitle}
+          accessibilityRole="header">
           {title}
         </Text>
       )}
@@ -84,31 +91,34 @@ export const ListRow: React.FC<RowProps> = ({
   loading,
   disabled,
   testID,
-}) => (
-  <Pressable
-    accessibilityRole="button"
-    accessibilityLabel={label}
-    accessibilityHint={hint}
-    accessibilityState={{disabled: !!disabled, busy: !!loading}}
-    disabled={disabled || loading}
-    onPress={onPress}
-    testID={testID}
-    style={({pressed}) => [
-      styles.row,
-      !!hint && styles.rowWithHint,
-      pressed && styles.pressed,
-    ]}>
-    {leading}
-    <RowText label={label} hint={hint} danger={danger} lines={2} />
-    {loading ? (
-      <Pulse color={theme.colors.muted} announce={false} />
-    ) : Icon ? (
-      <Icon color={theme.colors.muted} size={20} />
-    ) : (
-      !danger && <ArrowRight2 color={theme.colors.muted} size={18} />
-    )}
-  </Pressable>
-);
+}) => {
+  const press = useSpokenLoading(!!loading, onPress);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      accessibilityState={{disabled: !!disabled, busy: !!loading}}
+      disabled={disabled || loading}
+      onPress={press}
+      testID={testID}
+      style={({pressed}) => [
+        styles.row,
+        !!hint && styles.rowWithHint,
+        pressed && styles.pressed,
+      ]}>
+      {leading}
+      <RowText label={label} hint={hint} danger={danger} lines={2} />
+      {loading ? (
+        <Pulse color={theme.colors.muted} announce={false} />
+      ) : Icon ? (
+        <Icon color={theme.colors.muted} size={20} />
+      ) : (
+        !danger && <ArrowRight2 color={theme.colors.muted} size={18} />
+      )}
+    </Pressable>
+  );
+};
 
 interface SwitchRowProps {
   label: string;
@@ -118,6 +128,9 @@ interface SwitchRowProps {
   onValueChange: (value: boolean) => void;
   testID?: string;
 }
+
+// Paper's own grey for a switch that is off is 2.2:1 on white.
+const TRACK_OFF = {false: theme.colors.switchOff};
 
 /**
  * A row that is one big switch: tapping anywhere on it flips it, and
@@ -148,7 +161,11 @@ export const SwitchRow: React.FC<SwitchRowProps> = ({
       pointerEvents="none"
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden>
-      <Switch value={value} color={theme.colors.primary} />
+      <Switch
+        value={value}
+        color={theme.colors.primary}
+        {...(!value && {trackColor: TRACK_OFF})}
+      />
     </View>
   </Pressable>
 );

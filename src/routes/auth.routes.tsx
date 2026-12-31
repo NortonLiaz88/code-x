@@ -2,6 +2,7 @@ import React from 'react';
 
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
+import {readTitleOnOpen} from '../hooks/useScreenTitle';
 import Onboarding from '../screens/Onboarding';
 import SignUp from '../screens/SignUp';
 import Login from '../screens/Login';
@@ -47,7 +48,10 @@ const {Navigator, Screen} = createNativeStackNavigator<StackParamList>();
 export function AuthRoutes() {
   const screenOptions = useStackOptions();
   return (
-    <Navigator screenOptions={screenOptions} initialRouteName="Onboarding">
+    <Navigator
+      screenOptions={screenOptions}
+      screenListeners={readTitleOnOpen}
+      initialRouteName="Onboarding">
       <Screen
         name="Onboarding"
         component={Onboarding}

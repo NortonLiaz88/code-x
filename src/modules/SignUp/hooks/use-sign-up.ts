@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../../utils/toast';
 
 import {useAuthProvider} from '../../Auth/hooks/use-auth';
 import {BaseFormError} from '../../../models/base-form-error';
@@ -18,13 +18,17 @@ import {
 import {t} from '../../../i18n';
 
 const showError = (title: string, message: string) =>
-  Toast.show({
-    type: 'customError',
-    visibilityTime: 3500,
-    text1: title,
-    text2: message,
-    autoHide: true,
+  showToast({
+    type: 'error',
+    title,
+    message,
   });
+
+/**
+ * What Continuar did: the step had something to fix, the API refused the
+ * account (a toast says why), or it went on.
+ */
+export type NextResult = 'wrong' | 'refused' | 'done';
 
 /**
  * One question per step. Continuar checks only the current step; the last
@@ -48,6 +52,7 @@ export function useSignUp() {
   const form = useForm<SignUpForm>({
     resolver: yupResolver(signUpSchema),
     mode: 'onTouched',
+    shouldFocusError: false,
     defaultValues: {
       username: '',
       email: '',
@@ -63,7 +68,7 @@ export function useSignUp() {
 
   const isLast = step === STEPS.length - 1;
 
-  const submit = async () => {
+  const submit = async (): Promise<NextResult> => {
     const values = form.getValues();
     setSending(true);
     try {
@@ -85,24 +90,25 @@ export function useSignUp() {
       } else {
         showError(t('common.error'), t('signUp.createFailed'));
       }
-      return;
+      return 'refused';
     }
     // The account exists now; if signing in fails, the toast says why and
     // the student can log in from the start screen.
     await signInWith({email: values.email.trim(), password: values.password});
     setSending(false);
+    return 'done';
   };
 
-  const next = async () => {
+  const next = async (): Promise<NextResult> => {
     const valid = await form.trigger(STEPS[step].fields);
     if (!valid) {
-      return;
+      return 'wrong';
     }
     if (isLast) {
-      await submit();
-    } else {
-      setStep(step + 1);
+      return submit();
     }
+    setStep(step + 1);
+    return 'done';
   };
 
   /** False on the first step, so the screen can leave sign-up. */

@@ -1,5 +1,5 @@
 import React from 'react';
-import {KeyboardAvoidingView, ScrollView, StyleSheet} from 'react-native';
+import {ScrollView, StyleSheet} from 'react-native';
 import {Controller} from 'react-hook-form';
 import {useNavigation} from '@react-navigation/native';
 
@@ -18,9 +18,10 @@ import {
   SignUpRow,
   SignUpText,
   Subtitle,
-  Title,
 } from './styles';
 import {useTranslation} from 'react-i18next';
+import {KeyboardRoom} from '../../components/KeyboardRoom';
+import {ScreenTitle} from '../../components/ScreenTitle';
 
 export default function Login() {
   const {goBack, navigate} = useNavigation();
@@ -28,7 +29,7 @@ export default function Login() {
   const {control, errors, loading, onPressLogin} = useAuthProvider();
 
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior="padding">
+    <KeyboardRoom>
       <Container>
         <RegisterHeader onGoBack={goBack} />
         <ScrollView
@@ -38,11 +39,12 @@ export default function Login() {
             {/* Decoration: the heading says what this screen is. */}
             <Logi size={72} expression="glad" />
           </Intro>
-          <Title accessibilityRole="header">{t('login.title')}</Title>
+          <ScreenTitle>{t('login.title')}</ScreenTitle>
           <Intro>
             <Subtitle>{t('login.subtitle')}</Subtitle>
           </Intro>
           <Form>
+            {/* Quiet: a refused sign-in is said once, by its toast. */}
             <Controller
               control={control}
               name={'email'}
@@ -52,6 +54,7 @@ export default function Login() {
                   label={t('common.email')}
                   value={props.value}
                   onChangeText={props.onChange}
+                  quiet
                   keyboardType="email-address"
                   isError={!!errors?.email?.message}
                   messageError={errors?.email?.message}
@@ -68,6 +71,7 @@ export default function Login() {
                   label={t('common.password')}
                   value={props.value}
                   onChangeText={props.onChange}
+                  quiet
                   isError={!!errors?.password?.message}
                   messageError={errors?.password?.message}
                 />
@@ -99,12 +103,11 @@ export default function Login() {
           </Footer>
         </ScrollView>
       </Container>
-    </KeyboardAvoidingView>
+    </KeyboardRoom>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: {flex: 1},
   scroll: {flexGrow: 1},
   inline: {alignSelf: 'center', marginTop: 0},
 });

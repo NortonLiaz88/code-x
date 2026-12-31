@@ -12,7 +12,7 @@ export interface RadioOption<Value extends string> {
 }
 
 interface Props<Value extends string> {
-  /** The group's name, shown above it and said by screen readers. */
+  /** The group's name, a heading above it. */
   title: string;
   options: RadioOption<Value>[];
   selected: Value | null;
@@ -21,6 +21,8 @@ interface Props<Value extends string> {
   locked?: boolean;
   /** A short note under the card. */
   footnote?: string;
+  /** To send a screen reader to the group's name. */
+  titleRef?: React.Ref<React.ComponentRef<typeof Text>>;
   testID: string;
 }
 
@@ -36,17 +38,17 @@ export function RadioRows<Value extends string>({
   onSelect,
   locked,
   footnote,
+  titleRef,
   testID,
 }: Props<Value>) {
   return (
     <View style={styles.group}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text ref={titleRef} accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
-      <View
-        accessibilityRole="radiogroup"
-        accessibilityLabel={title}
-        style={styles.card}>
+      {/* Without a name of its own: TalkBack would stop here and say the
+          title a second time. */}
+      <View accessibilityRole="radiogroup" style={styles.card}>
         {options.map((option, index) => {
           const checked = option.value === selected;
           return (

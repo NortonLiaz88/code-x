@@ -36,7 +36,11 @@ const render = (element: React.ReactElement) => {
 describe('TextMessage', () => {
   it('puts Logi beside the tutor, hidden from screen readers', () => {
     const tree = render(
-      <TextMessageComponent item={message('tutor')} onResend={jest.fn()} onReport={jest.fn()} />,
+      <TextMessageComponent
+        item={message('tutor')}
+        onResend={jest.fn()}
+        onReport={jest.fn()}
+      />,
     );
     const logi = tree.root.findAllByType(Logi);
     expect(logi).toHaveLength(1);
@@ -45,7 +49,11 @@ describe('TextMessage', () => {
 
   it('shows no Logi beside the student', () => {
     const tree = render(
-      <TextMessageComponent item={message('student')} onResend={jest.fn()} onReport={jest.fn()} />,
+      <TextMessageComponent
+        item={message('student')}
+        onResend={jest.fn()}
+        onReport={jest.fn()}
+      />,
     );
     expect(tree.root.findAllByType(Logi)).toHaveLength(0);
   });
@@ -128,7 +136,7 @@ describe('QuickReplies', () => {
     // The styled chip's inner element carries the drawn style.
     const drawn = chips.find(c => c.props.style)!;
     const style = StyleSheet.flatten(drawn.props.style);
-    expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    expect(style.minHeight).toBeGreaterThanOrEqual(48);
     act(() => chips[0].props.onPress());
     expect(onSelect).toHaveBeenCalledWith('Entendi');
     const labels = tree.root.findAllByType(Text).map(n => n.props.children);

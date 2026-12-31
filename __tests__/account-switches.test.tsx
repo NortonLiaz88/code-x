@@ -3,7 +3,6 @@ import renderer, {act} from 'react-test-renderer';
 import {useWatch} from 'react-hook-form';
 import {AxiosError, AxiosHeaders} from 'axios';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
-import Toast from 'react-native-toast-message';
 
 import api from '../src/services/api';
 import {
@@ -15,9 +14,10 @@ import {
   registerFeedbackPlayer,
   setFeedbackPreferences,
 } from '../src/hooks/useFeedback';
+import {showToast} from '../src/utils/toast';
 
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
-const toast = Toast.show as jest.Mock;
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
+const toast = showToast as jest.Mock;
 
 const networkError = () =>
   new AxiosError('down', AxiosError.ERR_NETWORK, {
@@ -124,8 +124,8 @@ describe('Account switches', () => {
     expect(played).toHaveBeenCalledWith('messageSent');
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({
-        type: 'customError',
-        text2: 'Não deu para salvar. A opção voltou como estava.',
+        type: 'error',
+        message: 'Não deu para salvar. A opção voltou como estava.',
       }),
     );
   });

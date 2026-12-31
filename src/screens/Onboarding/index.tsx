@@ -1,4 +1,5 @@
 import React from 'react';
+import {StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 
 import DefaultButton from '../../components/DefaultButton';
@@ -18,10 +19,10 @@ import {
   SubTitle,
   TestLogin,
   TestLoginText,
-  Title,
   Wrapper,
 } from './styles';
 import {t} from '../../i18n';
+import {ScreenTitle} from '../../components/ScreenTitle';
 import {Pulse} from '../../components/Pulse';
 import theme from '../../styles/theme';
 
@@ -38,7 +39,7 @@ export default function Onboarding() {
         <LogoImageWrapper>
           <Logi size={170} accessibilityLabel={t('logi.label')} />
         </LogoImageWrapper>
-        <Title accessibilityRole="header">{t('onboarding.title')}</Title>
+        <ScreenTitle style={styles.title}>{t('onboarding.title')}</ScreenTitle>
         <SubTitle>{t('onboarding.subtitle')}</SubTitle>
       </Middle>
       <ButtonWrapper>
@@ -75,3 +76,13 @@ export default function Onboarding() {
     </Wrapper>
   );
 }
+
+const styles = StyleSheet.create({
+  title: {
+    marginTop: 8,
+    paddingTop: 0,
+    paddingHorizontal: 0,
+    fontSize: 40,
+    lineHeight: 46,
+  },
+});

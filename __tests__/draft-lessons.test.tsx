@@ -388,8 +388,9 @@ describe('a step whose program stops with an error', () => {
     expect(JSON.stringify(error!.props.style)).not.toContain(
       theme.colors.danger,
     );
-    // Opening the step is silent: an error here is something to read.
-    expect(announce).not.toHaveBeenCalled();
+    // Opening the step is silent: an error here is something to read. Only
+    // the path under it was said, as it loaded.
+    expect(announce.mock.calls).toEqual([['5 de 5 lições concluídas']]);
     act(() => tree.unmount());
   });
 

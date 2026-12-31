@@ -1,9 +1,16 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {ArrowLeft2} from 'iconsax-react-native';
 
 import theme from '../../styles/theme';
 import {t} from '../../i18n';
+import {useScreenTitle} from '../../hooks/useScreenTitle';
 
 export interface HeaderAction {
   /** An icon; it gets `color` and `size` from the header. */
@@ -28,7 +35,7 @@ interface Props {
   tag?: string;
   /** Shows a back chevron that calls this. Tab roots have none. */
   onBack?: () => void;
-  /** Something before the title, such as Logi. */
+  /** A drawing before the title, such as Logi. Decoration only. */
   leading?: React.ReactNode;
   /** Up to two icon buttons on the right. */
   actions?: HeaderAction[];
@@ -36,12 +43,19 @@ interface Props {
 
 const ICON = 24;
 const HEADER = 'header';
-const TOUCH = 44;
+// 48 dp to touch in the 44 dp of the design: the margin gives the rest back.
+const TOUCH = 48;
+const TOUCH_MARGIN = -2;
+// From this font size on the words need all the room there is.
+const VERY_LARGE = 1.5;
 
 /**
  * The one header every main screen uses: white, the title on the left, a
  * chevron back on screens that are not a tab's first, and up to two icon
  * actions. Same height and places on every screen, so nothing moves around.
+ * Each text has one line at the normal font size. With a larger one it
+ * takes the lines it needs and the header grows with it, and with a very
+ * large one the drawing gives the words its place.
  */
 export const AppHeader: React.FC<Props> = ({
   title,
@@ -51,69 +65,83 @@ export const AppHeader: React.FC<Props> = ({
   onBack,
   leading,
   actions = [],
-}) => (
-  <View style={[styles.bar, !onBack && styles.barNoBack]}>
-    {onBack && (
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel={t('common.back')}
-        onPress={onBack}
-        style={styles.touch}
-        testID="app-header-back">
-        <ArrowLeft2 color={theme.colors.text} size={ICON} />
-      </TouchableOpacity>
-    )}
-    {leading}
-    <View
-      style={styles.titles}
-      // With a tag the three are one thing to hear: "Lição, Variáveis,
-      // Rascunho". Without one, nothing changes.
-      accessible={!!tag}
-      accessibilityRole={tag ? HEADER : undefined}
-      accessibilityLabel={
-        tag ? [title, subtitle, tag].filter(Boolean).join(', ') : undefined
-      }>
-      <Text
-        // The group around it is the header when there is a tag.
-        accessibilityRole={tag ? undefined : HEADER}
-        numberOfLines={1}
-        style={subtitle || tag ? styles.titleWithSubtitle : styles.title}>
-        {title}
-      </Text>
-      {(!!subtitle || !!tag) && (
-        <View style={styles.subtitleRow}>
-          {subtitleIcon}
-          {!!subtitle && (
-            <Text numberOfLines={1} style={styles.subtitle}>
-              {subtitle}
-            </Text>
-          )}
-          {!!tag && (
-            <Text numberOfLines={1} style={styles.tag} testID="app-header-tag">
-              {tag}
-            </Text>
-          )}
-        </View>
-      )}
-    </View>
-    {actions.slice(0, 2).map(action => {
-      const Icon = action.icon;
-      return (
+}) => {
+  const {fontScale} = useWindowDimensions();
+  const lines = fontScale > 1 ? undefined : 1;
+  const screenTitle = useScreenTitle();
+  return (
+    <View style={[styles.bar, !onBack && styles.barNoBack]}>
+      {onBack && (
         <TouchableOpacity
-          key={action.label}
           accessibilityRole="button"
-          accessibilityLabel={action.label}
-          accessibilityState={{disabled: !!action.disabled}}
-          disabled={action.disabled}
-          onPress={action.onPress}
-          style={[styles.touch, action.disabled && styles.disabled]}
-          testID={action.testID}>
-          <Icon color={theme.colors.text} size={ICON} />
+          accessibilityLabel={t('common.back')}
+          onPress={onBack}
+          style={styles.touch}
+          testID="app-header-back">
+          <ArrowLeft2 color={theme.colors.text} size={ICON} />
         </TouchableOpacity>
-      );
-    })}
-  </View>
-);
+      )}
+      {fontScale < VERY_LARGE && leading}
+      <View
+        ref={tag ? screenTitle : undefined}
+        style={styles.titles}
+        // With a tag the three are one thing to hear: "Lição, Variáveis,
+        // Rascunho". Without one, nothing changes.
+        accessible={!!tag}
+        accessibilityRole={tag ? HEADER : undefined}
+        accessibilityLabel={
+          tag ? [title, subtitle, tag].filter(Boolean).join(', ') : undefined
+        }>
+        <Text
+          ref={tag ? undefined : screenTitle}
+          // The group around it is the header when there is a tag.
+          accessibilityRole={tag ? undefined : HEADER}
+          numberOfLines={lines}
+          style={subtitle || tag ? styles.titleWithSubtitle : styles.title}>
+          {title}
+        </Text>
+        {(!!subtitle || !!tag) && (
+          <View
+            style={[
+              styles.subtitleRow,
+              fontScale > 1 && styles.subtitleRowLarge,
+            ]}>
+            {subtitleIcon}
+            {!!subtitle && (
+              <Text numberOfLines={lines} style={styles.subtitle}>
+                {subtitle}
+              </Text>
+            )}
+            {!!tag && (
+              <Text
+                numberOfLines={lines}
+                style={styles.tag}
+                testID="app-header-tag">
+                {tag}
+              </Text>
+            )}
+          </View>
+        )}
+      </View>
+      {actions.slice(0, 2).map(action => {
+        const Icon = action.icon;
+        return (
+          <TouchableOpacity
+            key={action.label}
+            accessibilityRole="button"
+            accessibilityLabel={action.label}
+            accessibilityState={{disabled: !!action.disabled}}
+            disabled={action.disabled}
+            onPress={action.onPress}
+            style={[styles.touch, action.disabled && styles.disabled]}
+            testID={action.testID}>
+            <Icon color={theme.colors.text} size={ICON} />
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   // Taller only when a large font needs it: a fixed height cut the title.
@@ -135,6 +163,7 @@ const styles = StyleSheet.create({
   touch: {
     width: TOUCH,
     height: TOUCH,
+    margin: TOUCH_MARGIN,
     borderRadius: theme.radii.field,
     alignItems: 'center',
     justifyContent: 'center',
@@ -156,10 +185,15 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: theme.colors.ink,
   },
+  // The tag goes under the subtitle when both don't fit.
   subtitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+  },
+  subtitleRowLarge: {
+    flexWrap: 'wrap',
+    rowGap: 2,
   },
   subtitle: {
     flexShrink: 1,

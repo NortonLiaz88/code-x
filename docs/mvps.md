@@ -31,9 +31,13 @@ We say only what the app does. The first version was tested with autistic studen
 - Text is short, literal and in Portuguese, from `src/i18n/pt-BR.ts`.
 - Motion takes 150 to 250 ms with no bounce, and Reduce motion makes it instant.
 - Sounds, vibration and animations each have their own switch.
-- State never shows by colour alone, and text passes 4.5:1 contrast.
-- Every control has a name for TalkBack.
-- Errors are said to the student, with a way to try again.
+- State never shows by colour alone, text passes 4.5:1 contrast, and icons that carry meaning pass 3:1.
+- Every control has a name for TalkBack and at least 48 dp to touch.
+- Text grows with the phone's font, up to 200 %, and what doesn't fit scrolls or wraps.
+- What changes by itself is said aloud once, and a screen that opens sends TalkBack to its title.
+- Errors are said to the student, with a way to try again. A message stays long enough to be read slowly.
+
+`__tests__/accessibility-screens.test.tsx` draws every screen of MVP 1 and MVP 2 at 100 % and 200 % font and checks these rules; a new screen or state goes in its list. `accessibility-contrast.test.ts` has the colours and `accessibility-spoken.test.tsx` what is said. They don't replace TalkBack on a phone.
 
 ## MVP 1: tutor and account
 

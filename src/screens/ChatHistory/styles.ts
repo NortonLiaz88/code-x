@@ -11,14 +11,15 @@ export const ListContent = StyleSheet.create({
   list: {padding: theme.spacing.l},
 }).list;
 
-export const EmptyText = styled.Text`
-  font-family: ${theme.fonts.regular};
-  font-size: 16px;
-  line-height: 24px;
-  color: ${theme.colors.text};
-  text-align: center;
-  padding: 24px 16px;
-`;
+export const MessageStyle = StyleSheet.create({
+  text: {
+    ...theme.type.body,
+    color: theme.colors.text,
+    textAlign: 'center',
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+  },
+}).text;
 
 export const RetryButton = styled.TouchableOpacity`
   align-self: center;
