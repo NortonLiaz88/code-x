@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import {StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 
 import DefaultButton from '../../../../components/DefaultButton';
@@ -7,6 +7,7 @@ import {t} from '../../../../i18n';
 import {ProfileResponseDTO} from '../../../../models/profile';
 import theme from '../../../../styles/theme';
 import {countOf, daysText, monthName, xpText} from '../../../../utils/amounts';
+import {announce} from '../../../../utils/screenReader';
 import {diamondsText} from '../../../Home/utils/path';
 import {useAccount} from '../../hooks/account';
 
@@ -82,10 +83,19 @@ export const ProgressStats: React.FC = () => {
   const {width, fontScale} = useWindowDimensions();
   const twoColumns = statsInTwoColumns(width, fontScale);
 
+  // Said once for each failure. The course's is said by the Início tab.
+  const failed = profileStatus === 'failed';
+  const stale = failed && !!profile;
+  useEffect(() => {
+    if (failed) {
+      announce(t(stale ? 'account.progressStale' : 'account.progressFailed'));
+    }
+  }, [failed, stale]);
+
   if (!profile) {
     return (
       <ListGroup title={t('account.progress')}>
-        {profileStatus === 'failed' ? (
+        {failed ? (
           <View style={styles.message} testID="account-progress-failed">
             <Text style={styles.messageText}>
               {t('account.progressFailed')}
@@ -113,9 +123,7 @@ export const ProgressStats: React.FC = () => {
     <ListGroup
       title={t('account.progress')}
       // The numbers on screen are the last ones that arrived.
-      footnote={
-        profileStatus === 'failed' ? t('account.progressStale') : undefined
-      }>
+      footnote={stale ? t('account.progressStale') : undefined}>
       <View style={styles.grid} testID="account-progress">
         {progressStats(profile).map((stat, index) => (
           <View

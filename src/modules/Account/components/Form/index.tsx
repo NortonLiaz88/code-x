@@ -52,7 +52,9 @@ export const AccountForm: React.FC = () => {
   };
 
   return (
-    <FormWrapper contentContainerStyle={styles.content}>
+    <FormWrapper
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
       <ListGroup
         title={t('account.accessibility')}
         footnote={t('account.switchesSaveOnTap')}>
@@ -88,6 +90,7 @@ export const AccountForm: React.FC = () => {
                 value={props.value}
                 onChangeText={props.onChange}
                 onBlur={props.onBlur}
+                ref={props.ref}
                 isError={!!errors?.username?.message}
                 messageError={errors?.username?.message}
               />
@@ -102,6 +105,7 @@ export const AccountForm: React.FC = () => {
                 value={props.value}
                 onChangeText={props.onChange}
                 onBlur={props.onBlur}
+                ref={props.ref}
                 keyboardType="email-address"
                 isError={!!errors?.email?.message}
                 messageError={errors?.email?.message}
@@ -144,7 +148,9 @@ export const PasswordForm: React.FC = () => {
   };
 
   return (
-    <FormWrapper contentContainerStyle={styles.content}>
+    <FormWrapper
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
       <Card>
         <Controller
           control={control}
@@ -156,6 +162,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
+              ref={props.ref}
               isError={!!errors?.currentPassword?.message}
               messageError={errors?.currentPassword?.message}
             />
@@ -172,6 +179,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
+              ref={props.ref}
               isError={!!errors?.newPassword?.message}
               messageError={errors?.newPassword?.message}
             />
@@ -187,6 +195,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
+              ref={props.ref}
               isError={!!errors?.passwordConfirmation?.message}
               messageError={errors?.passwordConfirmation?.message}
             />
