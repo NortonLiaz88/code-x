@@ -4,6 +4,8 @@ React Native app (Android and iOS) for CodeX, a calm, accessible way to learn pr
 
 The app ships in four MVPs: the tutor first, then lessons, a study schedule and a store. See [docs/mvps.md](docs/mvps.md), and [docs/lessons](docs/lessons/README.md) for what the lessons are based on.
 
+Crash reports, usage data and notices go through Google Firebase, each off until the student turns it on. The app builds and runs the same without a Firebase project: see [docs/firebase.md](docs/firebase.md) for what is sent, the rules and the setup.
+
 ## Setup
 
 Follow the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) for Android and/or iOS. The app is on React Native 0.89, which needs Node 22.13 or newer, JDK 17 and, for Android, SDK Platform 37, Build-Tools 37.0.0 and NDK 28.2.13676358. Then, with Yarn 1:
