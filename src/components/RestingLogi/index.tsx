@@ -54,7 +54,7 @@ export const RestingLogi: React.FC<Props> = ({
       strokeLinecap="round"
     />
     {/* The ground under Logi. */}
-    <Ellipse cx={120} cy={182} rx={62} ry={7} fill={theme.colors.lineStrong} />
+    <Ellipse cx={120} cy={182} rx={62} ry={7} fill={theme.colors.line} />
     {/* Antenna, body and face. */}
     <Path
       d="M120 48v12"

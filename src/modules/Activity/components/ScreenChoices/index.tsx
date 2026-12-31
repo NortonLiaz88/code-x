@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SCREEN_PADDING,
     borderRadius: theme.radii.small,
     borderWidth: 1,
-    borderColor: theme.colors.lineStrong,
+    borderColor: theme.colors.line,
     backgroundColor: theme.colors.surface,
   },
   output: {

@@ -72,6 +72,9 @@ const ptBR = {
     step: 'Passo {{step}} de {{total}}',
     username: 'Nome de usuário',
     phone: 'Celular (opcional)',
+    adult: 'Tenho 18 anos ou mais',
+    adultRequired:
+      'O CodeX é para quem tem 18 anos ou mais. Marque se você tem.',
     consent: 'Li e aceito a política de privacidade',
     readPolicy: 'Ler a política de privacidade',
     consentRequired: 'Para criar a conta, aceite a política de privacidade.',
@@ -206,6 +209,11 @@ const ptBR = {
     offline:
       'Sem conexão. Pode continuar perguntando: as perguntas são enviadas quando a conexão voltar.',
     answering: 'O tutor está respondendo…',
+    // From 10 questions left in the day, so the end is no surprise.
+    questionsLeft: 'Você ainda pode fazer {{count}} perguntas hoje.',
+    lastQuestion: 'Você ainda pode fazer 1 pergunta hoje.',
+    noQuestionsLeft:
+      'Você já fez todas as perguntas de hoje. Amanhã você pode fazer mais.',
     history: 'Conversas anteriores',
     jumpToLatest: 'Ir para a mensagem mais recente',
     newConversation: 'Nova conversa',

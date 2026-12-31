@@ -30,6 +30,7 @@ const complete: SignUpForm = {
   email: ' ana@example.com ',
   phoneNumber: '',
   password: 'segredo1',
+  adult: true,
   privacyAccepted: true,
   programmingLanguage: 'Python',
   knowledge: 'NOVICE',
@@ -51,7 +52,14 @@ const httpError = (status: number | undefined, data?: object) => {
 describe('sign-up steps', () => {
   it('asks the five RF-16 steps in order', () => {
     expect(STEPS.map(step => step.fields)).toEqual([
-      ['username', 'email', 'phoneNumber', 'password', 'privacyAccepted'],
+      [
+        'username',
+        'email',
+        'phoneNumber',
+        'password',
+        'adult',
+        'privacyAccepted',
+      ],
       ['programmingLanguage'],
       ['knowledge'],
       ['interests'],
@@ -99,6 +107,15 @@ describe('sign-up steps', () => {
     expect(
       firstStepWithError([{field: 'privacyPolicyVersion', message: 'x'}]),
     ).toBe(0);
+  });
+
+  it('is for adults, who say so apart from the consent', async () => {
+    await expect(
+      signUpSchema.validateAt('adult', {...complete, adult: false}),
+    ).rejects.toThrow('O CodeX é para quem tem 18 anos ou mais.');
+    expect(JSON.stringify(toRegisterBody(complete, '1'))).not.toContain(
+      'adult',
+    );
   });
 
   it('accepts an empty phone number but not a malformed one', async () => {

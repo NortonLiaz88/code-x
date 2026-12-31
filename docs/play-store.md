@@ -61,7 +61,7 @@ Before publishing, check each line against the build that goes to the store. "Li
 | --- | --- |
 | Privacy policy | `https://<API domain>/privacy` |
 | Delete an account without the app | `https://<API domain>/delete-account` |
-| Contact email | Vitor decides |
+| Contact email | `codextutor.app@gmail.com` |
 
 ## Data safety form
 
@@ -83,7 +83,7 @@ Read from the code on 2026-12-31. Look at it again whenever the app starts to ke
 | Crash logs and diagnostics | Only with Firebase, and only if the student turns it on | No | To fix problems |
 | Location, contacts, photos, microphone, health, payments | No | | |
 
-**Is it shared?** What a student writes to the tutor goes to the company that runs the language model, which works for CodeX. Google's form doesn't count a service provider as sharing, but the privacy policy must name the company.
+**Is it shared?** No. What a student writes to the tutor goes to a language model on the project's own server. If a company runs the model one day, Google's form doesn't count a service provider as sharing, but the privacy policy must name the company first.
 
 ## The other forms
 
@@ -91,8 +91,12 @@ Read from the code on 2026-12-31. Look at it again whenever the app starts to ke
 - **Content rating:** an educational app where a person talks only to an AI. There is no chat between people and nothing to buy with money.
 - **Access for the reviewers:** Google needs a test account to go past the sign-in. Make a plain student account on the production server just for them.
 
+## Decided on 2026-12-31
+
+- **CodeX is for people of 18 or over.** In "Target audience and content" choose **18 and over** only. The sign-up asks the student to confirm it. School students are left out of the first version.
+- **The contact email** is `codextutor.app@gmail.com`, for the store, the privacy policy and the deletion page.
+- **The tutor's model runs on the project's own server.** If that changes, the privacy policy changes first.
+
 ## Vitor decides
 
-1. **The age of the students.** The app asks nobody's age today. An app whose audience includes children has to follow Google's rules for families, and the companies that run language models have their own rules about users under 18: read the terms of the one that is chosen. Choosing 18 or over is the simplest for the first version, and leaves out school students.
-2. **The contact email**, for the store, the privacy policy and the deletion page.
-3. **The name.** OpenAI has a product called Codex, also about programming with AI. Someone may confuse them, and Google or OpenAI may object. It is worth asking a person who knows trademarks before the listing is public.
+1. **The name.** OpenAI has a product called Codex, also about programming with AI. Someone may confuse them, and Google or OpenAI may object. It is worth asking a person who knows trademarks before the listing is public.

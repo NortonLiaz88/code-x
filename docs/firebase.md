@@ -5,8 +5,8 @@ questions about how lessons are used, to send a rare notice, and to show a
 line about maintenance without a new version. This page says what is used, what leaves the
 phone, the rules, and how to set it up.
 
-CodeX is made for autistic students first, and some students may be minors.
-So predictability and privacy come before data:
+CodeX is made for autistic students first, and all of them are adults.
+Predictability and privacy come before data:
 
 - **Nothing is sent until the student turns it on.** Every Firebase product is
   off when the app is installed. Three switches in Conta > Configurações turn
@@ -288,9 +288,10 @@ everyone at once: write it some days ahead.
 
 ## When Firebase is on, the store's data form changes
 
-Keep the `GOOGLE_SERVICES_JSON_BASE64` secret **unset** until the age of the
-students is decided: Brazil's data protection law (LGPD, article 14) asks for
-more when a student is a minor, and that needs an answer first.
+CodeX is for adults (decided on 2026-12-31), so the rules of the Brazilian
+law for minors (LGPD, article 14) don't apply. Set the
+`GOOGLE_SERVICES_JSON_BASE64` secret only after the server has the privacy
+policy that describes Firebase.
 
 Before a release built with Firebase goes to Google Play, add these rows to
 the Data safety form (Play Console > App content). For each: collected, the
