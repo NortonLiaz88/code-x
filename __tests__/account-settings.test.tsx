@@ -23,11 +23,11 @@ import {ListRow, SwitchRow} from '../src/components/List';
 const WithAccount: React.FC<{
   children: React.ReactNode;
   values?: Record<string, unknown>;
-}> = ({children, values = {}}) => {
+  email?: string;
+}> = ({children, values = {}, email}) => {
   const {control} = useForm<any>({
     defaultValues: {
       username: 'student',
-      email: 'student@codex.local',
       soundEffects: true,
       hapticFeedback: true,
       animations: false,
@@ -38,10 +38,11 @@ const WithAccount: React.FC<{
   return (
     <AccountContext.Provider
       value={{
-        profile: null,
+        profile: email ? ({email} as never) : null,
         profileStatus: 'idle',
         loading: false,
         fetchProfile: async () => undefined,
+        refreshProfile: async () => undefined,
         handleEditAccount: async () => true,
         toggleSwitch: async () => undefined,
         errors: {},
@@ -85,10 +86,55 @@ describe('Configurações', () => {
       'Resposta tátil',
       'Animações',
       'Nome de usuário',
-      'Email',
+      'Trocar email',
       'Trocar senha',
       'Salvar alterações',
     ]);
+  });
+
+  // The email changes with a code, on its own screen.
+  it('shows the email in a row, not in a field', () => {
+    const tree = render(
+      <WithAccount email="student@codex.local">
+        <AccountForm />
+      </WithAccount>,
+    );
+    const row = tree.root
+      .findAllByType(ListRow)
+      .find(r => r.props.label === 'Trocar email')!;
+
+    expect(row.props.hint).toBe('Email atual: student@codex.local');
+    expect(
+      tree.root.findAllByType(DefaultInput).map(input => input.props.label),
+    ).toEqual(['Nome de usuário']);
+  });
+
+  it('opens Trocar email as its own screen, with the email the code goes to', () => {
+    const tree = render(
+      <WithAccount email="student@codex.local">
+        <AccountForm />
+      </WithAccount>,
+    );
+    const row = tree.root
+      .findAllByType(ListRow)
+      .find(r => r.props.label === 'Trocar email')!;
+    act(() => row.props.onPress());
+    expect(mockNavigate).toHaveBeenCalledWith('AccountEmail', {
+      currentEmail: 'student@codex.local',
+    });
+  });
+
+  it('shows the row before the profile loaded, with no email under it', () => {
+    const tree = render(
+      <WithAccount>
+        <AccountForm />
+      </WithAccount>,
+    );
+    const row = tree.root
+      .findAllByType(ListRow)
+      .find(r => r.props.label === 'Trocar email')!;
+
+    expect(row.props.hint).toBeUndefined();
   });
 
   it('opens Trocar senha as its own screen', () => {

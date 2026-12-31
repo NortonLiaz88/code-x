@@ -1,5 +1,5 @@
 import React from 'react';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 
 import {PageWrapper} from '../../../../components/Common/styles';
 import {useAccount} from '../../hooks/account';
@@ -10,12 +10,24 @@ import {KeyboardRoom} from '../../../../components/KeyboardRoom';
 
 /** Configurações: no profile card here, so the switches come first. */
 export const EditAccountHomePage: React.FC = () => {
-  const {fetchProfile} = useAccount();
+  const {fetchProfile, refreshProfile} = useAccount();
   const {goBack} = useNavigation();
 
   React.useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
+
+  // Coming back from Trocar email, the row shows the new email. The form
+  // is not loaded again: a name half typed stays as it was.
+  const opened = React.useRef(false);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (opened.current) {
+        refreshProfile();
+      }
+      opened.current = true;
+    }, [refreshProfile]),
+  );
 
   return (
     <PageWrapper>

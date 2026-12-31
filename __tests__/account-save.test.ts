@@ -20,7 +20,6 @@ const httpError = (status: number | undefined, data?: object) => {
 
 const form: IEditAccount = {
   username: 'ana',
-  email: 'ana@example.com',
   soundEffects: true,
   hapticFeedback: false,
   notifications: true,
@@ -35,7 +34,7 @@ describe('saveAccount', () => {
     jest.restoreAllMocks();
   });
 
-  it('saves name, email and switches without the password', async () => {
+  it('saves name and switches, without the email or the password', async () => {
     const patch = jest.spyOn(api, 'patch').mockResolvedValue({data: {}});
 
     await saveAccount(form);
@@ -43,7 +42,6 @@ describe('saveAccount', () => {
     expect(patch).toHaveBeenCalledTimes(1);
     expect(patch).toHaveBeenCalledWith('/profile/me', {
       username: 'ana',
-      email: 'ana@example.com',
       soundEffects: true,
       vibration: false,
       chatAnimation: true,
@@ -69,7 +67,9 @@ describe('saveAccount', () => {
   it('puts server messages on the matching form fields', async () => {
     jest.spyOn(api, 'patch').mockRejectedValue(
       httpError(409, {
-        fields: [{field: 'email', message: 'Este email já está em uso.'}],
+        fields: [
+          {field: 'username', message: 'Este nome de usuário já está em uso.'},
+        ],
       }),
     );
 
@@ -77,7 +77,7 @@ describe('saveAccount', () => {
 
     expect(err).toBeInstanceOf(BaseFormError);
     expect(err.fields).toEqual([
-      {field: 'email', message: 'Este email já está em uso.'},
+      {field: 'username', message: 'Este nome de usuário já está em uso.'},
     ]);
   });
 
