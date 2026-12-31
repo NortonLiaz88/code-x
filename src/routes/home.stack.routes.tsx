@@ -5,6 +5,7 @@ import Courses from '../screens/Courses';
 import {Activity} from '../models/course';
 import MultipleChoice from '../screens/MultipleChoice';
 import CodeCompletion from '../screens/CodeCompletion';
+import CodeOrdering from '../screens/CodeOrdering';
 import LessonUnavailable from '../screens/LessonUnavailable';
 import Result from '../screens/Result';
 import {AnswerResult} from '../modules/Activity/models/lesson';
@@ -17,6 +18,8 @@ export type HomeStackParamList = {
   CodeCompletionExercise: {activity: Activity};
   MultipleChoiceExercise: {activity: Activity};
   CodeOrderingExercise: {activity: Activity};
+  /** A kind of lesson this version of the app doesn't know. */
+  LessonUnavailable: {activity: Activity};
   Finish: {activity: AnswerResult};
 };
 
@@ -36,9 +39,9 @@ export function HomeStackScreen() {
         name="MultipleChoiceExercise"
         component={MultipleChoice}
       />
-      {/* Code ordering is issue #128: until then it says so in words. */}
+      <HomeStack.Screen name="CodeOrderingExercise" component={CodeOrdering} />
       <HomeStack.Screen
-        name="CodeOrderingExercise"
+        name="LessonUnavailable"
         component={LessonUnavailable}
       />
       <HomeStack.Screen name="Finish" component={Result} />

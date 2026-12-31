@@ -58,6 +58,24 @@ const LESSONS = [
     alternatives: {a: 'list', b: 'range'},
     answer: 'range',
   },
+  {
+    referenceId: 'count',
+    type: 'code_organization',
+    topic: 'Control Structures',
+    question: 'Coloque as linhas em ordem para o programa mostrar 1, 2 e 3.',
+    code_lines: [
+      '    print(numero)',
+      'numero = 1',
+      '    numero = numero + 1',
+      'while numero <= 3:',
+    ],
+    answer:
+      'numero = 1\nwhile numero <= 3:\n    print(numero)\n    numero = numero + 1',
+    // By the place of the first line that is out of order.
+    explanations: {
+      '2': 'As linhas com recuo ficam dentro do while. Elas vêm depois dele.',
+    },
+  },
 ];
 
 type Answer = {lesson: string; correct: boolean; revealed: boolean};
@@ -156,9 +174,16 @@ const write = (url: string, body: {activityId: string; response: string}) => {
   const earns = correct && !isFinished(id);
   answers.push({lesson: id, correct, revealed: false});
   diamonds += earns ? 10 : 0;
-  const letter = Object.entries(lesson.alternatives).find(
-    ([, text]) => text === body.response,
-  )?.[0];
+  // What the explanation is for: the chosen option, or the place of the
+  // first line that is out of order.
+  const rightLines = lesson.answer.split('\n');
+  const reason = lesson.alternatives
+    ? Object.entries(lesson.alternatives).find(
+        ([, text]) => text === body.response,
+      )?.[0]
+    : String(
+        body.response.split('\n').findIndex((l, i) => l !== rightLines[i]) + 1,
+      );
   return {
     id: answers.length,
     activityId: LESSONS.indexOf(lesson) + 1,
@@ -167,7 +192,7 @@ const write = (url: string, body: {activityId: string; response: string}) => {
     wrongAnswers: wrongInARow(id),
     canSeeAnswer: wrongInARow(id) >= 3,
     explanation: (lesson.explanations as Record<string, string> | undefined)?.[
-      letter ?? ''
+      reason ?? ''
     ],
     progress: {
       accumulatedDiamonds: earns ? 10 : 0,
@@ -186,11 +211,12 @@ beforeEach(() => {
   jest
     .spyOn(api, 'get')
     .mockImplementation((async (url: string) => ({data: read(url)})) as never);
-  jest
-    .spyOn(api, 'post')
-    .mockImplementation((async (url: string, body: never) => ({
-      data: write(url, body),
-    })) as never);
+  jest.spyOn(api, 'post').mockImplementation((async (
+    url: string,
+    body: never,
+  ) => ({
+    data: write(url, body),
+  })) as never);
   jest
     .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
     .mockResolvedValue(true);
@@ -247,7 +273,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
   // A new student: one open lesson and nothing earned.
   expect(words()).toEqual(
     expect.arrayContaining([
-      '0 de 3 lições concluídas',
+      '0 de 4 lições concluídas',
       '0 diamantes',
       'Começar a lição 1',
       'Bloqueada · abre depois da lição 1',
@@ -270,7 +296,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(stack()).toEqual(['Home']);
   expect(words()).toEqual(
     expect.arrayContaining([
-      '1 de 3 lições concluídas',
+      '1 de 4 lições concluídas',
       '0 diamantes',
       'Começar a lição 2',
     ]),
@@ -291,7 +317,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
     ]),
   );
 
-  // Straight to lesson 3, the last one: words to place instead of options.
+  // Straight to lesson 3: words to place instead of options.
   await tap('result-next');
   expect(stack()).toEqual(['Home', 'CodeCompletionExercise']);
   const range = last(
@@ -304,8 +330,29 @@ it('takes a student from the first lesson to the end of the course', async () =>
   await tap('lesson-send');
   await tap('lesson-continue');
   expect(words()).toEqual(
+    expect.arrayContaining(['Lição 3 concluída', 'Ir para a lição 4']),
+  );
+
+  // Lesson 4, the last one: lines to put in order. One move isn't enough,
+  // the agent says why, and two more make it right.
+  await tap('result-next');
+  expect(stack()).toEqual(['Home', 'CodeOrderingExercise']);
+  await tap('lesson-line-2-up');
+  await tap('lesson-send');
+  expect(words()).toEqual(
     expect.arrayContaining([
-      'Lição 3 concluída',
+      'Ainda não está certo.',
+      'As linhas com recuo ficam dentro do while. Elas vêm depois dele.',
+    ]),
+  );
+  await tap('lesson-line-4-up');
+  await tap('lesson-line-3-up');
+  await tap('lesson-send');
+  await tap('lesson-continue');
+  expect(words()).toEqual(
+    expect.arrayContaining([
+      'Lição 4 concluída',
+      '10 diamantes',
       'Seu progresso está salvo. Você concluiu as lições deste curso.',
     ]),
   );
@@ -315,14 +362,14 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(stack()).toEqual(['Home']);
   expect(words()).toEqual(
     expect.arrayContaining([
-      '3 de 3 lições concluídas',
-      '20 diamantes',
+      '4 de 4 lições concluídas',
+      '30 diamantes',
       'Você concluiu as lições deste curso.',
     ]),
   );
   await act(async () => ref.navigate('Account'));
   expect(words()).toEqual(
-    expect.arrayContaining(['3 de 3 lições concluídas', '40 XP', '1 dia']),
+    expect.arrayContaining(['4 de 4 lições concluídas', '60 XP', '1 dia']),
   );
 
   // Lesson 2 again: right, finished before, so it earns nothing.
@@ -334,7 +381,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(words()).toContain(
     'Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
   );
-  expect(diamonds).toBe(20);
+  expect(diamonds).toBe(30);
   await tap('result-back');
 
   // Lesson 1 again, right this time: its answer had been shown.
@@ -348,7 +395,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(words()).toContain(
     'A resposta desta lição já tinha sido mostrada. Por isso ela não dá diamantes nem XP.',
   );
-  expect(diamonds).toBe(20);
+  expect(diamonds).toBe(30);
   await tap('result-back');
 
   // Once more: now the student has finished it themselves.
@@ -356,6 +403,6 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(words()).toContain(
     'Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
   );
-  expect(diamonds).toBe(20);
+  expect(diamonds).toBe(30);
   act(() => tree.unmount());
 });

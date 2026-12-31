@@ -2,7 +2,7 @@
 
 CodeX ships in four MVPs. MVP 1 is a tutor the student can talk to. The next ones add lessons, a study schedule and a store. The issues linked here hold the details and the current status; this page explains what each MVP is for and what it includes.
 
-| MVP | The student can | State on 2026-12-30 |
+| MVP | The student can | State on 2026-12-31 |
 | --- | --- | --- |
 | [MVP 1](#mvp-1-tutor-and-account) | Ask the tutor and manage the account | Built, device checks open |
 | [Launch](#launch) | Install the app from the store | In progress |
@@ -72,7 +72,7 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: code ordering, "Explain first" and the official lessons. The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
+The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: "Explain first" and the official lessons. The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
 
 | Work | Issue |
 | --- | --- |
@@ -97,7 +97,9 @@ The path, changing course, three kinds of lesson, the result and the progress in
 
 **Courses:** a course is a language at a level. "Trocar de curso" lists the four languages of sign-up and three levels, says which have lessons, and makes the chosen course the active one; the API keeps the progress of each. A course with no lessons yet says so and sends the student to the tutor. Which courses have lessons is the API's to say; today only Python has them.
 
-**Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. A code ordering lesson opens a notice until [#128](https://github.com/NortonLiaz88/code-x/issues/128). That notice and a lesson that fails to load show a resting Logi in soft greys above the words.
+**Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. A kind of lesson the app doesn't know, or a lesson whose content it can't show, opens a notice with the way back. That notice and a lesson that fails to load show a resting Logi in soft greys above the words.
+
+**Code ordering** ([#128](https://github.com/NortonLiaz88/code-x/issues/128)): the lines of a program come out of order, each with its number, its indentation and two buttons, up and down; nothing is dragged. A row belongs to its place: on a move two rows trade their code, so the button under the finger stays where it was. The line that moved is marked with a border, a ground and the words "Linha movida", TalkBack hears "Linha movida para a posição 2 de 4." and its focus follows the line. "Voltar à ordem inicial" undoes every move. The app sends the lines as they came, indentation included, in the student's order. When a line doesn't fit beside the buttons (a 320 dp screen, a large font) the buttons of every row go under its code, which wraps instead of being cut. A shown answer puts the lines in the right order and locks them. That lives in `src/modules/Activity/components/LineOrder` and `utils/code-ordering.ts`.
 
 **After a wrong answer** (decided on 2026-12-30) the app says it isn't right yet, shows the lesson's hint when the API sends one, and keeps what the student chose so they can change it and send again. Then:
 
@@ -113,7 +115,7 @@ That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
 
 **What does this code show?** ([#142](https://github.com/NortonLiaz88/code-x/issues/142)) is a multiple choice lesson whose options are small screens with what the program could print. The API marks it with `options_are_output`; it is graded and explained like the others, and the API's tests run each program to check its answer.
 
-**Sounds and vibration in a lesson:** a right answer, a wrong answer, a shown answer and a finished lesson each have their own soft sound and light vibration. Choosing an option or moving a word only vibrates, lightly, because one answer can take many taps. Both follow their switches in Account.
+**Sounds and vibration in a lesson:** a right answer, a wrong answer, a shown answer and a finished lesson each have their own soft sound and light vibration. Choosing an option or moving a word or a line only vibrates, lightly, because one answer can take many taps. Both follow their switches in Account.
 
 **Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress, and every lesson of the beginner course is official.
 

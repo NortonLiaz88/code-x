@@ -79,7 +79,7 @@ export const LessonScreen: React.FC<FrameProps> = ({
   </View>
 );
 
-/** For a kind of lesson the app can't show yet, such as code ordering. */
+/** For a lesson the app can't show: an unknown kind, or a broken shape. */
 export const LessonUnavailable: React.FC<{onBack: () => void}> = ({onBack}) => (
   <Notice
     name="lesson-notice"

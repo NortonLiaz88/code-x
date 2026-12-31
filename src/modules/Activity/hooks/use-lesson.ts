@@ -8,6 +8,7 @@ import {Activity} from '../../../models/course';
 import {useHome} from '../../Home/hooks/use-home';
 import {AnswerResult, Lesson} from '../models/lesson';
 import {fetchLesson, revealAnswer, sendAnswer} from '../service/lesson-service';
+import {areCodeLines} from '../utils/code-ordering';
 import {
   shownAnswerFeedback,
   WrongAnswerFeedback,
@@ -71,18 +72,21 @@ export interface LessonState {
 const announce = (message: string) =>
   AccessibilityInfo.announceForAccessibility(message);
 
-// A lesson this screen can show has the type it expects and options.
+// A lesson this screen can show has the type it expects, and lines to
+// put in order or options to choose from.
 const fits = (lesson: Lesson, type: ActivityType) =>
   (!lesson.template_name || lesson.template_name === type) &&
-  !!lesson.alternatives &&
-  Object.values(lesson.alternatives).some(
-    option => typeof option === 'string' && option.trim(),
-  );
+  (type === ActivityType.code_organization
+    ? areCodeLines(lesson.code_lines)
+    : !!lesson.alternatives &&
+      Object.values(lesson.alternatives).some(
+        option => typeof option === 'string' && option.trim(),
+      ));
 
 /**
  * Loads one lesson and grades the student's answers to it. Used by the
- * multiple choice and the code completion screens, which only differ in
- * how the answer is built.
+ * multiple choice, code completion and code ordering screens, which only
+ * differ in how the answer is built.
  */
 export function useLesson(activity: Activity, type: ActivityType): LessonState {
   const {course, fetchCourses} = useHome();

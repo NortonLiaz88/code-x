@@ -600,6 +600,21 @@ describe('the learning path', () => {
     act(() => tree.unmount());
   });
 
+  it('opens a notice for a kind of lesson the app does not know', async () => {
+    server.course = ok(
+      python(lessons(6, 3, {2: {type: 'trace_the_code' as ActivityType}})),
+    );
+    const tree = await open();
+
+    await press(path(tree), 'path-lesson-2');
+
+    expect(stack().screens).toEqual(['Home', 'LessonUnavailable']);
+    expect(texts(tree.root)).toContain(
+      'Este tipo de lição ainda não está disponível no app.',
+    );
+    act(() => tree.unmount());
+  });
+
   it('starts the current lesson from its button', async () => {
     const tree = await open();
 
