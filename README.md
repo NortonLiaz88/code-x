@@ -54,6 +54,21 @@ yarn test
 
 CI (`.github/workflows/ci.yml`) runs lint and tests, builds the Android beta APK for testers (below) on every pull request and push to `main`, and uploads it as the `codex-android-beta` workflow artifact. iOS is not built in CI for now.
 
+## Reviewing a change
+
+Four Claude Code agents in [`.claude/agents`](.claude/agents) check a change before Vitor does. None of them writes the change it reviews, and none of them commits.
+
+| Agent | What it looks for |
+| --- | --- |
+| `code-reviewer` | Bugs, more than was asked, and the project's own rules |
+| `test-reviewer` | Runs what CI runs, then breaks the code on purpose to see whether a test notices |
+| `business-rules-reviewer` | What the docs, the privacy text and the site promise, against what the app and the API do |
+| `security-reviewer` | Ways to read, change or lose what CodeX protects |
+
+In Claude Code, from this folder: "review the branch `feat/x` with the four agents". They also work on [code-x-node-api](https://github.com/NortonLiaz88/code-x-node-api) and [code-x-ai](https://github.com/NortonLiaz88/code-x-ai) when those are cloned next to this one.
+
+Whoever wrote the change confirms each finding in the code, fixes it, and says in the pull request what was checked. The repositories are public, so a weakness goes to Vitor and never in an issue or a pull request. Only Vitor merges.
+
 ## Bug reports from testers
 
 Ask testers for a screen recording of the bug, then run [tools/bug-frames](tools/bug-frames/README.md) on it to get the key frames and a timeline that flags blank, stuck and frozen screens.

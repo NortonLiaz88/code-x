@@ -1,6 +1,6 @@
 # How CodeX lessons are made
 
-This page says what the lessons are based on, how a lesson becomes official, and the plan to get there. The [course map](python-beginner.md) says what the beginner Python course teaches, and the [review form](ficha-de-revisao.md) (in Portuguese) is what each reviewer fills in.
+This page says what the lessons are based on, how a lesson becomes official, and the plan to get there. The [course map](python-beginner.md) says what the beginner Python course teaches, and the [review form](review-form.md) (in Portuguese) is what each reviewer fills in.
 
 **Where we are on 2026-12-31: CodeX has no official lessons.** Every lesson in the API is a draft written with AI. Its record says what it is based on and which of its mistakes still have no source, and tests run its programs. Vitor, the project's teacher, approved the objectives of units 1 to 3 on 2026-12-31, and their lessons are the first he reviews. The 49 older lessons of the app's `activity.json` were never used here, and were removed: in 18 of them the right answer wasn't among the options.
 
@@ -100,7 +100,7 @@ Each lesson keeps its reasons next to its content, so a test can check them and 
 | 1. Objective | Teacher and team | It is in the course map that a teacher approved |
 | 2. Draft | Team, with AI | It has a full record and follows this page |
 | 3. Checks | Tests | The program prints the answer, or stops with the error the lesson is about. A completed or ordered program runs. Exactly one option is right. Every wrong option has an explanation and a mistake. Nothing is used before it is taught |
-| 4. Review | A teacher of introductory programming who didn't write it | They fill in the [review form](ficha-de-revisao.md), content and clarity. Any "no" sends the lesson back to step 2 |
+| 4. Review | A teacher of introductory programming who didn't write it | They fill in the [review form](review-form.md), content and clarity. Any "no" sends the lesson back to step 2 |
 | 5. Official | The approval of the rule | A test refuses `official` without the teacher's approval for this version, and a source or a teacher's name for every mistake |
 | At any time | Autistic students, and people who know autism in higher education | What they say goes into the record, and a problem they find sends the lesson back to step 2 |
 
