@@ -19,6 +19,7 @@ jest.mock('react-native-responsive-fontsize', () => ({
   RFValue: (value: number) => value,
 }));
 jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual<object>('@react-navigation/native'),
   useNavigation: () => ({navigate: jest.fn(), goBack: jest.fn()}),
   useFocusEffect: (effect: () => void) =>
     jest
