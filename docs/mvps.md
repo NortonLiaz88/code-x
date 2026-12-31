@@ -6,7 +6,7 @@ CodeX ships in four MVPs. MVP 1 is a tutor the student can talk to. The next one
 | --- | --- | --- |
 | [MVP 1](#mvp-1-tutor-and-account) | Ask the tutor and manage the account | Built, device checks open |
 | [Launch](#launch) | Install the app from the store | In progress |
-| [MVP 2](#mvp-2-learning-path) | Follow a path of lessons and see progress | Hidden, needs rework |
+| [MVP 2](#mvp-2-learning-path) | Follow a path of lessons and see progress | Hidden, mostly built |
 | [MVP 3](#mvp-3-study-schedule) | Plan study days and get reminders | Hidden, needs rework |
 | [MVP 4](#mvp-4-store-and-personalization) | Trade diamonds for fonts, wallpapers and sounds | Hidden, mostly to build |
 
@@ -72,7 +72,7 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The screens exist, but no lesson can be answered correctly yet, and the API rewards wrong answers. The API rules come first, since the screens depend on them.
+The path, changing course and three kinds of lesson are built, with the API rules behind them. Still to do: the result and progress screens, the lesson content, code ordering and "Explain first". Nothing here has been checked on a phone yet.
 
 | Work | Issue |
 | --- | --- |
@@ -109,7 +109,7 @@ That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
 
 **Decided:** the rule above for a wrong answer, and study days instead of a streak: the app counts the days the student studied.
 
-**To decide:** which languages ship first.
+**Decided:** only Python has lessons in MVP 2. The other languages can be chosen, say their lessons aren't ready yet, and send the student to the tutor.
 
 ## MVP 3: study schedule
 
@@ -152,4 +152,10 @@ It depends on MVP 2 for the diamond balance ([API #64](https://github.com/Norton
 
 ## Not planned yet
 
-The paper also describes a review section, with different ways to go over the content, and programming news. Neither has a defined scope or issues.
+The paper also describes a review section, with different ways to go over the content, and programming news. Neither has a defined scope.
+
+Ideas that need to mature before they get a milestone:
+
+- [#144](https://github.com/NortonLiaz88/code-x/issues/144): a newsletter to read and save, whose best texts become lessons (the paper's programming news)
+- [#145](https://github.com/NortonLiaz88/code-x/issues/145): free libraries, as reading for students and as sources for the tutor
+- [#146](https://github.com/NortonLiaz88/code-x/issues/146): algorithms and data structures shown step by step, also in augmented and virtual reality. It is the first to plan when the MVPs are done
