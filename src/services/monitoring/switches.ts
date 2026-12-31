@@ -188,7 +188,12 @@ export function loadSwitches(): Promise<void> {
       () => {},
       () => {},
     )
-    .then(notify);
+    // Screens start from "all off": they hear only about what is on.
+    .then(() => {
+      if (SWITCHES.some(isOn)) {
+        notify();
+      }
+    });
   return loaded;
 }
 
@@ -256,7 +261,7 @@ export function useSwitches() {
     let active = true;
     const sync = () => active && setSwitches({...state});
     listeners.add(sync);
-    loadSwitches().then(sync);
+    loadSwitches();
     return () => {
       active = false;
       listeners.delete(sync);

@@ -51,19 +51,19 @@ export async function loadSettings(): Promise<void> {
     return;
   }
   started = true;
-  const remoteConfig = getRemoteConfig();
   try {
+    const remoteConfig = getRemoteConfig();
     await activate(remoteConfig);
     const notice = getValue(remoteConfig, 'notice');
     if (notice.getSource() === 'remote') {
       settings = {notice: plainNotice(notice.asString())};
       listeners.forEach(listener => listener());
     }
+    // Not awaited and not applied: it is for the next start.
+    fetchConfig(remoteConfig).catch(() => {});
   } catch {
     // The values in the code stay.
   }
-  // Not awaited and not applied: it is for the next start.
-  fetchConfig(remoteConfig).catch(() => {});
 }
 
 /** Deletes what was fetched. This run keeps the settings it started with. */

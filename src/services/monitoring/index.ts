@@ -26,10 +26,14 @@ export async function startMonitoring(): Promise<void> {
   if (!hasFirebase()) {
     return;
   }
-  watchUnhandledErrors();
-  await loadSwitches();
-  if (isOn('usageData') || isOn('notifications')) {
-    await loadSettings();
+  try {
+    watchUnhandledErrors();
+    await loadSwitches();
+    if (isOn('usageData') || isOn('notifications')) {
+      await loadSettings();
+    }
+  } catch {
+    // The app starts the same when Firebase doesn't.
   }
 }
 
