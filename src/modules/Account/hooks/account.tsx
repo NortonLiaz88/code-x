@@ -39,6 +39,11 @@ interface AccountContextData {
   loading: boolean;
 
   fetchProfile: () => Promise<void>;
+  /**
+   * Loads the profile again and leaves the form as it is: for coming back
+   * from a screen that changed the account, with something half typed.
+   */
+  refreshProfile: () => Promise<void>;
   /** Saves the form; false when something needs fixing first. */
   handleEditAccount: () => Promise<boolean>;
   /**
@@ -66,10 +71,6 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
       .required(t('validation.required'))
       .min(3, t('validation.usernameMin'))
       .max(32, t('validation.usernameMax')),
-    email: yup
-      .string()
-      .email(t('validation.invalidEmail'))
-      .required(t('validation.required')),
     // The password block is optional: fill it only to change the password.
     newPassword: yup
       .string()
@@ -139,7 +140,6 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
       setProfile(response.data);
       setProfileStatus('ready');
       reset({
-        email: response.data.email,
         username: response.data.username,
         soundEffects: response.data?.userPreference?.soundEffects,
         hapticFeedback: response.data?.userPreference?.vibration,
@@ -168,6 +168,18 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
       setLoading(false);
     }
   }, [reset]);
+
+  // The form is not reset: what the student typed stays. A refresh that
+  // fails leaves the profile there was.
+  const refreshProfile = React.useCallback(async () => {
+    try {
+      const response = await api.get('/profile/me');
+      setProfile(response.data);
+      setProfileStatus('ready');
+    } catch {
+      // Nothing to say: the screen shows what it had.
+    }
+  }, []);
 
   const handleEditAccount = () =>
     new Promise<boolean>(resolve => {
@@ -254,6 +266,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
     <AccountContext.Provider
       value={{
         fetchProfile,
+        refreshProfile,
         handleEditAccount,
         toggleSwitch,
         profile,

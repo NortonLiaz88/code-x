@@ -301,6 +301,42 @@ const ptBR = {
     loadFailed: 'Não foi possível carregar as conversas.',
     empty: 'Você ainda não conversou com o tutor.',
   },
+  // Conta > Configurações > Trocar email: two steps, and a code that the
+  // API sends to the current email.
+  emailChange: {
+    title: 'Trocar email',
+    // Under "Trocar email" in Configurações.
+    current: 'Email atual: {{email}}',
+    stepEmail: 'Passo 1 de 2: novo email',
+    stepCode: 'Passo 2 de 2: código',
+    intro: 'Digite o novo email da sua conta.',
+    whereCodeGoes:
+      'Vamos enviar um código para o seu email atual, {{email}}. Depois, você digita o código aqui.',
+    whereCodeGoesNoEmail:
+      'Vamos enviar um código para o seu email atual. Depois, você digita o código aqui.',
+    newEmail: 'Novo email',
+    sendCode: 'Enviar código',
+    sent: 'Enviamos um código de 6 números para {{sentTo}}.',
+    whatCodeDoes:
+      'Digite o código aqui para trocar o email da conta para {{email}}.',
+    // date-fns format: the hour on the phone's clock.
+    timeFormat: 'HH:mm',
+    validUntil: 'O código vale até {{time}}.',
+    code: 'Código',
+    codeHint: 'Os 6 números que estão no email.',
+    codeFormat: 'O código tem 6 números.',
+    confirm: 'Trocar email',
+    resend: 'Enviar outro código',
+    resent: 'Enviamos outro código',
+    resentHint:
+      'O código anterior não vale mais. O novo código vale até {{time}}.',
+    changeNewEmail: 'Mudar o novo email',
+    noAccess:
+      'Não consegue mais abrir o email atual? Escreva para {{support}}.',
+    changed: 'Email trocado',
+    changedHint:
+      'O email da conta agora é {{email}}. Use esse email para entrar.',
+  },
   account: {
     title: 'Conta',
     editTitle: 'Configurações',

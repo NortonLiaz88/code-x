@@ -68,6 +68,7 @@ const WithAccount: React.FC<{children: React.ReactNode}> = ({children}) => {
         profileStatus: 'idle',
         loading: false,
         fetchProfile: async () => undefined,
+        refreshProfile: async () => undefined,
         handleEditAccount: async () => true,
         toggleSwitch: async () => undefined,
         errors: {},

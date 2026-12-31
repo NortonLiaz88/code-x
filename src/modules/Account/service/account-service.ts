@@ -9,7 +9,6 @@ import {t} from '../../../i18n';
 // API field name -> Account form field name.
 const FORM_FIELDS: Record<string, keyof IEditAccount> = {
   username: 'username',
-  email: 'email',
   currentPassword: 'currentPassword',
   newPassword: 'newPassword',
   soundEffects: 'soundEffects',
@@ -46,14 +45,14 @@ const formError = (err: unknown): Error => {
 };
 
 /**
- * Saves the Account form: name, email and the accessibility switches, and
- * the password only when a new one was typed.
+ * Saves the Account form: name and the accessibility switches, and the
+ * password only when a new one was typed. The email has its own screen
+ * and its own service (email-change-service): it changes with a code.
  */
 export const saveAccount = async (form: IEditAccount): Promise<void> => {
   try {
     await api.patch('/profile/me', {
       username: form.username,
-      email: form.email,
       soundEffects: form.soundEffects,
       vibration: form.hapticFeedback,
       chatAnimation: form.animations,

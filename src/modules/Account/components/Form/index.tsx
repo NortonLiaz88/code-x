@@ -120,17 +120,24 @@ const MonitoringSwitches: React.FC = () => {
 
 /**
  * Configurações: the accessibility switches first, so they are reachable
- * without scrolling and save on tap; then the account details, which save
- * with their own button; then a way to change the password.
+ * without scrolling and save on tap; then the name, which saves with its
+ * own button; then the ways to change the email and the password.
  */
 export const AccountForm: React.FC = () => {
-  const {control, errors, isValid, loading, handleEditAccount, toggleSwitch} =
-    useAccount();
+  const {
+    control,
+    errors,
+    isValid,
+    loading,
+    profile,
+    handleEditAccount,
+    toggleSwitch,
+  } = useAccount();
   const {goBack, navigate} = useNavigation();
   const {showFirstError, place, scrollProps} = useFirstError(control, errors, [
     {name: 'username', label: t('account.username')},
-    {name: 'email', label: t('common.email')},
   ]);
+  const email = profile?.email;
 
   // Stays on the screen when something needs fixing.
   const handleSend = async () => {
@@ -190,26 +197,18 @@ export const AccountForm: React.FC = () => {
               />
             )}
           />
-          <Controller
-            control={control}
-            name={'email'}
-            render={({field: props}) => (
-              <DefaultInput
-                label={t('common.email')}
-                value={props.value}
-                onChangeText={props.onChange}
-                onBlur={props.onBlur}
-                place={place('email')}
-                keyboardType="email-address"
-                isError={!!errors?.email?.message}
-                messageError={errors?.email?.message}
-              />
-            )}
-          />
         </Card>
       </Section>
 
       <ListGroup>
+        {/* The email is not a field: it changes with a code, on its own
+            screen. The row shows the email the account has. */}
+        <ListRow
+          label={t('emailChange.title')}
+          hint={email ? t('emailChange.current', {email}) : undefined}
+          onPress={() => navigate('AccountEmail', {currentEmail: email})}
+          testID="row-change-email"
+        />
         <ListRow
           label={t('account.changePassword')}
           onPress={() => navigate('AccountPassword')}
