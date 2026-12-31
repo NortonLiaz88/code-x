@@ -51,14 +51,12 @@ jest.mock('@react-native-firebase/analytics', () =>
     'resetAnalyticsData',
   ),
 );
-jest.mock('@react-native-firebase/perf', () => mockFunctions('getPerformance'));
 jest.mock('@react-native-firebase/messaging', () =>
   mockFunctions(
     'getMessaging',
     'setAutoInitEnabled',
     'setBackgroundMessageHandler',
     'subscribeToTopic',
-    'unsubscribeFromTopic',
     'deleteToken',
     'onMessage',
   ),

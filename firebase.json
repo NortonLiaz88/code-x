@@ -13,7 +13,6 @@
     "crashlytics_debug_enabled": false,
     "crashlytics_is_error_generation_on_js_crash_enabled": false,
     "crashlytics_javascript_exception_handler_chaining_enabled": true,
-    "perf_auto_collection_enabled": false,
     "messaging_auto_init_enabled": false,
     "messaging_android_notification_channel_id": "codex_news",
     "messaging_android_notification_delivery_metrics_export_enabled": false,

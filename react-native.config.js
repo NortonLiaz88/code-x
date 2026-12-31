@@ -18,7 +18,6 @@ module.exports = {
         'analytics',
         'crashlytics',
         'messaging',
-        'perf',
         'remote-config',
       ].map(name => [
         `@react-native-firebase/${name}`,

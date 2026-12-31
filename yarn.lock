@@ -2892,11 +2892,6 @@
   resolved "https://registry.yarnpkg.com/@react-native-firebase/messaging/-/messaging-27.2.0.tgz#7a2c7cd83a2b03a79ad5f6367e327c5dfb679e79"
   integrity sha512-1ae0sCEiDTPTXMFyQxjQR5DAo9E/gTclkmcUVq//kPcTojf/c+BAGIlsf1ce5TDc5beRnlOwZB7KsFeZbuybbg==
 
-"@react-native-firebase/perf@27.2.0":
-  version "27.2.0"
-  resolved "https://registry.yarnpkg.com/@react-native-firebase/perf/-/perf-27.2.0.tgz#5af10122b4e56cf3de22b7918f75897a9ed7d2dc"
-  integrity sha512-pBtsZUontaE1BL7v//TDC2iIt5q0JtPe0QRn6Cgybii4QGqUZK5iFb7lEC3NNm6fQ/91jthOdGI9pGiiJNiThw==
-
 "@react-native-firebase/remote-config@27.2.0":
   version "27.2.0"
   resolved "https://registry.yarnpkg.com/@react-native-firebase/remote-config/-/remote-config-27.2.0.tgz#1e521a128e551edfc4f6247a86fa7f11fa7c8610"

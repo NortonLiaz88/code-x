@@ -19,7 +19,6 @@
     "@react-native-firebase/app": "27.2.0",
     "@react-native-firebase/crashlytics": "27.2.0",
     "@react-native-firebase/messaging": "27.2.0",
-    "@react-native-firebase/perf": "27.2.0",
     "@react-native-firebase/remote-config": "27.2.0",
     "@react-navigation/bottom-tabs": "^7.24.0",
     "@react-navigation/native": "^7.5.5",

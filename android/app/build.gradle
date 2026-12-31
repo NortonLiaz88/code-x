@@ -8,9 +8,6 @@ apply plugin: "com.facebook.react"
 if (file("google-services.json").exists()) {
     apply plugin: "com.google.gms.google-services"
     apply plugin: "com.google.firebase.crashlytics"
-    // Not "com.google.firebase.firebase-perf": that plugin makes
-    // Performance Monitoring record the address of every request, and the
-    // address of a tutor conversation holds its id.
 }
 
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
