@@ -135,13 +135,13 @@ const ptBR = {
       'Tudo isto fica desligado até você ligar. Vale só neste celular. Ao desligar, o app para de enviar e apaga o que ainda não foi enviado.',
     crashReports: 'Enviar avisos de falha',
     crashReportsHint:
-      'Quando o app falha, envia ao Google Firebase em que parte do código foi e o modelo do celular. Nunca envia seu nome, seu e-mail nem o que você escreveu.',
+      'Quando o app falha, envia ao Google Firebase: em que parte do código foi, a versão do app, o modelo do celular, a versão do Android e um código aleatório desta instalação. Nunca envia seu nome, seu e-mail nem o que você escreveu. Ligar ou desligar vale por completo depois de fechar e abrir o app.',
     usageData: 'Enviar dados de uso',
     usageDataHint:
-      'Envia ao Google Firebase que uma lição foi aberta ou terminada e se o app está lento. Nunca envia suas respostas nem suas conversas.',
+      'Envia ao Google Firebase: que uma lição foi aberta ou terminada, que uma conversa com o tutor começou, a versão do app, o modelo do celular, a versão do Android, o idioma, o país e um código aleatório desta instalação. Nunca envia suas respostas nem suas conversas.',
     notifications: 'Receber avisos do CodeX',
     notificationsHint:
-      'Poucos avisos, sem som e sem vibração, sobre novidades e manutenção do app. Para isso o celular recebe um código do Google Firebase.',
+      'Poucos avisos, sem som e sem vibração, sobre novidades e manutenção do app. Para isso o Google Firebase recebe um código aleatório desta instalação, a versão do app, o idioma e o país.',
     notificationsRefused:
       'O Android não deixou o CodeX mostrar avisos. Para permitir: abra as Configurações do celular, toque em Apps, em CodeX e em Notificações. Depois ligue esta opção de novo.',
     switchFailed: 'Não deu para ligar. A opção continua desligada.',
