@@ -18,12 +18,7 @@ import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
 import {xpText} from '../../../../utils/amounts';
 import {useHome} from '../../../Home/hooks/use-home';
-import {
-  buildPath,
-  diamondsText,
-  lessonRoute,
-  withLessonFinished,
-} from '../../../Home/utils/path';
+import {diamondsText, lessonRoute, pathAfter} from '../../../Home/utils/path';
 import {StatCard, StatRow} from '../../components/StatCard';
 import {
   earnedOf,
@@ -68,12 +63,7 @@ export const ResultPage: React.FC<Props> = ({route, navigation}) => {
   // lesson could be this very one.
   const known = before.number !== null;
   const path = useMemo(
-    () =>
-      buildPath(
-        course && known
-          ? withLessonFinished(course, result.activityId).activities
-          : [],
-      ),
+    () => pathAfter(known ? course : null, result.activityId),
     [course, known, result.activityId],
   );
   const next = path.current;

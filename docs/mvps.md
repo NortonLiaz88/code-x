@@ -69,10 +69,11 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 - A path of lessons in sections by topic, each one done, current or locked
 - A course for each language and level, which the student can change at any time
 - Three kinds of lesson: multiple choice, code completion and code ordering
+- Short explanations to read before the questions
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: "Explain first" and the official lessons. The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
+The path, changing course, three kinds of lesson, the explanations, the result and the progress in Account are built, with the API rules behind them. Still to do: the official lessons. The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
 
 | Work | Issue |
 | --- | --- |
@@ -100,6 +101,8 @@ The path, changing course, three kinds of lesson, the result and the progress in
 **Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. A kind of lesson the app doesn't know, or a lesson whose content it can't show, opens a notice with the way back. That notice and a lesson that fails to load show a resting Logi in soft greys above the words.
 
 **Code ordering** ([#128](https://github.com/NortonLiaz88/code-x/issues/128)): the lines of a program come out of order, each with its number, its indentation and two buttons, up and down; nothing is dragged. A row belongs to its place: on a move two rows trade their code, so the button under the finger stays where it was. The line that moved is marked with a border, a ground and the words "Linha movida", TalkBack hears "Linha movida para a posição 2 de 4." and its focus follows the line. "Voltar à ordem inicial" undoes every move. The app sends the lines as they came, indentation included, in the student's order. When a line doesn't fit beside the buttons (a 320 dp screen, a large font) the buttons of every row go under its code, which wraps instead of being cut. A shown answer puts the lines in the right order and locks them. That lives in `src/modules/Activity/components/LineOrder` and `utils/code-ordering.ts`.
+
+**Explain first** ([#141](https://github.com/NortonLiaz88/code-x/issues/141)): an explanation is a lesson on the path, of the kind "Explicação", with two to four steps and nothing to answer. A step says where it is in words ("Passo 1 de 3", over a thin bar) and has a title, one or two sentences, and sometimes an example of code, what the program shows and the values the code leaves. "Voltar um passo" and "Continuar" move one step at the student's pace; there is no timer and nothing moves by itself. On the last step, "Ir às perguntas" tells the API the explanation was read and puts the lesson after it in its place; after the last lesson of a course the button says "Voltar para as lições". Reading earns no diamonds or XP, so there is no result screen, and it counts as a study day. If the request fails the student stays on the step, reads why and tries again. That lives in `src/modules/Activity/pages/ExplanationPage`.
 
 **After a wrong answer** (decided on 2026-12-30) the app says it isn't right yet, shows the lesson's hint when the API sends one, and keeps what the student chose so they can change it and send again. Then:
 

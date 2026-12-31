@@ -17,6 +17,7 @@ import {t} from '../../../../i18n';
 import theme from '../../../../styles/theme';
 import {translateConcepts} from '../../../../utils/programming';
 import {LessonState} from '../../hooks/use-lesson';
+import {LessonPhase} from '../../hooks/use-lesson-load';
 import {AnswerResult} from '../../models/lesson';
 import {parseLessonCode} from '../../utils/lesson-code';
 import {shownAnswerFeedback} from '../../utils/wrong-answer';
@@ -87,6 +88,34 @@ export const LessonUnavailable: React.FC<{onBack: () => void}> = ({onBack}) => (
     action={{title: t('lesson.backToLessons'), onPress: onBack}}
   />
 );
+
+interface WaitingProps {
+  phase: LessonPhase;
+  reload: () => void;
+  onBack: () => void;
+}
+
+/**
+ * What takes the place of a lesson that isn't on screen: the message
+ * while it loads, or why it can't be shown, with a way to try again or
+ * to go back. Nothing when the lesson is ready.
+ */
+export const LessonWaiting: React.FC<WaitingProps> = ({
+  phase,
+  reload,
+  onBack,
+}) =>
+  phase === 'loading' ? (
+    <Loading />
+  ) : phase === 'loadFailed' ? (
+    <Notice
+      name="lesson-notice"
+      text={t('lesson.loadFailed')}
+      action={{title: t('common.tryAgain'), onPress: reload}}
+    />
+  ) : phase === 'unavailable' ? (
+    <LessonUnavailable onBack={onBack} />
+  ) : null;
 
 interface Props {
   state: LessonState;
@@ -201,17 +230,7 @@ export const LessonFrame: React.FC<Props> = ({
 
   return (
     <LessonScreen onBack={onBack} subtitle={topic}>
-      {phase === 'loading' && <Loading />}
-
-      {phase === 'loadFailed' && (
-        <Notice
-          name="lesson-notice"
-          text={t('lesson.loadFailed')}
-          action={{title: t('common.tryAgain'), onPress: state.reload}}
-        />
-      )}
-
-      {phase === 'unavailable' && <LessonUnavailable onBack={onBack} />}
+      <LessonWaiting phase={phase} reload={state.reload} onBack={onBack} />
 
       {phase === 'ready' && lesson && (
         <>
@@ -287,7 +306,7 @@ export const LessonFrame: React.FC<Props> = ({
           </ScrollView>
 
           {status === 'correct' && result ? (
-            <View style={styles.footer}>
+            <View style={lessonFooter.footer}>
               <DefaultButton
                 type="PRIMARY"
                 title={t('common.continue')}
@@ -298,7 +317,7 @@ export const LessonFrame: React.FC<Props> = ({
           ) : shown ? (
             // Nothing was earned, so there is no result to show: back to
             // the lesson path, where the next lesson is open.
-            <View style={styles.footer}>
+            <View style={lessonFooter.footer}>
               <DefaultButton
                 type="PRIMARY"
                 title={t('common.continue')}
@@ -309,8 +328,8 @@ export const LessonFrame: React.FC<Props> = ({
           ) : (
             <View
               style={[
-                styles.footer,
-                state.canSeeAnswer && sideBySide && styles.footerRow,
+                lessonFooter.footer,
+                state.canSeeAnswer && sideBySide && lessonFooter.row,
               ]}
               testID="lesson-footer">
               <DefaultButton
@@ -321,7 +340,7 @@ export const LessonFrame: React.FC<Props> = ({
                 onPress={() => response !== null && state.send(response)}
                 style={
                   state.canSeeAnswer &&
-                  (sideBySide ? styles.halfButton : styles.stackedButton)
+                  (sideBySide ? lessonFooter.half : lessonFooter.stacked)
                 }
                 testID="lesson-send"
               />
@@ -332,7 +351,7 @@ export const LessonFrame: React.FC<Props> = ({
                   loading={state.revealing}
                   disabled={status === 'sending'}
                   onPress={() => state.reveal(spokenAnswer)}
-                  style={sideBySide ? styles.halfButton : styles.stackedButton}
+                  style={sideBySide ? lessonFooter.half : lessonFooter.stacked}
                   testID="lesson-see-answer"
                 />
               )}
@@ -343,6 +362,33 @@ export const LessonFrame: React.FC<Props> = ({
     </LessonScreen>
   );
 };
+
+/**
+ * The buttons fixed at the bottom of a lesson: `row` puts two side by
+ * side, each on `half` of it; `stacked` is for one under the other.
+ */
+export const lessonFooter = StyleSheet.create({
+  footer: {
+    gap: theme.spacing.m,
+    padding: theme.spacing.l,
+    backgroundColor: theme.colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.line,
+  },
+  row: {
+    flexDirection: 'row',
+  },
+  half: {
+    flex: 1,
+    width: 'auto',
+    minWidth: 0,
+    paddingHorizontal: BUTTON_PADDING,
+  },
+  // When their titles don't fit side by side.
+  stacked: {
+    paddingHorizontal: BUTTON_PADDING,
+  },
+});
 
 const styles = StyleSheet.create({
   screen: {
@@ -377,26 +423,5 @@ const styles = StyleSheet.create({
   instruction: {
     ...theme.type.body,
     color: theme.colors.text,
-  },
-  footer: {
-    gap: theme.spacing.m,
-    padding: theme.spacing.l,
-    backgroundColor: theme.colors.surface,
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.line,
-  },
-  // Two buttons, each on half of the footer.
-  footerRow: {
-    flexDirection: 'row',
-  },
-  halfButton: {
-    flex: 1,
-    width: 'auto',
-    minWidth: 0,
-    paddingHorizontal: BUTTON_PADDING,
-  },
-  // One under the other, when their titles don't fit side by side.
-  stackedButton: {
-    paddingHorizontal: BUTTON_PADDING,
   },
 });

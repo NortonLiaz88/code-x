@@ -1,22 +1,18 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
 import {AccessibilityInfo} from 'react-native';
 
 import {ActivityType} from '../../../enums';
 import {feedback} from '../../../hooks/useFeedback';
 import {t} from '../../../i18n';
 import {Activity} from '../../../models/course';
-import {useHome} from '../../Home/hooks/use-home';
 import {AnswerResult, Lesson} from '../models/lesson';
-import {fetchLesson, revealAnswer, sendAnswer} from '../service/lesson-service';
-import {areCodeLines} from '../utils/code-ordering';
+import {revealAnswer, sendAnswer} from '../service/lesson-service';
+import {LessonPhase, useLessonLoad} from './use-lesson-load';
 import {
   shownAnswerFeedback,
   WrongAnswerFeedback,
   wrongAnswerFeedback,
 } from '../utils/wrong-answer';
-
-/** Where the screen is: loading the lesson, failed, or showing it. */
-export type LessonPhase = 'loading' | 'loadFailed' | 'unavailable' | 'ready';
 
 /**
  * Where the answer is. After `notYet` or `sendFailed` the student edits
@@ -72,32 +68,18 @@ export interface LessonState {
 const announce = (message: string) =>
   AccessibilityInfo.announceForAccessibility(message);
 
-// A lesson this screen can show has the type it expects, and lines to
-// put in order or options to choose from.
-const fits = (lesson: Lesson, type: ActivityType) =>
-  (!lesson.template_name || lesson.template_name === type) &&
-  (type === ActivityType.code_organization
-    ? areCodeLines(lesson.code_lines)
-    : !!lesson.alternatives &&
-      Object.values(lesson.alternatives).some(
-        option => typeof option === 'string' && option.trim(),
-      ));
-
 /**
  * Loads one lesson and grades the student's answers to it. Used by the
  * multiple choice, code completion and code ordering screens, which only
  * differ in how the answer is built.
  */
 export function useLesson(activity: Activity, type: ActivityType): LessonState {
-  const {course, fetchCourses} = useHome();
+  const {phase, lesson, reload, language, mounted} = useLessonLoad(
+    activity,
+    type,
+  );
   const referenceId = activity.referenceId;
-  // Read when needed instead of listed as a dependency: the course loading
-  // late must not load the lesson a second time.
-  const language = useRef(course?.language);
-  language.current = course?.language ?? language.current;
 
-  const [phase, setPhase] = useState<LessonPhase>('loading');
-  const [lesson, setLesson] = useState<Lesson | null>(null);
   const [status, setStatus] = useState<AnswerStatus>('editing');
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [wrong, setWrong] = useState<WrongAnswerFeedback | null>(null);
@@ -105,49 +87,11 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
   const [revealStatus, setRevealStatus] = useState<RevealStatus>('idle');
   const [shownAnswer, setShownAnswer] = useState<string | null>(null);
 
-  const mounted = useRef(true);
-  // Only the latest load may change the screen.
-  const loadId = useRef(0);
   // Set at once, unlike state, so a double tap sends one answer or asks
   // for the right one once, and the two never run together.
   const sending = useRef(false);
   // The second button is announced once, when it first appears.
   const offered = useRef(false);
-
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  const load = useCallback(async () => {
-    const id = ++loadId.current;
-    const current = () => mounted.current && id === loadId.current;
-    setPhase('loading');
-    try {
-      // The path screen loads the course; this covers arriving without it.
-      language.current ??= (await fetchCourses())?.language;
-      if (!language.current) {
-        throw new Error('No active course');
-      }
-      const loaded = await fetchLesson(language.current, referenceId);
-      if (!current()) {
-        return;
-      }
-      setLesson(loaded);
-      setPhase(fits(loaded, type) ? 'ready' : 'unavailable');
-    } catch {
-      if (current()) {
-        setPhase('loadFailed');
-        announce(t('lesson.loadFailed'));
-      }
-    }
-  }, [referenceId, type, fetchCourses]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   const send = useCallback(
     async (response: string) => {
@@ -214,7 +158,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         sending.current = false;
       }
     },
-    [lesson, referenceId, status],
+    [lesson, referenceId, status, language, mounted],
   );
 
   const reveal = useCallback(
@@ -258,7 +202,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         sending.current = false;
       }
     },
-    [lesson, referenceId, status, canSeeAnswer],
+    [lesson, referenceId, status, canSeeAnswer, language, mounted],
   );
 
   const edited = useCallback(() => {
@@ -283,7 +227,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
       status === 'correct' ||
       status === 'shown' ||
       revealStatus === 'asking',
-    reload: load,
+    reload,
     send,
     reveal,
     edited,
