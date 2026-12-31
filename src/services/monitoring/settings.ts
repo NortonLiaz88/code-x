@@ -40,7 +40,9 @@ export const plainNotice = (value: string): string =>
     .trim()
     .slice(0, NOTICE_MAX_LENGTH);
 
-const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+// With its offset: without one, each phone would read its own time zone.
+const ISO_DATE_TIME =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/;
 
 /** The notice to show at `now`: none once its end has passed. */
 export const noticeAt = (current: Settings, now: number): string => {

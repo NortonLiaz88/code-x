@@ -79,17 +79,17 @@ How a lesson ended (right the first time, answer shown) is not sent: the API
 already counts that for every student. Analytics adds its own events (first
 open, session start, app update) and, with every event, the app version, the
 phone model, the Android version, the language of the phone, the country (from
-the IP address) and a random id of this installation. Automatic screen
+the IP address), the time zone and a random id of this installation. Automatic screen
 reporting is off, and so are the advertising id, the Android id and everything
 about ads.
 
 **Receber avisos do CodeX (Cloud Messaging and Remote Config).** A
 registration token that Firebase makes for this installation, so a
-notification can reach the phone. Turning the switch off deletes it.
+notification can reach the phone, with the app version and the Android version. Turning the switch off deletes it.
 
 **Remote Config**, for the notice on Início. A fetch tells Firebase that this
-installation exists: a random id, the app version, the language of the phone
-and the country. So the app fetches only when "Enviar dados de uso" or
+installation exists: a random id, the app version, the Android version, the
+language of the phone, the country and the time zone. So the app fetches only when "Enviar dados de uso" or
 "Receber avisos do CodeX" is on, and both switches say so.
 
 ## Rules
@@ -133,7 +133,7 @@ notice that arrives while the app is open is not shown at all.
   facts, with the day in the text: "O tutor está em manutenção hoje, 12 de
   janeiro, até as 14h." Empty means no line.
 - `notice_until` says when the notice stops being true, as an ISO date and
-  time: `2027-01-12T14:00:00-03:00`. A phone shows what it fetched the last
+  time with its offset (`-03:00` is São Paulo): `2027-01-12T14:00:00-03:00`. A phone shows what it fetched the last
   time it started, which can be days ago; after `notice_until` it shows
   nothing. A notice without it, or with a date the app can't read, is never
   shown.
@@ -158,7 +158,7 @@ A/B tests:
 
 - `src/services/monitoring/` is the only code that imports
   `@react-native-firebase/*` (ESLint enforces it). The rest of the app calls
-  `reportError`, `trackEvent`, `useSettings`, `useSwitches` and `setSwitch`.
+  `reportError`, `trackEvent`, `useNotice`, `useSwitches` and `setSwitch`.
   Each checks first that the build has Firebase and that the switch is on.
 - Firebase is in a build only when `android/app/google-services.json` exists.
   The file is not in the repository. Without it the Gradle plugins are not
@@ -237,7 +237,7 @@ to the project by accident.
    few minutes the first time.
 
 A JavaScript crash shows positions in the Hermes bundle, such as
-`index.android.bundle:1:234567`. To read them, download the
+`Card@1:234567`. To read them, download the
 `...-sourcemap` artifact of **the same workflow run** and ask it:
 
 ```sh

@@ -55,7 +55,7 @@ export const NEWS_TOPIC = 'news';
 
 const POST_NOTIFICATIONS = 'android.permission.POST_NOTIFICATIONS';
 
-/** How long Google's libraries get to answer before the app gives up. */
+/** How long a student waits for Google's libraries before the app gives up. */
 export const ANSWER_TIMEOUT_MS = 20000;
 
 const state: Record<MonitoringSwitch, boolean> = {
@@ -83,8 +83,10 @@ const inTime = <T>(work: Promise<T>): Promise<T> =>
     work.then(resolve, reject).finally(() => clearTimeout(timer));
   });
 
-// What is done to one switch happens in the order it was asked for, so a
-// slow turning off can't undo a turning on that came after it.
+// What is done to one switch happens in the order it was asked for, and
+// each waits for the real end of the one before, so a slow turning off can't
+// undo a turning on that came after it. If Google never answers, the rest
+// is done at the next start.
 const turns: Record<MonitoringSwitch, Promise<unknown>> = {
   crashReports: Promise.resolve(),
   usageData: Promise.resolve(),
@@ -204,10 +206,10 @@ const finishOff = (name: MonitoringSwitch, atStart = false) => {
     if (state[name]) {
       return;
     }
-    await inTime(turnOff[name]());
+    await turnOff[name]();
     if (name !== 'crashReports' && !state.usageData && !state.notifications) {
       // The settings from Firebase need one of these two switches.
-      await inTime(clearSettings());
+      await clearSettings();
     }
     if (name !== 'crashReports' || atStart) {
       await unsave(name);
@@ -239,7 +241,7 @@ export function loadSwitches(): Promise<void> {
         }
         if (saved === 'on') {
           state[name] = true;
-          inTurn(name, () => inTime(turnOn[name](true))).catch(() => {});
+          inTurn(name, () => turnOn[name](true)).catch(() => {});
         } else if (saved === 'off') {
           finishOff(name, true);
         }
@@ -265,6 +267,11 @@ export async function setSwitch(
   name: MonitoringSwitch,
   on: boolean,
 ): Promise<SwitchResult> {
+  // Read before anything else: the session can end while Android is still
+  // asking for the permission.
+  const signedOut = signOuts;
+  let gaveUp = false;
+  const unwanted = () => gaveUp || signedOut !== signOuts;
   await loadSwitches();
   if (!hasFirebase()) {
     return 'failed';
@@ -284,24 +291,33 @@ export async function setSwitch(
       return 'refused';
     }
   }
-  const signedOut = signOuts;
-  try {
-    await save(name, 'off');
-  } catch {
-    // Nowhere to remember it: better not to start.
-    return 'failed';
-  }
-  return inTurn(name, async () => {
+  const work = inTurn<SwitchResult>(name, async () => {
+    if (unwanted()) {
+      return 'failed';
+    }
+    if (state[name]) {
+      // A second tap, while the first was still turning it on.
+      return 'done';
+    }
     try {
-      await inTime(turnOn[name](false));
-      if (signedOut !== signOuts) {
-        throw new Error('Signed out meanwhile');
+      await save(name, 'off');
+    } catch {
+      // Nowhere to remember it: better not to start.
+      return 'failed';
+    }
+    try {
+      await turnOn[name](false);
+      if (!unwanted()) {
+        await save(name, 'on');
       }
-      await save(name, 'on');
+      if (unwanted()) {
+        throw new Error('Not wanted any more');
+      }
     } catch {
       state[name] = false;
       try {
-        await inTime(turnOff[name]());
+        await save(name, 'off');
+        await turnOff[name]();
         if (name !== 'crashReports') {
           await unsave(name);
         }
@@ -313,6 +329,13 @@ export async function setSwitch(
     state[name] = true;
     notify();
     return 'done';
+  });
+  // Only the answer to the student has a limit. The library may still
+  // answer later, and then this turn cleans up after itself before the next
+  // one starts.
+  return inTime(work).catch(() => {
+    gaveUp = true;
+    return 'failed' as const;
   });
 }
 

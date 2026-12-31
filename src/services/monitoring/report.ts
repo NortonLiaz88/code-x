@@ -6,7 +6,7 @@ import ExceptionsManager from 'react-native/Libraries/Core/ExceptionsManager';
 
 import {ConnectionError} from '../../models/connection-error';
 import {hasFirebase} from './firebase';
-import {safeError, safeMessage, scrub} from './sanitize';
+import {safeError, safeMessage, safeName} from './sanitize';
 import {isOn} from './switches';
 
 type Handler = (error: unknown, isFatal?: boolean) => void;
@@ -78,7 +78,7 @@ export function watchUnhandledErrors(): void {
       ...data,
       message:
         safeMessage(data.name, data.originalMessage ?? data.message) ||
-        scrub(String(data.name ?? 'Error')),
+        safeName(data.name),
       originalMessage: null,
       extraData: {},
     }));

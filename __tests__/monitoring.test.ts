@@ -336,10 +336,10 @@ describe('crash reports', () => {
       '',
     ]);
     expect(sent[1].name).toBe('Error');
-    expect(sent[4].name).toBe('[email]');
+    expect(sent[4].name).toBe('Error');
     // The place in the code is still there.
     expect(sent[1].stack).toMatch(/^Error\n\s+at .*monitoring\.test/);
-    expect(sent[4].stack).toMatch(/^\[email\]\n\s+at .*monitoring\.test/);
+    expect(sent[4].stack).toMatch(/^Error\n\s+at .*monitoring\.test/);
     expect(sent[3].stack).toBe('Error');
     const everything = JSON.stringify(
       sent.map(error => [error.name, error.message, error.stack]),
@@ -347,6 +347,19 @@ describe('crash reports', () => {
     expect(everything).not.toMatch(
       /ana|souza|example\.com|typed-1|loop|last line/i,
     );
+  });
+
+  it('sends no name that is not a name from the code', async () => {
+    const {monitoring, mocks} = await boot();
+    await monitoring.setSwitch('crashReports', true);
+    const error = new Error('broken');
+    error.name = 'Ana Souza';
+
+    monitoring.reportError(error, 'test');
+
+    const [, sent] = mocks.crashlytics.recordError.mock.calls[0];
+    expect(sent.name).toBe('Error');
+    expect(sent.stack).not.toContain('Ana');
   });
 
   it('keeps the message of an engine error, scrubbed', async () => {
@@ -807,6 +820,7 @@ describe('settings from Firebase', () => {
     ['it has no end', ''],
     ['its end cannot be read', 'amanhã às 14h'],
     ['its end is not a date and time', '2999'],
+    ['its end does not say the time zone', '2999-01-01T14:00:00'],
   ])('hides a notice when %s', async (_why, until) => {
     await usageOn();
     const {settings} = await boot({notice: 'Manutenção até as 14h.', until});
@@ -931,22 +945,194 @@ describe('a library of Google that never answers', () => {
     expect(config.activate).toHaveBeenCalledTimes(1);
   });
 
-  it('gives up turning on after a while, and cleans up', async () => {
-    const {monitoring, mocks, reactNative} = await boot();
+  /** A call of Google's library that answers when the test says so. */
+  const later = () => {
+    let answer: () => void = () => {};
+    const promise = new Promise<void>(resolve => {
+      answer = resolve;
+    });
+    return {promise, answer};
+  };
+  const allowed = (reactNative: any) =>
     jest
       .spyOn(reactNative.PermissionsAndroid, 'request')
       .mockResolvedValue('granted');
-    mocks.messaging.subscribeToTopic.mockReturnValue(never());
+  /** Turns a switch on and lets the 20 seconds pass, without waiting. */
+  const giveUpOn = async (turning: () => Promise<string>) => {
     const timers = jest.spyOn(globalThis, 'setTimeout');
+    const turned = turning();
+    await settle();
+    const wait = timers.mock.calls.find(([, delay]) => delay === 20000);
+    (wait![0] as () => void)();
+    return turned;
+  };
+
+  it('gives up after a while, and the next start cleans up', async () => {
+    const {monitoring, mocks, reactNative} = await boot();
+    allowed(reactNative);
+    mocks.messaging.subscribeToTopic.mockReturnValue(never());
+
+    expect(
+      await giveUpOn(() => monitoring.setSwitch('notifications', true)),
+    ).toBe('failed');
+
+    const next = await boot();
+    expect(next.mocks.messaging.deleteToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('that answers after the app gave up is turned off after its last step', async () => {
+    const {monitoring, mocks} = await boot();
+    const consent = later();
+    mocks.analytics.setConsent.mockReturnValueOnce(consent.promise);
+
+    expect(await giveUpOn(() => monitoring.setSwitch('usageData', true))).toBe(
+      'failed',
+    );
+    consent.answer();
+    await settle();
+
+    const collection = mocks.analytics.setAnalyticsCollectionEnabled;
+    expect(collection.mock.calls.map(([, on]) => on)).toEqual([true, false]);
+    expect(mocks.analytics.resetAnalyticsData).toHaveBeenCalledTimes(1);
+    monitoring.trackEvent('tutor_conversation_started', {});
+    expect(mocks.analytics.logEvent).not.toHaveBeenCalled();
+    expect(firebaseCalls((await boot()).mocks)).toEqual([]);
+  });
+
+  it('a session that ends while Android asks leaves the switch off', async () => {
+    const {monitoring, mocks, reactNative} = await boot();
+    const question = later();
+    Object.defineProperty(reactNative.Platform, 'OS', {value: 'android'});
+    Object.defineProperty(reactNative.Platform, 'Version', {value: 34});
+    jest
+      .spyOn(reactNative.PermissionsAndroid, 'request')
+      .mockReturnValue(question.promise.then(() => 'granted') as never);
 
     const turning = monitoring.setSwitch('notifications', true);
     await settle();
-    // The clock of the wait, run by hand instead of waiting 20 seconds.
-    const [giveUp, delay] = timers.mock.calls[timers.mock.calls.length - 1];
-    expect(delay).toBe(20000);
-    (giveUp as () => void)();
+    await monitoring.forgetSwitches();
+    question.answer();
 
     expect(await turning).toBe('failed');
-    expect(mocks.messaging.deleteToken).toHaveBeenCalledTimes(1);
+    expect(mocks.messaging.subscribeToTopic).not.toHaveBeenCalled();
+    expect(firebaseCalls((await boot()).mocks)).toEqual([]);
+  });
+
+  it('a session that ends while the choice is saved leaves it off', async () => {
+    const {monitoring, mocks} = await boot();
+    const write = storage.setItem;
+    const saving = jest.spyOn(storage, 'setItem');
+    saving.mockImplementation((async (key: string, value: string) => {
+      await write(key, value);
+      if (value === 'on') {
+        await monitoring.forgetSwitches();
+      }
+    }) as never);
+
+    expect(await monitoring.setSwitch('usageData', true)).toBe('failed');
+    saving.mockRestore();
+
+    expect(mocks.analytics.resetAnalyticsData).toHaveBeenCalledTimes(1);
+    expect(firebaseCalls((await boot()).mocks)).toEqual([]);
+  });
+
+  it('and if that clean-up fails, the next start does it', async () => {
+    const {monitoring, mocks} = await boot();
+    mocks.analytics.resetAnalyticsData.mockRejectedValue(new Error('busy'));
+    const write = storage.setItem;
+    const saving = jest.spyOn(storage, 'setItem');
+    saving.mockImplementation((async (key: string, value: string) => {
+      await write(key, value);
+      if (value === 'on') {
+        await monitoring.forgetSwitches();
+      }
+    }) as never);
+    await monitoring.setSwitch('usageData', true);
+    saving.mockRestore();
+
+    const next = await boot();
+    expect(next.mocks.analytics.resetAnalyticsData).toHaveBeenCalledTimes(1);
+    next.monitoring.trackEvent('tutor_conversation_started', {});
+    expect(next.mocks.analytics.logEvent).not.toHaveBeenCalled();
+  });
+
+  it('on again before off was even saved stays on', async () => {
+    const {monitoring, mocks} = await boot();
+    await monitoring.setSwitch('usageData', true);
+    const write = storage.setItem;
+    const slow = later();
+    const saving = jest.spyOn(storage, 'setItem');
+    saving.mockImplementationOnce((async (key: string, value: string) => {
+      await write(key, value);
+      await slow.promise;
+    }) as never);
+
+    const off = monitoring.setSwitch('usageData', false);
+    await settle();
+    expect(await monitoring.setSwitch('usageData', true)).toBe('done');
+    slow.answer();
+    await off;
+    await settle();
+
+    expect(mocks.analytics.resetAnalyticsData).not.toHaveBeenCalled();
+    monitoring.trackEvent('tutor_conversation_started', {});
+    expect(mocks.analytics.logEvent).toHaveBeenCalledTimes(1);
+  });
+
+  it('off and on again, closed while turning on: the next start cleans up', async () => {
+    const {monitoring, mocks} = await boot();
+    await monitoring.setSwitch('usageData', true);
+    const reset = later();
+    mocks.analytics.resetAnalyticsData.mockReturnValueOnce(reset.promise);
+    await monitoring.setSwitch('usageData', false);
+    await settle();
+    mocks.analytics.setConsent.mockReturnValue(never());
+    monitoring.setSwitch('usageData', true);
+    reset.answer();
+    await settle();
+
+    const next = await boot();
+    expect(next.mocks.analytics.resetAnalyticsData).toHaveBeenCalledTimes(1);
+  });
+
+  it('a slow turning off never undoes a later turning on', async () => {
+    const {monitoring, mocks, reactNative} = await boot();
+    allowed(reactNative);
+    await monitoring.setSwitch('notifications', true);
+    const calls: string[] = [];
+    const deleting = later();
+    mocks.messaging.deleteToken.mockImplementationOnce(() =>
+      deleting.promise.then(() => {
+        calls.push('deleted');
+      }),
+    );
+    mocks.messaging.subscribeToTopic.mockImplementationOnce(async () => {
+      calls.push('subscribed');
+    });
+    await monitoring.setSwitch('notifications', false);
+    await settle();
+
+    const turning = monitoring.setSwitch('notifications', true);
+    await settle();
+    deleting.answer();
+
+    expect(await turning).toBe('done');
+    expect(calls).toEqual(['deleted', 'subscribed']);
+  });
+
+  it('a second tap while it turns on changes nothing', async () => {
+    const {monitoring, mocks} = await boot();
+
+    expect(
+      await Promise.all([
+        monitoring.setSwitch('usageData', true),
+        monitoring.setSwitch('usageData', true),
+      ]),
+    ).toEqual(['done', 'done']);
+
+    expect(
+      mocks.analytics.setAnalyticsCollectionEnabled.mock.calls,
+    ).toHaveLength(1);
+    expect(mocks.analytics.resetAnalyticsData).not.toHaveBeenCalled();
   });
 });

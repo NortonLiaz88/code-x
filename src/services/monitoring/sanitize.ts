@@ -39,6 +39,10 @@ export const safeMessage = (
 ): string =>
   name && ENGINE_ERRORS.includes(name) ? scrub(String(message ?? '')) : '';
 
+/** The name of an error, when it looks like a name from the code. */
+export const safeName = (name: unknown): string =>
+  typeof name === 'string' && /^[A-Za-z]\w{0,59}$/.test(name) ? name : 'Error';
+
 const AT = /^\s+at\s/;
 
 /**
@@ -75,7 +79,7 @@ export const safeError = (error: unknown): Error => {
     message = `HTTP ${Number(error.response?.status) || 'no answer'}`;
     lines = frames(error);
   } else if (error instanceof Error) {
-    name = scrub(String(error.name)).slice(0, 60);
+    name = safeName(error.name);
     message = safeMessage(error.name, error.message);
     lines = frames(error);
   } else {
