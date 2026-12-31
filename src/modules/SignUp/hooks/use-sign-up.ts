@@ -91,16 +91,18 @@ export function useSignUp() {
     setSending(false);
   };
 
+  /** False when something needs fixing; the first such field gets the cursor. */
   const next = async () => {
-    const valid = await form.trigger(STEPS[step].fields);
+    const valid = await form.trigger(STEPS[step].fields, {shouldFocus: true});
     if (!valid) {
-      return;
+      return false;
     }
     if (isLast) {
       await submit();
     } else {
       setStep(step + 1);
     }
+    return true;
   };
 
   /** False on the first step, so the screen can leave sign-up. */

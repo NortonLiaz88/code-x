@@ -2,14 +2,10 @@ import {RFValue} from 'react-native-responsive-fontsize';
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
 
-export const Wrapper = styled.KeyboardAvoidingView`
+export const Wrapper = styled.View`
   flex: 1;
   background-color: ${theme.colors.surface};
   padding-bottom: 28px;
-`;
-
-export const Content = styled.ScrollView`
-  flex: 1;
 `;
 
 // Each field keeps its own bottom margin, so no extra gap here.
@@ -46,10 +42,16 @@ export const Consent = styled.View`
   margin-left: -16px;
 `;
 
-export const ConsentLink = styled.Text`
+// 48 dp to touch. The words stay under the checkbox's; the rest of the
+// target is below them, clear of the checkbox.
+export const ConsentLink = styled.TouchableOpacity`
+  min-height: 48px;
+  padding: 0 16px 0 72px;
+`;
+
+export const ConsentLinkText = styled.Text`
   font-family: ${theme.fonts.bold};
   font-size: ${RFValue(14)}px;
   color: ${theme.colors.primary};
   text-decoration-line: underline;
-  padding: 0 16px 0 72px;
 `;

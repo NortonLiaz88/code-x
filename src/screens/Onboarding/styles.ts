@@ -1,14 +1,22 @@
 import styled from 'styled-components/native';
 import theme from '../../styles/theme';
 
-export const Wrapper = styled.View`
+// Scrolls when the font is large; otherwise it fills the screen.
+export const Wrapper = styled.ScrollView.attrs({
+  contentContainerStyle: {
+    flexGrow: 1,
+    paddingTop: 56,
+    paddingHorizontal: 24,
+    paddingBottom: 28,
+  },
+})`
   flex: 1;
   background-color: ${theme.colors.surface};
-  padding: 56px 24px 28px;
 `;
 
 export const Middle = styled.View`
-  flex: 1;
+  flex-grow: 1;
+  padding: 16px 0;
   align-items: center;
   justify-content: center;
   gap: 16px;
@@ -37,14 +45,6 @@ export const LogoImageWrapper = styled.View`
   background-color: #f1f8f2;
 `;
 
-export const Title = styled.Text`
-  margin-top: 8px;
-  font-family: ${theme.fonts.extraBold};
-  font-size: 40px;
-  line-height: 46px;
-  color: ${theme.colors.ink};
-`;
-
 export const SubTitle = styled.Text`
   max-width: 300px;
   font-family: ${theme.fonts.regular};
@@ -59,7 +59,7 @@ export const ButtonWrapper = styled.View`
 `;
 
 export const TestLogin = styled.TouchableOpacity.attrs({activeOpacity: 0.7})`
-  min-height: 44px;
+  min-height: 48px;
   flex-direction: row;
   align-items: center;
   justify-content: center;

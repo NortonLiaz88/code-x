@@ -8,25 +8,10 @@ export const Container = styled.View`
   padding: 16px 0;
 `;
 
-export const Title = styled.Text`
-  color: #212121;
-  font-family: ${theme.fonts.bold};
-  font-size: ${RFValue(26)}px;
-  padding: 16px 24px 8px;
-`;
-
 export const Body = styled.ScrollView.attrs({
   contentContainerStyle: {paddingHorizontal: 24, paddingBottom: 24},
 })`
   flex: 1;
-`;
-
-export const Heading = styled.Text`
-  color: #212121;
-  font-family: ${theme.fonts.bold};
-  font-size: ${RFValue(18)}px;
-  margin-top: 16px;
-  margin-bottom: 4px;
 `;
 
 export const Paragraph = styled.Text`
