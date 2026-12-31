@@ -1,12 +1,20 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {AccessibilityInfo, Text} from 'react-native';
+import {
+  AccessibilityInfo,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   createNavigationContainerRef,
   NavigationContainer,
 } from '@react-navigation/native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {AxiosError} from 'axios';
 import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 import {ScreenStackItem} from 'react-native-screens';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
@@ -22,12 +30,17 @@ jest.mock('react-native-vector-icons/MaterialCommunityIcons', () => ({
 }));
 jest.mock('react-native-uuid', () => ({v4: () => 'id'}));
 jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
-  useAuthProvider: () => ({signInWith: async () => true}),
+  useAuthProvider: () => ({signInWith: async () => true, logout: () => {}}),
 }));
+jest.mock('react-native-responsive-screen', () => ({}));
+// Conta with the course and the progress, as in MVP 2.
+jest.mock('../src/config/sections', () => ({isSectionEnabled: () => true}));
 
 import {AppHeader} from '../src/components/AppHeader';
 import DefaultButton from '../src/components/DefaultButton';
 import DefaultInput from '../src/components/DefaultInput';
+import {HomeProvider} from '../src/modules/Home/hooks/use-home';
+import {HomeStackScreen} from '../src/routes/home.stack.routes';
 import {readTitleOnOpen, useReadWhenReady} from '../src/hooks/useScreenTitle';
 import {Message, MessageStatus, MessageType} from '../src/models/message';
 import {spokenMarkdown} from '../src/modules/Chat/components/RichText/spoken';
@@ -35,7 +48,11 @@ import {TextMessageComponent} from '../src/modules/Chat/components/TextMessage';
 import {ChatContext} from '../src/modules/Chat/hooks/useMessage';
 import {useSpokenMessages} from '../src/modules/Chat/hooks/useSpokenMessages';
 import Chat from '../src/screens/Chat';
+import {Account} from '../src/screens/Account';
+import {AccountPassword} from '../src/screens/AccountPassword';
+import {ChatHistory} from '../src/screens/ChatHistory';
 import ForgotPassword from '../src/screens/ForgotPassword';
+import ResetPassword from '../src/screens/ResetPassword';
 import SignUp from '../src/screens/SignUp';
 import api from '../src/services/api';
 
@@ -155,77 +172,454 @@ describe('the title of a screen', () => {
   });
 });
 
+describe('the screens of the app', () => {
+  const Tab = createBottomTabNavigator();
+  const ref = createNavigationContainerRef<any>();
+
+  const COURSE = {
+    id: 1,
+    language: 'Python',
+    level: 'beginner',
+    activities: [
+      {
+        id: 7,
+        referenceId: 'sum',
+        type: 'multiple_choice',
+        finished: false,
+        enabled: true,
+      },
+    ],
+  };
+  const LESSON = {
+    template_name: 'multiple_choice',
+    question: 'O que este código mostra?',
+    alternatives: {a: '5', b: '6'},
+  };
+  const PROFILE = {
+    username: 'maria',
+    progress: {accumulatedDiamonds: 0, accumulatedExpirience: 0},
+  };
+  const CONVERSATION = {
+    referenceId: 'c1',
+    topic: '',
+    preview: 'O que é um laço?',
+    createdAt: '2026-01-02T10:00:00.000Z',
+    lastMessageAt: '2026-01-02T10:00:00.000Z',
+  };
+
+  let server: Record<string, () => Promise<unknown>>;
+  const ok = (data: unknown) => async () => ({data});
+  const down = async () => {
+    throw new Error('down');
+  };
+  beforeEach(() => {
+    server = {
+      '/courses/active': ok(COURSE),
+      '/profile/me': ok(PROFILE),
+      '/activities/python/sum': ok(LESSON),
+      '/chat/sessions': ok([CONVERSATION]),
+    };
+    jest
+      .spyOn(api, 'get')
+      .mockImplementation(((url: string) => server[url]!()) as never);
+  });
+
+  const open = () =>
+    render(
+      <HomeProvider>
+        <ChatContext.Provider value={{} as never}>
+          <NavigationContainer ref={ref}>
+            <Tab.Navigator>
+              <Tab.Screen name="HomeStack" component={HomeStackScreen} />
+              <Tab.Screen name="History" component={ChatHistory} />
+              <Tab.Screen name="Account" component={Account} />
+            </Tab.Navigator>
+          </NavigationContainer>
+        </ChatContext.Provider>
+      </HomeProvider>,
+    );
+  const go = (tab: string) => act(async () => ref.navigate(tab));
+  const isOnScreen = (tree: Tree, words: string) =>
+    tree.root.findAllByType(Text).some(({props}) => props.children === words);
+  const appear = (tree: Tree) =>
+    act(async () => {
+      const stack = tree.root.findAllByType(ScreenStackItem);
+      (stack[stack.length - 1]!.props as {onAppear: () => void}).onAppear();
+    });
+  const tap = (tree: Tree, testID: string) =>
+    act(async () => {
+      const [button] = tree.root.findAll(
+        node => node.props.testID === testID && !!node.props.onPress,
+      );
+      await button!.props.onPress();
+    });
+
+  it('sends the focus to a question that loads after its screen opened', async () => {
+    const tree = await open();
+    await appear(tree);
+    let arrive!: (value: unknown) => void;
+    server['/activities/python/sum'] = () =>
+      new Promise(resolve => {
+        arrive = resolve;
+      });
+    await tap(tree, 'path-start');
+    await appear(tree);
+    expect(focused).toEqual(['focus Lição']);
+    await act(async () => arrive({data: LESSON}));
+    expect(focused).toEqual(['focus Lição', 'focus O que este código mostra?']);
+    act(() => tree.unmount());
+  });
+
+  it('leaves it on a question that was there first, and then on the result', async () => {
+    const tree = await open();
+    await appear(tree);
+    await tap(tree, 'path-start');
+    // The lesson came before the screen was in place.
+    await appear(tree);
+    expect(focused).toEqual(['focus O que este código mostra?']);
+
+    jest.spyOn(api, 'post').mockResolvedValue({
+      data: {activityId: 7, correct: true, progress: null},
+    });
+    await tap(tree, 'lesson-option-b');
+    await tap(tree, 'lesson-send');
+    focused = [];
+    said = [];
+    await tap(tree, 'lesson-continue');
+    await appear(tree);
+    expect(focused).toEqual(['focus Lição 1 concluída']);
+    // The title says that part: the rest is said once.
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/^Sua resposta está certa\./);
+    act(() => tree.unmount());
+  });
+
+  it('is quiet about a screen that another tab covers', async () => {
+    const tree = await open();
+    expect(said).toEqual(['0 de 1 lição concluída']);
+    said = [];
+
+    server['/courses/active'] = down;
+    server['/profile/me'] = down;
+    await go('Account');
+    // The path failed to refresh as well, under it.
+    expect(said).toEqual(['Não foi possível carregar o progresso.']);
+    said = [];
+
+    // Conta's answer comes when the student is already back at the path.
+    let fail!: (error: Error) => void;
+    await go('History');
+    server['/profile/me'] = () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      });
+    await go('Account');
+    const failAccount = fail;
+    await go('HomeStack');
+    said = [];
+    await act(async () => failAccount(new Error('down')));
+    expect(said).toEqual([]);
+    act(() => tree.unmount());
+  });
+
+  it('says on each tab that its course did not load', async () => {
+    server['/courses/active'] = down;
+    const tree = await open();
+    expect(said).toEqual(['Não foi possível carregar a trilha.']);
+    said = [];
+    await go('Account');
+    expect(said).toEqual(['Não foi possível carregar o curso.']);
+    act(() => tree.unmount());
+  });
+
+  it('keeps the conversations on the screen while it loads them again', async () => {
+    const tree = await open();
+    await go('History');
+    expect(isOnScreen(tree, 'O que é um laço?')).toBe(true);
+    focused = [];
+    said = [];
+
+    // Slow, and then down: the list stays, and the focus where it was.
+    await go('Account');
+    let fail!: (error: Error) => void;
+    server['/chat/sessions'] = () =>
+      new Promise((_, reject) => {
+        fail = reject;
+      });
+    said = [];
+    await go('History');
+    expect(isOnScreen(tree, 'O que é um laço?')).toBe(true);
+    expect(isOnScreen(tree, 'Carregando conversas…')).toBe(false);
+    await act(async () => fail(new Error('down')));
+    expect(isOnScreen(tree, 'O que é um laço?')).toBe(true);
+
+    await go('Account');
+    server['/chat/sessions'] = ok([
+      {...CONVERSATION, preview: 'O que é uma lista?'},
+    ]);
+    said = [];
+    await go('History');
+    expect(isOnScreen(tree, 'O que é uma lista?')).toBe(true);
+    expect(focused).toEqual([]);
+    expect(said).toEqual([]);
+    act(() => tree.unmount());
+  });
+});
+
 describe('a form', () => {
   it('says once that a pressed button is working', async () => {
     const button = (loading: boolean) => (
-      <DefaultButton title="Entrar" type="PRIMARY" loading={loading} />
+      <DefaultButton
+        title="Entrar"
+        type="PRIMARY"
+        loading={loading}
+        onPress={() => {}}
+      />
     );
     const tree = await render(button(false));
+    await act(async () =>
+      tree.root.findByType(TouchableOpacity).props.onPress(),
+    );
     await act(async () => tree.update(button(true)));
     await act(async () => tree.update(button(true)));
     await act(async () => tree.update(button(false)));
     expect(said).toEqual(['Carregando']);
+
+    // Its screen refreshes: the student pressed nothing.
+    await act(async () => tree.update(button(true)));
+    expect(said).toEqual(['Carregando']);
     act(() => tree.unmount());
+
+    // Nor when it opens already loading.
+    const opened = await render(button(true));
+    expect(said).toEqual(['Carregando']);
+    act(() => opened.unmount());
   });
 
-  it('says an error with the name of its field, in a region that was there', async () => {
-    const field = (error?: string) => (
+  it('says an error when the field is left, not on each letter', async () => {
+    const field = (error?: string, quiet?: boolean) => (
       <DefaultInput
         label="Email"
         value=""
         isError={!!error}
         messageError={error}
+        quiet={quiet}
       />
     );
+    const leave = (tree: Tree) =>
+      act(async () => tree.root.findByType(TextInput).props.onBlur({}));
+
     const tree = await render(field());
-    const regions = () =>
-      tree.root.findAll(
-        node =>
-          (node.type as unknown) === 'View' &&
-          node.props.accessibilityLiveRegion === 'polite',
-      );
-    expect(regions()).toHaveLength(1);
     await act(async () => tree.update(field('Email inválido.')));
-    expect(regions()).toHaveLength(1);
+    await act(async () => tree.update(field('Esse campo é obrigatório.')));
+    await act(async () => tree.update(field('Email inválido.')));
+    expect(said).toEqual([]);
+    await leave(tree);
+    expect(said).toEqual(['Email: Email inválido.']);
+    // Back in the field, the next letters are silent too.
+    await act(async () => tree.update(field('Esse campo é obrigatório.')));
+    expect(said).toHaveLength(1);
+    // Nothing else says it by itself: no live region.
     expect(
-      regions()[0]!.findByProps({children: 'Email inválido.', isError: true})
-        .props.accessibilityLabel,
-    ).toBe('Email: Email inválido.');
+      tree.root.findAll(node => node.props.accessibilityLiveRegion),
+    ).toEqual([]);
+
+    // On Login the toast says why, and the field stays quiet.
+    await act(async () => tree.update(field('Email inválido.', true)));
+    await leave(tree);
+    expect(said).toHaveLength(1);
     act(() => tree.unmount());
   });
 
-  const inScreen = (component: React.ComponentType<any>) => {
+  const inScreen = (component: React.ComponentType<any>, params?: object) => {
     const Stack = createNativeStackNavigator();
     return (
       <NavigationContainer>
         <Stack.Navigator>
-          <Stack.Screen name="Screen" component={component} />
+          <Stack.Screen
+            name="Screen"
+            component={component}
+            initialParams={params as never}
+          />
         </Stack.Navigator>
       </NavigationContainer>
     );
   };
 
-  it('says each sign-up step and sends the focus to its question', async () => {
+  const inputs = (tree: Tree) => tree.root.findAllByType(TextInput);
+  const type = (tree: Tree, index: number, text: string) =>
+    act(async () => inputs(tree)[index]!.props.onChangeText(text));
+
+  // The mocked ScrollView and its calls, with every field 500 dp down.
+  const scrollOf = (tree: Tree) => {
+    const view = tree.root.findByType(ScrollView);
+    const {scrollTo, getInnerViewRef} = view.instance as Record<
+      string,
+      jest.Mock<any>
+    >;
+    scrollTo!.mockClear();
+    getInnerViewRef!.mockReturnValue({});
+    const measured: string[] = [];
+    (
+      View as unknown as {prototype: {measureLayout: jest.Mock<any>}}
+    ).prototype.measureLayout.mockImplementation(function (
+      this: {props: {children: any}},
+      _content: unknown,
+      done: (x: number, y: number) => void,
+    ) {
+      const [label] = [this.props.children].flat();
+      measured.push(label?.props?.children ?? 'the end of the step');
+      done(0, 500);
+    });
+    return {
+      measured,
+      to: scrollTo!,
+      drawsMore: () =>
+        act(async () => view.props.onContentSizeChange(360, 900)),
+      drag: () => act(async () => view.props.onScrollBeginDrag({})),
+    };
+  };
+  const IN_VIEW = {y: 488, animated: false};
+
+  const focusOf = (tree: Tree) =>
+    inputs(tree).map(
+      input => (input.instance as {focus: jest.Mock<any>}).focus,
+    );
+
+  it.each([
+    ['sign-up', SignUp, 'Continuar', 'Nome de usuário'],
+    ['forgot password', ForgotPassword, 'Enviar link', 'Email'],
+    ['new password', ResetPassword, 'Salvar nova senha', 'Nova senha'],
+  ])(
+    'brings the first wrong field of %s into view, says it once and opens no keyboard',
+    async (_, component, send, label) => {
+      jest.spyOn(api, 'get').mockRejectedValue(new Error('down'));
+      const tree = await render(inScreen(component, {token: 't'}));
+      const scroll = scrollOf(tree);
+      focusOf(tree).forEach(focus => focus.mockClear());
+
+      await press(tree, send);
+      expect(said).toHaveLength(1);
+      expect(said[0]).toMatch(new RegExp(`^${label}: `));
+      expect(scroll.measured).toEqual([label]);
+      expect(scroll.to.mock.calls).toEqual([[IN_VIEW]]);
+      focusOf(tree).forEach(focus => expect(focus).not.toHaveBeenCalled());
+      act(() => tree.unmount());
+    },
+  );
+
+  const openSignUp = async () => {
     jest.spyOn(api, 'get').mockRejectedValue(new Error('down'));
     const tree = await render(inScreen(SignUp));
-    const fields = () =>
-      tree.root.findAll(node => (node.type as unknown) === 'TextInput');
-    // Something is missing: the step stays, and nothing is said of it.
-    await press(tree, 'Continuar');
-    expect(said).toEqual([]);
-
     const values = ['maria', 'maria@example.com', '', 'segredo1'];
     for (let index = 0; index < values.length; index++) {
-      await act(async () =>
-        fields()[index]!.props.onChangeText?.(values[index]),
-      );
+      await type(tree, index, values[index]!);
     }
-    await press(tree, 'Li e aceito a política de privacidade');
+    return tree;
+  };
+
+  it('keeps the missing consent in view, until the student types or scrolls', async () => {
+    const tree = await openSignUp();
+    const scroll = scrollOf(tree);
+
+    // Its error is drawn a moment later, a line under the consent.
     await press(tree, 'Continuar');
+    await scroll.drawsMore();
+    expect(said).toEqual([
+      'Para criar a conta, aceite a política de privacidade.',
+    ]);
+    expect(scroll.to.mock.calls).toEqual([[IN_VIEW], [IN_VIEW]]);
+    // Only for that line: what changes later is not its business.
+    await scroll.drawsMore();
+    expect(scroll.to).toHaveBeenCalledTimes(2);
+
+    // Asked again with the error already there, so nothing new is drawn.
+    await press(tree, 'Continuar');
+    expect(scroll.to).toHaveBeenCalledTimes(3);
+    await type(tree, 0, 'maria.eduarda');
+    await scroll.drawsMore();
+    expect(scroll.to).toHaveBeenCalledTimes(3);
+
+    await press(tree, 'Continuar');
+    expect(scroll.to).toHaveBeenCalledTimes(4);
+    await scroll.drag();
+    await scroll.drawsMore();
+    expect(scroll.to).toHaveBeenCalledTimes(4);
+    act(() => tree.unmount());
+  });
+
+  it('starts each sign-up step at its top, with the focus on its question', async () => {
+    const tree = await openSignUp();
+    await press(tree, 'Li e aceito a política de privacidade');
+    const scroll = scrollOf(tree);
+    await press(tree, 'Continuar');
+    expect(scroll.to.mock.calls).toEqual([[{y: 0, animated: false}]]);
     expect(said).toEqual(['Passo 2 de 5']);
     expect(focused).toEqual([
       'focus Qual linguagem de programação você quer aprender?',
     ]);
+
+    // A question without an answer: its error is under the options.
+    await press(tree, 'Continuar');
+    expect(said).toEqual(['Passo 2 de 5', 'Escolha uma opção.']);
+    expect(scroll.to).toHaveBeenLastCalledWith(IN_VIEW);
+    act(() => tree.unmount());
+  });
+
+  it('says a sign-up error as the field is left, checked by leaving it', async () => {
+    jest.spyOn(api, 'get').mockRejectedValue(new Error('down'));
+    const tree = await render(inScreen(SignUp));
+    await type(tree, 1, 'maria');
+    expect(said).toEqual([]);
+    await act(async () => inputs(tree)[1]!.props.onBlur({}));
+    expect(said).toEqual(['Email: Email inválido.']);
+    // Correcting it, letter by letter, is silent.
+    await type(tree, 1, 'maria@');
+    await type(tree, 1, 'maria@example.com');
+    expect(said).toHaveLength(1);
+    act(() => tree.unmount());
+  });
+
+  it('says what the API refused in Conta, and nothing when a toast does', async () => {
+    jest.spyOn(api, 'get').mockResolvedValue({
+      data: {username: 'maria', email: 'maria@example.com'},
+    });
+    const refusal = new AxiosError('', '400', undefined, undefined, {
+      status: 400,
+      data: {
+        fields: [
+          {field: 'currentPassword', message: 'A senha atual não confere.'},
+        ],
+      },
+    } as never);
+    const patch = jest.spyOn(api, 'patch').mockImplementation((async (
+      url: string,
+    ) => {
+      if (url === '/profile/me/password') {
+        throw refusal;
+      }
+      return {data: {}};
+    }) as never);
+    const tree = await render(inScreen(AccountPassword));
+    const scroll = scrollOf(tree);
+    for (const [index, text] of [
+      'velha123',
+      'nova1234',
+      'nova1234',
+    ].entries()) {
+      await type(tree, index, text);
+    }
+    await press(tree, 'Salvar nova senha');
+    // Once: not as the field's hint too, since the cursor doesn't go there.
+    expect(said).toEqual(['Senha atual: A senha atual não confere.']);
+    expect(scroll.measured).toEqual(['Senha atual']);
+    focusOf(tree).forEach(focus => expect(focus).not.toHaveBeenCalled());
+
+    // No connection: the toast's words, not the form's.
+    await type(tree, 0, 'velha1234');
+    patch.mockRejectedValue(new AxiosError('down', AxiosError.ERR_NETWORK));
+    await press(tree, 'Salvar nova senha');
+    expect(said).toHaveLength(1);
     act(() => tree.unmount());
   });
 
@@ -378,6 +772,18 @@ describe('the conversation with the tutor', () => {
         'Veja:\n\n```python\nfor i in range(3):\n```\n- `i` começa em 0',
       ),
     ).toBe('Veja: Bloco de código. i começa em 0');
+  });
+
+  it.each([
+    ['`2 ** 3` vale 8', '2 ** 3 vale 8'],
+    ['O `__init__` cria o objeto', 'O __init__ cria o objeto'],
+    ['**Use `2 ** 3`**, não `2 * 3`', 'Use 2 ** 3, não 2 * 3'],
+    ['Um __laço__ e uma **lista**', 'Um laço e uma lista'],
+    ['Fora do código, 2 ** 3 ** 2 fica', 'Fora do código, 2 ** 3 ** 2 fica'],
+    ['O nome a__b__c fica', 'O nome a__b__c fica'],
+    ['``um ` dentro`` do código', 'um ` dentro do código'],
+  ])('says %s as the student sees it', (markdown, spoken) => {
+    expect(spokenMarkdown(markdown)).toBe(spoken);
   });
 
   it('says who wrote a message, which the side shows on screen', async () => {
