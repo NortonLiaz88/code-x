@@ -60,7 +60,7 @@ CodeX is made for autistic university students, so it stays calm and predictable
 | Hosted model for the tutor | [Tutor #14](https://github.com/NortonLiaz88/code-x-ai/issues/14) |
 | Android 17 (API 37), before August 2027 | [#124](https://github.com/NortonLiaz88/code-x/issues/124) |
 
-Launch needs only MVP 1. It doesn't wait for the later MVPs.
+**Decided on 2026-12-31:** the first store version has MVP 1 and MVP 2, because the lessons give the app its structure. It doesn't wait for MVP 3 or 4. The lessons come from the API, so new units reach students without a new version in the store.
 
 ## MVP 2: learning path
 
@@ -115,7 +115,7 @@ That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
 
 **Sounds and vibration in a lesson:** a right answer, a wrong answer, a shown answer and a finished lesson each have their own soft sound and light vibration. Choosing an option or moving a word only vibrates, lightly, because one answer can take many taps. Both follow their switches in Account.
 
-**Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress, and every lesson of the beginner course is official.
+**Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress, and the first three units of the beginner course are official.
 
 **Decided:** the rule above for a wrong answer, and study days instead of a streak: the app counts the days the student studied.
 

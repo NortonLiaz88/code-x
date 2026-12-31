@@ -133,13 +133,13 @@ Today the API saves whether each answer was right, but not which option was chos
 | 6. The rest of the course | The other units, one at a time, in the order of the map | Everyone | [API #80](https://github.com/NortonLiaz88/code-x-node-api/issues/80) |
 | 7. Learning from answers | Totals per lesson, looked at with a teacher every semester | Team and teacher | [API #81](https://github.com/NortonLiaz88/code-x-node-api/issues/81) |
 
-The learning path ([MVP 2](../mvps.md#mvp-2-learning-path)) opens to students when the whole beginner course is official. Until then it stays hidden.
+The learning path ([MVP 2](../mvps.md#mvp-2-learning-path)) is part of the first store version. It opens with the pilot, units 1 to 3, once they are official. The other units come as they are approved: lessons come from the API, so they need no new version in the store. While a course has no official lessons, the app says that they aren't ready yet and offers the tutor.
 
 ### Open decisions
 
 1. **Who reviews?** Proposed: the authors of the paper [17] help to find reviewers, and at least one reviewing teacher is from outside the project.
 2. **How do we thank reviewers?** Proposed: their names in the lessons and on this page, if they want, and payment if the project gets funding.
-3. **What do students get before a lesson is official?** Proposed: nothing, except students who agree to take part in a trial.
+3. **What do people get before a lesson is official?** Proposed: testers of the closed test on Google Play get the drafts, marked as drafts. Students get only official lessons, except those who agree to take part in a trial.
 4. **Which textbook do the reviewing teachers use?** Proposed: add it to the course map next to the other two.
 5. **Can other teachers reuse our lessons?** Proposed: yes, under an open licence, decided before the first one is official.
 
