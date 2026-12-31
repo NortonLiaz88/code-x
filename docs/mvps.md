@@ -68,7 +68,7 @@ CodeX is made for autistic university students, so it stays calm and predictable
 
 - A path of lessons in sections by topic, each one done, current or locked
 - A course for each language and level, which the student can change at any time
-- Three kinds of lesson: multiple choice, code completion and code ordering
+- Four kinds of lesson: what does this code show, multiple choice, code completion and code ordering
 - Short explanations to read before the questions
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
@@ -92,7 +92,7 @@ The path, changing course, three kinds of lesson, the explanations, the result a
 | Explain first: a short explanation before the questions | [#141](https://github.com/NortonLiaz88/code-x/issues/141) |
 | What does this code show? | [#142](https://github.com/NortonLiaz88/code-x/issues/142) |
 
-**Lesson content:** the 10 lessons in the API are drafts, and no teacher has reviewed them. [How CodeX lessons are made](lessons/README.md) has the sources, the steps from draft to official and the plan; the [course map](lessons/python-beginner.md) says what the beginner Python course teaches.
+**Lesson content:** every lesson in the API is a draft, and none has been reviewed yet. [How CodeX lessons are made](lessons/README.md) has the sources, the steps from draft to official and the plan; the [course map](lessons/python-beginner.md) says what the beginner Python course teaches.
 
 **Learning path** ([#126](https://github.com/NortonLiaz88/code-x/issues/126)): the Início tab is the student's course as a list of lessons, numbered through the whole course and grouped by topic, with how many are finished and the student's diamonds. Each lesson says its state in words and has its own shape: done, the current one with its "Começar a lição" button, open, or locked with the lesson that opens it. A finished lesson can be done again. The screen opens with the current lesson in view and moves only when another lesson becomes the current one; nothing on it is animated. When every lesson is finished, a short card says so in the place of the current lesson. That lives in `src/modules/Home`, and the rule for states and sections in `src/modules/Home/utils/path.ts`.
 

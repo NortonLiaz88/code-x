@@ -2,7 +2,7 @@
 
 This page says what the lessons are based on, how a lesson becomes official, and the plan to get there. The [course map](python-beginner.md) says what the beginner Python course teaches, and the [review form](ficha-de-revisao.md) (in Portuguese) is what each reviewer fills in.
 
-**Where we are on 2026-12-30: CodeX has no official lessons.** The 10 lessons in the API are drafts, written with AI from general knowledge of Python. For six of them a test runs the program and compares what it prints with the answer. Of the other four, three have a program that no test runs, and one has no program. No teacher has reviewed them, and they cite no source. The 49 older lessons in `activity.json` are not used: in 18 of them the right answer isn't among the options.
+**Where we are on 2026-12-31: CodeX has no official lessons.** Every lesson in the API is a draft written with AI. Its record says what it is based on and which of its mistakes still have no source, and tests run its programs. Vitor, the project's teacher, approved the objectives of units 1 to 3 on 2026-12-31, and their lessons are the first he reviews. The 49 older lessons in `activity.json` are not used: in 18 of them the right answer isn't among the options.
 
 ## The rule
 
@@ -127,7 +127,7 @@ Today the API saves whether each answer was right, but not which option was chos
 | --- | --- | --- | --- |
 | 1. People | The project's owner, Vitor, teaches computer science and reviews the content. A person who knows autism in higher education, and autistic students, still have to accept to review. The open decisions below are made | Vitor | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
 | 2. Course map | The [beginner Python map](python-beginner.md) is corrected and approved before any lesson is written | Vitor, as the teacher | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
-| 3. Lesson record | The API has the record and its tests, and today's 10 lessons are marked `draft` | Team | [API #77](https://github.com/NortonLiaz88/code-x-node-api/issues/77) |
+| 3. Lesson record | The API has the record and its tests, and every lesson of today is marked `draft` | Team | [API #77](https://github.com/NortonLiaz88/code-x-node-api/issues/77) |
 | 4. Pilot | Units 1 to 3 go through all six steps: the smallest part a real beginner can try from the start. Unit 1 is reviewed first, so the form is corrected before the other two | Everyone | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
 | 5. What the pilot taught us | This page, the form and the map are corrected | Everyone | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79) |
 | 6. The rest of the course | The other units, one at a time, in the order of the map | Everyone | [API #80](https://github.com/NortonLiaz88/code-x-node-api/issues/80) |
