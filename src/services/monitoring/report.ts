@@ -1,9 +1,12 @@
 import {isAxiosError} from 'axios';
 import {getCrashlytics, recordError} from '@react-native-firebase/crashlytics';
+// React Native has no public way in to its exceptions manager.
+// eslint-disable-next-line @react-native/no-deep-imports
+import ExceptionsManager from 'react-native/Libraries/Core/ExceptionsManager';
 
 import {ConnectionError} from '../../models/connection-error';
 import {hasFirebase} from './firebase';
-import {safeError} from './sanitize';
+import {safeError, safeMessage, scrub} from './sanitize';
 import {isOn} from './switches';
 
 type Handler = (error: unknown, isFatal?: boolean) => void;
@@ -23,10 +26,12 @@ export const crashlytics = () => {
   return instance;
 };
 
-// Not a fault of the app: the phone is offline, or the session ended.
+// Not a fault of the app: the phone is offline, the session ended, or
+// the lesson left the course.
 const expected = (error: unknown) =>
   error instanceof ConnectionError ||
-  (isAxiosError(error) && (!error.response || error.response.status === 401));
+  (isAxiosError(error) &&
+    (!error.response || [401, 404].includes(error.response.status)));
 
 /**
  * Reports a failure the app recovered from, when the student allowed
@@ -45,11 +50,16 @@ export function reportError(error: unknown, where: string): void {
 }
 
 /**
- * Stands in front of React Native's handler for unhandled errors. One
+ * Makes every unhandled error safe before it leaves JavaScript. One
  * that closes the app is written down by Crashlytics itself, with the
- * message it is given, so the message is scrubbed here first, also
- * before the switches are read. One that doesn't close the app is
- * reported like any other failure.
+ * message it is given, also before the switches are read.
+ *
+ * There are two ways out. An error in an event or a timer goes through
+ * the global handler; one that doesn't close the app is reported there
+ * like any other failure. An error while a screen is drawn goes
+ * straight from React to the exceptions manager. Both end in the
+ * manager's decorator, which is where the message is replaced. A
+ * developer keeps the real message on the red screen.
  */
 export function watchUnhandledErrors(): void {
   if (handler || !hasFirebase()) {
@@ -60,8 +70,17 @@ export function watchUnhandledErrors(): void {
     if (!isFatal) {
       reportError(error, 'unhandled');
     }
-    // A developer keeps the real message on the red screen.
-    next(__DEV__ ? error : safeError(error), isFatal);
+    next(error, isFatal);
   };
   ErrorUtils.setGlobalHandler(handler);
+  if (!__DEV__) {
+    ExceptionsManager.unstable_setExceptionDecorator(data => ({
+      ...data,
+      message:
+        safeMessage(data.name, data.originalMessage ?? data.message) ||
+        scrub(String(data.name ?? 'Error')),
+      originalMessage: null,
+      extraData: {},
+    }));
+  }
 }

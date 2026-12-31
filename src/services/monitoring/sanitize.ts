@@ -1,14 +1,12 @@
 import {isAxiosError} from 'axios';
 
+const MAX_INPUT = 2000;
 const MAX_LENGTH = 200;
 
-// In this order: an address may hold an email, a token may hold digits.
+// In this order: an address may hold an email.
 const PERSONAL: [RegExp, string][] = [
   [/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>)]+/gi, '[url]'],
   [/[^\s"'<>()@]+@[^\s"'<>()@]+\.[a-z]{2,}/gi, '[email]'],
-  [/\bBearer\s+\S+/gi, '[token]'],
-  [/\beyJ[\w-]+\.[\w-]+(\.[\w-]+)?/g, '[token]'],
-  [/\b[\w-]{24,}\b/g, '[token]'],
   // Phone numbers, CPF, IP addresses, ids.
   [/\(?\d[\d\s().-]{4,}\d/g, '[number]'],
   // Quoted text, unless it is one name from the code ('map', "user_id").
@@ -16,44 +14,75 @@ const PERSONAL: [RegExp, string][] = [
 ];
 
 /**
- * Takes what could name a person out of a message: addresses, emails,
- * tokens, long numbers and quoted text. What is left says what kind of
- * failure it was.
+ * Takes addresses, emails, long numbers and quoted text out of a
+ * message. Cut short first: a very long message would take seconds.
  */
 export const scrub = (text: string): string =>
   PERSONAL.reduce(
     (clean, [pattern, label]) => clean.replace(pattern, label),
-    text,
+    text.slice(0, MAX_INPUT),
   ).slice(0, MAX_LENGTH);
 
+// Errors the JavaScript engine raises itself: their messages are about
+// the code ("undefined is not a function"). Any other error may have
+// been given a name, a question or an answer as its message.
+const ENGINE_ERRORS = ['TypeError', 'ReferenceError', 'RangeError'];
+
 /**
- * A copy of an error that is safe to send: the same name and the same
- * place in the code, with a scrubbed message. A failed request keeps
- * only its status, because its message and its data can hold what the
- * student typed. Something thrown that is not an error keeps only its
- * type.
+ * What may be sent as the message of an error. An engine error keeps
+ * its message, scrubbed. Every other error sends none: its name and its
+ * place in the code say what it was.
+ */
+export const safeMessage = (
+  name: string | null | undefined,
+  message: unknown,
+): string =>
+  name && ENGINE_ERRORS.includes(name) ? scrub(String(message ?? '')) : '';
+
+const AT = /^\s+at\s/;
+
+/**
+ * The lines of code of a stack, without the message it starts with. The
+ * message can have lines that look like lines of code, so it is found
+ * and cut off, not guessed. When it can't be found (it was changed
+ * after the error was made), no line is kept.
+ */
+const frames = (error: Error): string[] => {
+  const stack = String(error.stack ?? '');
+  const message = String(error.message ?? '');
+  const found = stack.indexOf(message);
+  if (message && found < 0) {
+    return [];
+  }
+  const rest = message
+    ? stack.slice(found + message.length)
+    : stack.slice(stack.indexOf('\n') + 1 || stack.length);
+  return rest.split('\n').filter(line => AT.test(line));
+};
+
+/**
+ * A copy of an error that is safe to send: its name and its place in
+ * the code. A failed request adds its status, an engine error its
+ * scrubbed message, and nothing else has a message. Something thrown
+ * that is not an error keeps only its type.
  */
 export const safeError = (error: unknown): Error => {
-  let message: string;
   let name = 'Error';
-  let stack: string | undefined;
+  let message = '';
+  let lines: string[] = [];
   if (isAxiosError(error)) {
     name = 'AxiosError';
-    message = `HTTP ${error.response?.status ?? scrub(String(error.code))}`;
-    stack = error.stack;
+    message = `HTTP ${Number(error.response?.status) || 'no answer'}`;
+    lines = frames(error);
   } else if (error instanceof Error) {
-    name = scrub(String(error.name));
-    message = scrub(String(error.message));
-    stack = error.stack;
+    name = scrub(String(error.name)).slice(0, 60);
+    message = safeMessage(error.name, error.message);
+    lines = frames(error);
   } else {
     message = `Thrown ${typeof error}`;
   }
   const clean = new Error(message);
   clean.name = name;
-  if (stack) {
-    // The stack starts with the message: keep only the lines of code.
-    const frames = stack.split('\n').filter(line => /^\s+at\s/.test(line));
-    clean.stack = [`${name}: ${message}`, ...frames].join('\n');
-  }
+  clean.stack = [message ? `${name}: ${message}` : name, ...lines].join('\n');
   return clean;
 };
