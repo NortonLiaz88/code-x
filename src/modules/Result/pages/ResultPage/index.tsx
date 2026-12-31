@@ -13,6 +13,7 @@ import {CalendarTick, Diamonds, Star1} from 'iconsax-react-native';
 import DefaultButton from '../../../../components/DefaultButton';
 import {Logi} from '../../../../components/Logi';
 import {feedback} from '../../../../hooks/useFeedback';
+import {useScreenTitle} from '../../../../hooks/useScreenTitle';
 import {t} from '../../../../i18n';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
@@ -52,6 +53,7 @@ export const ResultPage: React.FC<Props> = ({route, navigation}) => {
   const result = route.params.activity;
   const {course, finishLesson} = useHome();
   const {height} = useWindowDimensions();
+  const title = useScreenTitle();
 
   // The lesson as it was before this answer was counted. Read once: the
   // title and the reason stay as they are while the course refreshes.
@@ -148,6 +150,7 @@ export const ResultPage: React.FC<Props> = ({route, navigation}) => {
               accessibilityLabel={t('logi.gladLabel')}
             />
             <Text
+              ref={title}
               accessibilityRole="header"
               style={styles.title}
               testID="result-title">
