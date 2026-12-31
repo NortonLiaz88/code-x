@@ -78,6 +78,25 @@ describe('TextMessage', () => {
     expect(onResend).toHaveBeenCalledWith(item);
   });
 
+  it('says why a question failed, when the API said why', () => {
+    const failed = message('student', MessageStatus.Failed);
+    const shown = (item: Message) =>
+      render(
+        <TextMessageComponent
+          item={item}
+          onResend={jest.fn()}
+          onReport={jest.fn()}
+        />,
+      )
+        .root.findAllByType(Text)
+        .map(node => node.props.children);
+
+    expect(shown(failed)).toContain('Não foi enviada');
+    expect(shown({...failed, failure: 'O tutor está fora do ar.'})).toContain(
+      'O tutor está fora do ar.',
+    );
+  });
+
   const reportButtons = (tree: renderer.ReactTestRenderer) =>
     tree.root.findAll(
       n =>

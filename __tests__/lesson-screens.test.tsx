@@ -51,6 +51,10 @@ const ok =
 const fails: Reply = async () => {
   throw new Error('Network Error');
 };
+/** The API's answer for a lesson that the team took out of the course. */
+const gone: Reply = async () => {
+  throw {response: {status: 404}};
+};
 
 const LESSON_ID = '67184d967555eb9485db5714';
 
@@ -481,6 +485,30 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
     expect(announce).toHaveBeenLastCalledWith(
       expect.stringContaining('Dica: Leia a linha 2 de novo.'),
     );
+    act(() => tree.unmount());
+  });
+
+  it('says that the lesson left the course, and offers only the way back', async () => {
+    const left =
+      'Esta lição saiu do curso. O que você já fez continua guardado.';
+    server.lesson = gone;
+    const opened = await open(type);
+    expect(texts(opened)).toContain(left);
+    expect(texts(opened)).not.toContain('Tentar de novo');
+    act(() => opened.unmount());
+
+    // Taken out while the student was answering it.
+    server.lesson = ok(lesson);
+    server.answer = gone;
+    const tree = await open(type);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+
+    expect(texts(tree)).toContain(left);
+    expect(announce).toHaveBeenLastCalledWith(left);
+    expect(mainButton(tree).title).toBe('Voltar para as lições');
+    await pressMain(tree);
+    expect(navigation.goBack).toHaveBeenCalled();
     act(() => tree.unmount());
   });
 

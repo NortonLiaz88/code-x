@@ -27,7 +27,9 @@ export const refreshSession = async (
     return data;
   } catch (err) {
     const status = err instanceof AxiosError ? err.response?.status : undefined;
-    if (status !== undefined && status >= 400 && status < 500) {
+    // Too many requests from one address, such as a school's, says nothing
+    // about the session: only a refused token ends it.
+    if (status !== undefined && [400, 401, 403, 404].includes(status)) {
       throw new SessionExpired();
     }
     throw err;

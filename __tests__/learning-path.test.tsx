@@ -880,14 +880,14 @@ describe('the learning path', () => {
       'Kotlin',
       'Nível iniciante',
       'Trocar de curso',
-      'As lições de Kotlin ainda não estão prontas',
-      'Quando houver lições, elas aparecem aqui. Você não precisa fazer nada.',
+      'Este curso ainda não tem lições',
+      'Quando houver, elas aparecem aqui. Você pode escolher outro curso.',
       'Enquanto isso, você pode tirar dúvidas de Kotlin com o tutor.',
       'Conversar com o tutor',
     ]);
     expect(headers(screen)).toEqual([
       'Kotlin',
-      'As lições de Kotlin ainda não estão prontas',
+      'Este curso ainda não tem lições',
     ]);
 
     await press(screen, 'path-talk');
@@ -899,9 +899,7 @@ describe('the learning path', () => {
     server.course = ok({id: 4, name: 'Java', language: 'Java'});
     const tree = await open();
 
-    expect(texts(path(tree))).toContain(
-      'As lições de Java ainda não estão prontas',
-    );
+    expect(texts(path(tree))).toContain('Este curso ainda não tem lições');
     act(() => tree.unmount());
   });
 
@@ -1056,7 +1054,7 @@ describe('changing course', () => {
     expect(texts(screen)).toContain('Ainda sem lições. O tutor já ajuda.');
     // Python has lessons, but not at the advanced level.
     expect(hint('level', 'beginner')).toBe(
-      'Variáveis, condições, funções e listas',
+      'Os primeiros passos: mostrar na tela, valores e variáveis',
     );
     expect(hint('level', 'intermediate')).toBe(
       'Objetos, recursão e estruturas de dados',
@@ -1068,7 +1066,7 @@ describe('changing course', () => {
     await press(screen, 'courses-language-Java');
     expect(checked(screen, 'language')).toEqual(['Java']);
     expect(hint('level', 'beginner')).toBe(
-      'Variáveis, condições, funções e listas',
+      'Os primeiros passos: mostrar na tela, valores e variáveis',
     );
     expect(hint('level', 'advanced')).toBe(
       'Complexidade, padrões e código funcional',
@@ -1144,8 +1142,8 @@ describe('changing course', () => {
       'JavaScript',
       'Nível intermediário',
       'Trocar de curso',
-      'As lições de JavaScript ainda não estão prontas',
-      'Quando houver lições, elas aparecem aqui. Você não precisa fazer nada.',
+      'Este curso ainda não tem lições',
+      'Quando houver, elas aparecem aqui. Você pode escolher outro curso.',
       'Enquanto isso, você pode tirar dúvidas de JavaScript com o tutor.',
       'Conversar com o tutor',
     ]);
@@ -1370,9 +1368,7 @@ describe('C++ and C#', () => {
       level: CourseLevel.beginner,
     });
     expect(path(tree).findByType(PathHeader).props.title).toBe('C++');
-    expect(texts(path(tree))).toContain(
-      'As lições de C++ ainda não estão prontas',
-    );
+    expect(texts(path(tree))).toContain('Este curso ainda não tem lições');
     act(() => tree.unmount());
   });
 });

@@ -42,6 +42,11 @@ import {
 } from '../utils/question-queue';
 import {SentenceBuffer} from '../utils/sentence-buffer';
 import {t} from '../../../i18n';
+import {apiMessage} from '../../../utils/api-message';
+import {showToast} from '../../../utils/toast';
+
+/** The longest question the API takes. */
+export const MAX_QUESTION_LENGTH = 4000;
 
 export const STUDENT_ID = 'student';
 export const TUTOR_ID = 'tutor';
@@ -50,7 +55,8 @@ const GREETING = t('chat.greeting');
 
 // How long to wait before asking again about a question the API is still
 // answering from an earlier attempt.
-const BUSY_RETRY_MS = 3000;
+// It takes 20 questions a minute from one student, and these count.
+const BUSY_RETRY_MS = 5000;
 
 const textMessage = (
   text: string,
@@ -213,9 +219,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   const flushing = useRef(false);
   const stream = useRef<AbortController | null>(null);
 
-  const setStatus = (id: string, status: MessageStatus) =>
+  const setStatus = (id: string, status: MessageStatus, failure?: string) =>
     setMessages(old =>
-      old.map(item => (item.id === id ? {...item, status} : item)),
+      old.map(item => (item.id === id ? {...item, status, failure} : item)),
     );
 
   const updateQueue = (next: QueuedQuestion[]) => {
@@ -276,9 +282,13 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       );
       showText(reply.answer, true);
       return reply;
-    } catch {
+    } catch (err) {
       if (controller.signal.aborted) {
         throw new SendAborted();
+      }
+      // The other route would only say the same.
+      if (classifySendError(err) === 'busy') {
+        throw err;
       }
       setMessages(old => old.filter(item => item.id !== tutorMessage.id));
       setWaitingForTutor(true);
@@ -370,7 +380,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
             await wait(BUSY_RETRY_MS);
           } else if (outcome === 'failed') {
             updateQueue(queue.current.filter(item => item.id !== question.id));
-            setStatus(question.id, MessageStatus.Failed);
+            setStatus(question.id, MessageStatus.Failed, apiMessage(err));
           }
         } finally {
           if (onScreen) {
@@ -386,6 +396,19 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
   const sendMessage = async (text?: string) => {
     const content = (text ?? currentMessage).trim();
     if (!content || loadingResponse) {
+      return;
+    }
+    // The API refuses it. Said before sending, so the text stays in the
+    // field, where the student can shorten it.
+    if (content.length > MAX_QUESTION_LENGTH) {
+      showToast({
+        type: 'error',
+        title: t('chat.tooLongTitle'),
+        message: t('chat.tooLong', {
+          max: MAX_QUESTION_LENGTH,
+          count: content.length,
+        }),
+      });
       return;
     }
 
@@ -526,10 +549,13 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
 
   // A new login never sees the previous account's conversation, but gets
   // back the questions it left waiting, on the conversation they belong to.
+  // The token itself changes every hour, with the same student in the chat.
+  const account = queueOwner(token);
+  const person = account ?? token;
   useEffect(() => {
     let cancelled = false;
     startNewConversation();
-    owner.current = queueOwner(token);
+    owner.current = account;
     queue.current = [];
 
     const restore = async () => {
@@ -563,7 +589,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [person]);
 
   // Waiting questions go out as soon as the connection is back.
   useEffect(

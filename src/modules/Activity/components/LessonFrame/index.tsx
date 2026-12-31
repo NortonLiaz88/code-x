@@ -90,10 +90,13 @@ export const LessonScreen: React.FC<FrameProps> = ({
 );
 
 /** For a lesson the app can't show: an unknown kind, or a broken shape. */
-export const LessonUnavailable: React.FC<{onBack: () => void}> = ({onBack}) => (
+export const LessonUnavailable: React.FC<{
+  onBack: () => void;
+  text?: string;
+}> = ({onBack, text = t('lesson.unavailable')}) => (
   <Notice
     name="lesson-notice"
-    text={t('lesson.unavailable')}
+    text={text}
     action={{title: t('lesson.backToLessons'), onPress: onBack}}
   />
 );
@@ -124,6 +127,8 @@ export const LessonWaiting: React.FC<WaitingProps> = ({
     />
   ) : phase === 'unavailable' ? (
     <LessonUnavailable onBack={onBack} />
+  ) : phase === 'gone' ? (
+    <LessonUnavailable onBack={onBack} text={t('lesson.gone')} />
   ) : null;
 
 interface Props {
