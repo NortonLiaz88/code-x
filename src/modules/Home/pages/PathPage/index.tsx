@@ -18,6 +18,7 @@ import {Pulse} from '../../../../components/Pulse';
 import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {Course} from '../../../../models/course';
+import {useNotice} from '../../../../services/monitoring';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
 import {languageName} from '../../../../utils/programming';
@@ -320,6 +321,9 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   const {fontScale} = useWindowDimensions();
   // Knows every screen by name: the tutor is another tab.
   const tabs = useNavigation();
+  // A line from the team, such as a service down for maintenance. It is
+  // read when the app starts, and goes away when its end date passes.
+  const notice = useNotice();
 
   // The lessons and the diamonds: a try again needs both, like opening.
   const load = useCallback(() => {
@@ -400,6 +404,11 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   const summary = (
     <>
       <ProgressBand path={path} diamonds={diamonds} />
+      {!!notice && (
+        <Text style={styles.drafts} testID="path-notice-team">
+          {notice}
+        </Text>
+      )}
       {path.hasDrafts && (
         // Once for the course, above the list: not on every lesson.
         <Text style={styles.drafts} testID="path-drafts">

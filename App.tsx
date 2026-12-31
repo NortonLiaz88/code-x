@@ -19,9 +19,13 @@ import {registerSound} from './src/services/feedback/sound';
 import tokens from './src/styles/theme';
 import {StartupSplash} from './src/components/StartupSplash';
 import {useAuthProvider} from './src/modules/Auth/hooks/use-auth';
+import {startMonitoring} from './src/services/monitoring';
 
 registerHaptics();
 registerSound();
+// Does nothing in a build without Firebase, and sends nothing until the
+// student turns a switch on in Conta (docs/firebase.md).
+startMonitoring();
 
 // Paper's colours come from the app tokens, so its checkboxes, switches and
 // segmented buttons keep text above 4.5:1.

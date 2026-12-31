@@ -38,8 +38,25 @@ module.exports = {
     // The phone's log is readable by other tools, and a log of a response
     // once wrote the student's record there, also in the beta build.
     'no-console': 'error',
+    // One door to Firebase: it checks the build has Firebase and the
+    // student's switches before every call (docs/firebase.md).
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['@react-native-firebase/*'],
+            message: 'Use src/services/monitoring instead.',
+          },
+        ],
+      },
+    ],
   },
   overrides: [
+    {
+      files: ['src/services/monitoring/**', '__tests__/monitoring*'],
+      rules: {'no-restricted-imports': 'off'},
+    },
     {
       // Text shown in JSX must go through t(); see src/i18n.
       files: I18N_UI,

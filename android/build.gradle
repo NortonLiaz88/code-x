@@ -1,4 +1,13 @@
 buildscript {
+    // Firebase is in a build only when android/app/google-services.json
+    // exists (docs/firebase.md). Without it, none of its Gradle plugins is
+    // loaded.
+    def hasFirebase = file("app/google-services.json").exists()
+    // The plugin versions React Native Firebase was tested with.
+    def firebaseVersions = new groovy.json.JsonSlurper()
+        .parse(file("../node_modules/@react-native-firebase/app/package.json"))
+        .sdkVersions.android
+
     ext {
         buildToolsVersion = "37.0.0"
         minSdkVersion = 24
@@ -16,6 +25,10 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        if (hasFirebase) {
+            classpath("com.google.gms:google-services:${firebaseVersions.gmsGoogleServicesGradle}")
+            classpath("com.google.firebase:firebase-crashlytics-gradle:${firebaseVersions.firebaseCrashlyticsGradle}")
+        }
     }
 }
 

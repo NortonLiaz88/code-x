@@ -127,6 +127,25 @@ const ptBR = {
     expiredHint: 'Cada link vale por 30 minutos e funciona uma vez só.',
     requestNew: 'Pedir um novo link',
   },
+  // Crash reports, usage data and notices (docs/firebase.md). Each hint is
+  // literal: what is sent, then what never is.
+  monitoring: {
+    title: 'Dados e avisos',
+    footnote:
+      'Tudo isto fica desligado até você ligar. Vale só neste celular. Ao desligar, o app para de enviar e apaga o que ainda não foi enviado.',
+    crashReports: 'Enviar avisos de falha',
+    crashReportsHint:
+      'Quando o app falha, envia ao Google Firebase: que erro foi e em que parte do código, a versão do app, o modelo do celular, a versão do Android, a memória e o espaço livres, e um código aleatório desta instalação. Nunca envia seu nome, seu e-mail nem o que você escreveu. Ligar ou desligar vale por completo depois de fechar e abrir o app.',
+    usageData: 'Enviar dados de uso',
+    usageDataHint:
+      'Envia ao Google Firebase: que uma lição foi aberta ou terminada, com o tipo, o assunto e a linguagem dela, que uma conversa com o tutor começou, a versão do app, o modelo do celular, a versão do Android, o idioma, o país, o fuso horário e um código aleatório desta instalação. Nunca envia suas respostas nem suas conversas.',
+    notifications: 'Receber avisos do CodeX',
+    notificationsHint:
+      'Poucos avisos, sem som e sem vibração, sobre novidades e manutenção do app. Para isso o Google Firebase recebe um código aleatório desta instalação, a versão do app, a versão do Android, o idioma, o país e o fuso horário.',
+    notificationsRefused:
+      'O Android não deixou o CodeX mostrar avisos. Para permitir: abra as Configurações do celular, toque em Apps, em CodeX e em Notificações. Depois ligue esta opção de novo.',
+    switchFailed: 'Não deu para ligar. A opção continua desligada.',
+  },
   privacy: {
     title: 'Política de privacidade',
     version: 'Versão de {{version}}.',

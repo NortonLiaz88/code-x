@@ -14,6 +14,7 @@ import {
   WrongAnswerFeedback,
   wrongAnswerFeedback,
 } from '../utils/wrong-answer';
+import {reportError, trackEvent} from '../../../services/monitoring';
 
 /**
  * Where the answer is. After `notYet` or `sendFailed` the student edits
@@ -93,6 +94,16 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
   const sending = useRef(false);
   // The second button is announced once, when it first appears.
   const offered = useRef(false);
+  const topic = activity.topic;
+  const finished = useCallback(
+    () =>
+      trackEvent('lesson_finished', {
+        kind: type,
+        unit: topic ?? 'none',
+        language: language.current ?? 'none',
+      }),
+    [type, topic, language],
+  );
 
   const send = useCallback(
     async (response: string) => {
@@ -110,19 +121,22 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
       setStatus('sending');
       setRevealStatus('idle');
       try {
-        const graded = await sendAnswer(courseLanguage, referenceId, response);
-        feedback(graded.correct ? 'correct' : 'wrong');
+        const answer = await sendAnswer(courseLanguage, referenceId, response);
+        feedback(answer.correct ? 'correct' : 'wrong');
+        if (answer.correct) {
+          finished();
+        }
         if (!mounted.current) {
           return;
         }
-        if (graded.correct) {
-          setResult(graded);
+        if (answer.correct) {
+          setResult(answer);
           setStatus('correct');
           announce(
             `${t('lesson.result.correct')} ${t('lesson.result.correctBody')}`,
           );
         } else {
-          const said = wrongAnswerFeedback(lesson, graded);
+          const said = wrongAnswerFeedback(lesson, answer);
           setWrong(said);
           setCanSeeAnswer(said.canSeeAnswer);
           setStatus('notYet');
@@ -147,6 +161,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
           );
         }
       } catch (err) {
+        reportError(err, 'lesson.answer');
         if (mounted.current && isGone(err)) {
           leftCourse();
         } else if (mounted.current) {
@@ -161,7 +176,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         sending.current = false;
       }
     },
-    [lesson, referenceId, status, language, mounted, leftCourse],
+    [lesson, referenceId, status, language, mounted, finished, leftCourse],
   );
 
   const reveal = useCallback(
@@ -181,6 +196,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
       setRevealStatus('asking');
       try {
         const answer = await revealAnswer(courseLanguage, referenceId);
+        finished();
         if (!mounted.current) {
           return;
         }
@@ -192,6 +208,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         const {title, body} = shownAnswerFeedback();
         announce(`${title} ${spoken(answer)}. ${body}`);
       } catch (err) {
+        reportError(err, 'lesson.reveal');
         // The answer, its message and the explanation stay as they were.
         if (mounted.current && isGone(err)) {
           leftCourse();
@@ -207,7 +224,16 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         sending.current = false;
       }
     },
-    [lesson, referenceId, status, canSeeAnswer, language, mounted, leftCourse],
+    [
+      lesson,
+      referenceId,
+      status,
+      canSeeAnswer,
+      language,
+      mounted,
+      finished,
+      leftCourse,
+    ],
   );
 
   const edited = useCallback(() => {

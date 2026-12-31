@@ -34,6 +34,7 @@ import {BaseFormError} from '../../../models/base-form-error';
 import {JwtDecodedToken} from '../models/jwt-token';
 import {ILogin, ILoginForm} from '../models/login-form';
 import {t} from '../../../i18n';
+import {forgetSwitches} from '../../../services/monitoring';
 
 // A test account for dev and test builds, so testers can open the app
 // without typing a login. Set both in .env.development or .env.staging only;
@@ -117,6 +118,9 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     setToken(null);
     setUser(null);
     await clearSession();
+    // Signed out, deleted or expired: the next person on this phone starts
+    // with crash reports, usage data and notices off.
+    await forgetSwitches().catch(() => undefined);
   }, []);
 
   const signIn = async (
