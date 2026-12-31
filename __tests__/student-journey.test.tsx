@@ -50,6 +50,27 @@ const LESSONS = [
     answer: 'passou\nfim',
   },
   {
+    referenceId: 'for',
+    type: 'explanation',
+    topic: 'Control Structures',
+    question: 'O for e o range',
+    steps: [
+      {
+        title: 'O for repete linhas',
+        text: 'O `for` repete as linhas que estão dentro dele.',
+        code: '```python\nfor i in range(3):\n    print("oi")\n```',
+        output: 'oi\noi\noi',
+      },
+      {
+        title: 'O range conta a partir do 0',
+        text: '`range(3)` entrega os números 0, 1 e 2.',
+        code: '```python\nfor i in range(3):\n    print(i)\n```',
+        output: '0\n1\n2',
+        variables: [{name: 'i', value: '2'}],
+      },
+    ],
+  },
+  {
     referenceId: 'loop',
     type: 'code_completion_exercise',
     topic: 'Control Structures',
@@ -78,6 +99,7 @@ const LESSONS = [
   },
 ];
 
+// An explanation read to its end counts as a right answer that earns nothing.
 type Answer = {lesson: string; correct: boolean; revealed: boolean};
 let answers: Answer[] = [];
 let diamonds = 0;
@@ -160,9 +182,28 @@ const read = (url: string) => {
   return {...lesson, template_name: type};
 };
 
+const progress = (earns: boolean) => ({
+  accumulatedDiamonds: earns ? 10 : 0,
+  accumulatedExpirience: earns ? 20 : 0,
+  accumulatedTime: null,
+  studyDaysThisMonth: studyDays(),
+  studyDaysTotal: studyDays(),
+  consecutiveDays: 1,
+});
+
 const write = (url: string, body: {activityId: string; response: string}) => {
   const id = body.activityId;
   const lesson = lessonOf(id);
+  if (url === '/user-activities/read') {
+    if (lesson.type !== 'explanation') {
+      throw new Error('400');
+    }
+    answers.push({lesson: id, correct: true, revealed: false});
+    return {activityId: id, finished: true, progress: progress(false)};
+  }
+  if (lesson.answer === undefined) {
+    throw new Error('400');
+  }
   if (url === '/user-activities/answer') {
     if (wrongInARow(id) < 3) {
       throw new Error('409');
@@ -194,14 +235,7 @@ const write = (url: string, body: {activityId: string; response: string}) => {
     explanation: (lesson.explanations as Record<string, string> | undefined)?.[
       reason ?? ''
     ],
-    progress: {
-      accumulatedDiamonds: earns ? 10 : 0,
-      accumulatedExpirience: earns ? 20 : 0,
-      accumulatedTime: null,
-      studyDaysThisMonth: studyDays(),
-      studyDaysTotal: studyDays(),
-      consecutiveDays: 1,
-    },
+    progress: progress(earns),
   };
 };
 
@@ -273,7 +307,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
   // A new student: one open lesson and nothing earned.
   expect(words()).toEqual(
     expect.arrayContaining([
-      '0 de 4 lições concluídas',
+      '0 de 5 lições concluídas',
       '0 diamantes',
       'Começar a lição 1',
       'Bloqueada · abre depois da lição 1',
@@ -296,7 +330,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(stack()).toEqual(['Home']);
   expect(words()).toEqual(
     expect.arrayContaining([
-      '1 de 4 lições concluídas',
+      '1 de 5 lições concluídas',
       '0 diamantes',
       'Começar a lição 2',
     ]),
@@ -317,8 +351,29 @@ it('takes a student from the first lesson to the end of the course', async () =>
     ]),
   );
 
-  // Straight to lesson 3: words to place instead of options.
+  // Lesson 3 is an explanation: two steps to read, forward and back,
+  // and nothing to answer.
   await tap('result-next');
+  expect(stack()).toEqual(['Home', 'Explanation']);
+  expect(words()).toEqual(
+    expect.arrayContaining(['Passo 1 de 2', 'O for repete linhas']),
+  );
+  await tap('explanation-forward');
+  await tap('explanation-back');
+  await tap('explanation-forward');
+  expect(words()).toEqual(
+    expect.arrayContaining([
+      'Passo 2 de 2',
+      'O range conta a partir do 0',
+      'Valores depois deste código',
+      'Ir às perguntas',
+    ]),
+  );
+
+  // Reading it earned nothing and opened lesson 4, which takes its place:
+  // words to put in the code instead of options.
+  await tap('explanation-forward');
+  expect(diamonds).toBe(10);
   expect(stack()).toEqual(['Home', 'CodeCompletionExercise']);
   const range = last(
     node =>
@@ -330,10 +385,10 @@ it('takes a student from the first lesson to the end of the course', async () =>
   await tap('lesson-send');
   await tap('lesson-continue');
   expect(words()).toEqual(
-    expect.arrayContaining(['Lição 3 concluída', 'Ir para a lição 4']),
+    expect.arrayContaining(['Lição 4 concluída', 'Ir para a lição 5']),
   );
 
-  // Lesson 4, the last one: lines to put in order. One move isn't enough,
+  // Lesson 5, the last one: lines to put in order. One move isn't enough,
   // the agent says why, and two more make it right.
   await tap('result-next');
   expect(stack()).toEqual(['Home', 'CodeOrderingExercise']);
@@ -351,7 +406,7 @@ it('takes a student from the first lesson to the end of the course', async () =>
   await tap('lesson-continue');
   expect(words()).toEqual(
     expect.arrayContaining([
-      'Lição 4 concluída',
+      'Lição 5 concluída',
       '10 diamantes',
       'Seu progresso está salvo. Você concluiu as lições deste curso.',
     ]),
@@ -362,14 +417,14 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(stack()).toEqual(['Home']);
   expect(words()).toEqual(
     expect.arrayContaining([
-      '4 de 4 lições concluídas',
+      '5 de 5 lições concluídas',
       '30 diamantes',
       'Você concluiu as lições deste curso.',
     ]),
   );
   await act(async () => ref.navigate('Account'));
   expect(words()).toEqual(
-    expect.arrayContaining(['4 de 4 lições concluídas', '60 XP', '1 dia']),
+    expect.arrayContaining(['5 de 5 lições concluídas', '60 XP', '1 dia']),
   );
 
   // Lesson 2 again: right, finished before, so it earns nothing.
@@ -403,6 +458,15 @@ it('takes a student from the first lesson to the end of the course', async () =>
   expect(words()).toContain(
     'Você já tinha concluído esta lição. Diamantes e XP são ganhos uma vez por lição.',
   );
+  expect(diamonds).toBe(30);
+  await tap('result-back');
+
+  // The explanation again: it is read to the end and opens the lesson
+  // after it, with the same diamonds as before.
+  await tap('path-lesson-3');
+  await tap('explanation-forward');
+  await tap('explanation-forward');
+  expect(stack()).toEqual(['Home', 'CodeCompletionExercise']);
   expect(diamonds).toBe(30);
   act(() => tree.unmount());
 });
