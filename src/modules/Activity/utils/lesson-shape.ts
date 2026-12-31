@@ -30,6 +30,8 @@ export interface ShownStep {
   text: string;
   code: string | null;
   output: string | null;
+  /** The message the program stops with, when it stops with an error. */
+  error: string | null;
   variables: StepVariable[];
 }
 
@@ -46,6 +48,7 @@ export const shownSteps = (lesson: Lesson | null): ShownStep[] =>
       text: step.text.trim(),
       code,
       output: code && isText(step.output) ? step.output : null,
+      error: code && isText(step.error) ? step.error.trim() : null,
       variables: code
         ? variables
             .filter(

@@ -35,6 +35,8 @@ export interface LearningPath {
   current: PathLesson | null;
   /** True when the course has lessons and every one is finished. */
   allDone: boolean;
+  /** True when a lesson of the course is a draft no teacher reviewed. */
+  hasDrafts: boolean;
 }
 
 // A lesson whose answer was shown is finished too: it opened the next.
@@ -92,6 +94,7 @@ export function buildPath(activities: Activity[] = []): LearningPath {
     finished,
     current,
     allDone: total > 0 && finished === total,
+    hasDrafts: activities.some(activity => activity.status === 'draft'),
   };
 }
 

@@ -33,6 +33,8 @@ type RevealStatus = 'idle' | 'asking' | 'failed';
 export interface LessonState {
   phase: LessonPhase;
   lesson: Lesson | null;
+  /** True for a lesson no teacher has reviewed yet. */
+  draft: boolean;
   status: AnswerStatus;
   /** The graded answer, once it is right. */
   result: AnswerResult | null;
@@ -74,7 +76,7 @@ const announce = (message: string) =>
  * differ in how the answer is built.
  */
 export function useLesson(activity: Activity, type: ActivityType): LessonState {
-  const {phase, lesson, reload, language, mounted} = useLessonLoad(
+  const {phase, lesson, draft, reload, language, mounted} = useLessonLoad(
     activity,
     type,
   );
@@ -215,6 +217,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
   return {
     phase,
     lesson,
+    draft,
     status,
     result,
     wrong: status === 'notYet' ? wrong : null,

@@ -21,6 +21,11 @@ interface Props {
   subtitle?: string;
   /** A small mark before the subtitle, such as the topic agent's shape. */
   subtitleIcon?: React.ReactNode;
+  /**
+   * One short word in a small outlined box after the subtitle, such as
+   * "Rascunho". A screen reader hears it once, with the title.
+   */
+  tag?: string;
   /** Shows a back chevron that calls this. Tab roots have none. */
   onBack?: () => void;
   /** Something before the title, such as Logi. */
@@ -30,6 +35,7 @@ interface Props {
 }
 
 const ICON = 24;
+const HEADER = 'header';
 const TOUCH = 44;
 
 /**
@@ -41,6 +47,7 @@ export const AppHeader: React.FC<Props> = ({
   title,
   subtitle,
   subtitleIcon,
+  tag,
   onBack,
   leading,
   actions = [],
@@ -57,19 +64,35 @@ export const AppHeader: React.FC<Props> = ({
       </TouchableOpacity>
     )}
     {leading}
-    <View style={styles.titles}>
+    <View
+      style={styles.titles}
+      // With a tag the three are one thing to hear: "Lição, Variáveis,
+      // Rascunho". Without one, nothing changes.
+      accessible={!!tag}
+      accessibilityRole={tag ? HEADER : undefined}
+      accessibilityLabel={
+        tag ? [title, subtitle, tag].filter(Boolean).join(', ') : undefined
+      }>
       <Text
-        accessibilityRole="header"
+        // The group around it is the header when there is a tag.
+        accessibilityRole={tag ? undefined : HEADER}
         numberOfLines={1}
-        style={subtitle ? styles.titleWithSubtitle : styles.title}>
+        style={subtitle || tag ? styles.titleWithSubtitle : styles.title}>
         {title}
       </Text>
-      {!!subtitle && (
+      {(!!subtitle || !!tag) && (
         <View style={styles.subtitleRow}>
           {subtitleIcon}
-          <Text numberOfLines={1} style={styles.subtitle}>
-            {subtitle}
-          </Text>
+          {!!subtitle && (
+            <Text numberOfLines={1} style={styles.subtitle}>
+              {subtitle}
+            </Text>
+          )}
+          {!!tag && (
+            <Text numberOfLines={1} style={styles.tag} testID="app-header-tag">
+              {tag}
+            </Text>
+          )}
         </View>
       )}
     </View>
@@ -93,8 +116,10 @@ export const AppHeader: React.FC<Props> = ({
 );
 
 const styles = StyleSheet.create({
+  // Taller only when a large font needs it: a fixed height cut the title.
   bar: {
-    height: 64,
+    minHeight: 64,
+    paddingVertical: theme.spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.s,
@@ -140,6 +165,17 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     ...theme.type.caption,
     color: theme.colors.muted,
+  },
+  // An outline and a word, in the header's own greys: a label, not an
+  // alarm. It keeps its width; a long subtitle is the one that shrinks.
+  tag: {
+    ...theme.type.caption,
+    lineHeight: 16,
+    paddingHorizontal: 6,
+    borderRadius: theme.radii.small,
+    borderWidth: 1,
+    borderColor: theme.colors.muted,
+    color: theme.colors.text,
   },
 });
 

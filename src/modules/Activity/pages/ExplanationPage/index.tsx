@@ -47,7 +47,7 @@ type ReadStatus = 'idle' | 'sending' | 'failed';
 export const Explanation: React.FC<Props> = ({route, navigation}) => {
   const {activity} = route.params;
   const {course, finishLesson} = useHome();
-  const {phase, lesson, reload, language, mounted} = useLessonLoad(
+  const {phase, lesson, draft, reload, language, mounted} = useLessonLoad(
     activity,
     ActivityType.explanation,
   );
@@ -158,6 +158,7 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
   return (
     <LessonScreen
       onBack={navigation.goBack}
+      draft={draft}
       subtitle={lesson?.topic ? translateConcepts(lesson.topic) : undefined}>
       <LessonWaiting phase={phase} reload={reload} onBack={navigation.goBack} />
       {phase === 'ready' && step && (

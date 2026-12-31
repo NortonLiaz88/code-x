@@ -66,5 +66,13 @@ export function useLessonLoad(activity: Activity, type: ActivityType) {
     load();
   }, [load]);
 
-  return {phase, lesson, reload: load, language, mounted};
+  return {
+    phase,
+    lesson,
+    // The lesson says it once it loads; until then, the path's copy does.
+    draft: (lesson?.status ?? activity.status) === 'draft',
+    reload: load,
+    language,
+    mounted,
+  };
 }

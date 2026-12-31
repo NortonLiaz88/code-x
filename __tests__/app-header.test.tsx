@@ -1,6 +1,6 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {Text, TouchableOpacity} from 'react-native';
+import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import {describe, expect, it, jest} from '@jest/globals';
 
 import {AppHeader, HeaderAction} from '../src/components/AppHeader';
@@ -74,5 +74,15 @@ describe('AppHeader', () => {
       'a',
       'b',
     ]);
+  });
+
+  // With the font at 200 % the two lines need more than the usual 64 dp.
+  it('grows with the font instead of cutting the title', () => {
+    const tree = render(<AppHeader title="Lição" subtitle="Variáveis" />);
+    const bar = StyleSheet.flatten(
+      tree.root.findAllByType(View)[0]!.props.style,
+    );
+    expect(bar.minHeight).toBe(64);
+    expect(bar.height).toBeUndefined();
   });
 });

@@ -109,6 +109,11 @@ export const ResultPage: React.FC<Props> = ({route, navigation}) => {
       <Text style={styles.saved} testID="result-saved">
         {t(courseDone ? 'result.savedCourseDone' : 'result.saved')}
       </Text>
+      {courseDone && (
+        <Text style={styles.saved} testID="result-next-step">
+          {t('path.nextStep')}
+        </Text>
+      )}
       {next && (
         <DefaultButton
           type="PRIMARY"
