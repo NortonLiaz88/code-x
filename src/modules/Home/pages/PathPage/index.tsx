@@ -17,6 +17,7 @@ import {Notice} from '../../../../components/Notice';
 import {Pulse} from '../../../../components/Pulse';
 import {t} from '../../../../i18n';
 import {Course} from '../../../../models/course';
+import {useSettings} from '../../../../services/monitoring';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
 import {languageName} from '../../../../utils/programming';
@@ -313,6 +314,9 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   const {course, courseStatus, profile, fetchCourses, fetchProfile} = useHome();
   // Knows every screen by name: the tutor is another tab.
   const tabs = useNavigation();
+  // A line from the team, such as a service down for maintenance. It is
+  // read when the app starts and stays the same until it is closed.
+  const {notice} = useSettings();
 
   // The lessons and the diamonds: a try again needs both, like opening.
   const load = useCallback(() => {
@@ -382,6 +386,11 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
       ) : (
         <>
           <ProgressBand path={path} diamonds={diamonds} />
+          {!!notice && (
+            <Text style={styles.drafts} testID="path-notice-team">
+              {notice}
+            </Text>
+          )}
           {path.hasDrafts && (
             // Once for the course, above the list: not on every lesson.
             <Text style={styles.drafts} testID="path-drafts">

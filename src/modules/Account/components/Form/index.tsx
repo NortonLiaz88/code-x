@@ -1,7 +1,8 @@
 import React from 'react';
 import {Controller, useWatch} from 'react-hook-form';
 import {useNavigation} from '@react-navigation/native';
-import {StyleSheet} from 'react-native';
+import {AccessibilityInfo, StyleSheet} from 'react-native';
+import Toast from 'react-native-toast-message';
 
 import {Card, Footer, FormWrapper, SectionTitle, Section} from './styles';
 import DefaultButton from '../../../../components/DefaultButton';
@@ -10,6 +11,12 @@ import {ListGroup, ListRow, SwitchRow} from '../../../../components/List';
 import {useAccount} from '../../hooks/account';
 import {t} from '../../../../i18n';
 import {AccountSwitch} from '../../service/account-service';
+import {
+  hasFirebase,
+  MonitoringSwitch,
+  setSwitch,
+  useSwitches,
+} from '../../../../services/monitoring';
 
 // Each switch saves as soon as it is tapped; the hint says what it changes.
 const SWITCHES = [
@@ -33,6 +40,83 @@ const SWITCHES = [
   label: string;
   hint: string;
 }[];
+
+// What may leave the phone. Each is off until the student turns it on,
+// and the hint says what is sent and what never is.
+const MONITORING_SWITCHES = [
+  {
+    name: 'crashReports',
+    label: 'monitoring.crashReports',
+    hint: 'monitoring.crashReportsHint',
+  },
+  {
+    name: 'usageData',
+    label: 'monitoring.usageData',
+    hint: 'monitoring.usageDataHint',
+  },
+  {
+    name: 'notifications',
+    label: 'monitoring.notifications',
+    hint: 'monitoring.notificationsHint',
+  },
+] as const satisfies readonly {
+  name: MonitoringSwitch;
+  label: string;
+  hint: string;
+}[];
+
+/**
+ * Crash reports, usage data and notices: only in a build with Firebase
+ * (docs/firebase.md). They are saved on this phone, not with the profile.
+ */
+const MonitoringSwitches: React.FC = () => {
+  const switches = useSwitches();
+  // Android refused the notification permission: how to allow it later.
+  const [refused, setRefused] = React.useState(false);
+
+  if (!hasFirebase()) {
+    return null;
+  }
+
+  const toggle = async (name: MonitoringSwitch, value: boolean) => {
+    if (name === 'notifications') {
+      setRefused(false);
+    }
+    const result = await setSwitch(name, value);
+    if (result === 'refused') {
+      setRefused(true);
+      AccessibilityInfo.announceForAccessibility(
+        t('monitoring.notificationsRefused'),
+      );
+    } else if (result === 'failed') {
+      Toast.show({
+        type: 'customError',
+        text1: t('common.error'),
+        text2: t('monitoring.switchFailed'),
+        visibilityTime: 3500,
+      });
+    }
+  };
+
+  return (
+    <ListGroup
+      title={t('monitoring.title')}
+      footnote={t(
+        refused ? 'monitoring.notificationsRefused' : 'monitoring.footnote',
+      )}>
+      {MONITORING_SWITCHES.map(({name, label, hint}) => (
+        <SwitchRow
+          key={name}
+          label={t(label)}
+          hint={t(hint)}
+          value={switches[name]}
+          onValueChange={value => toggle(name, value)}
+          testID={`switch-${name}`}
+        />
+      ))}
+    </ListGroup>
+  );
+};
 
 /**
  * Configurações: the accessibility switches first, so they are reachable
@@ -73,6 +157,8 @@ export const AccountForm: React.FC = () => {
           />
         ))}
       </ListGroup>
+
+      <MonitoringSwitches />
 
       <Section>
         <SectionTitle accessibilityRole="header">
