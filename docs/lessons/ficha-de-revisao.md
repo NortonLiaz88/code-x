@@ -2,7 +2,7 @@
 
 Para professores, especialistas e estudantes que revisam as lições do CodeX. Não é preciso saber usar o GitHub: a equipe envia a lição e recebe suas respostas no formato que for melhor para você, como documento, e-mail ou conversa.
 
-O CodeX é um aplicativo que ajuda estudantes universitários autistas a aprender programação. As lições são curtas e feitas no celular. Os rascunhos são escritos com ajuda de inteligência artificial, mas **quem aprova uma lição é sempre uma pessoa, nunca a inteligência artificial**.
+O CodeX é um aplicativo para aprender programação, feito primeiro para estudantes autistas e aberto a qualquer pessoa. As lições são curtas e feitas no celular. Os rascunhos são escritos com ajuda de inteligência artificial, mas **quem aprova uma lição é sempre um professor, nunca a inteligência artificial**.
 
 ## Dados
 
@@ -34,7 +34,7 @@ Responda com suas palavras, se quiser:
 
 ## Parte B: clareza e acessibilidade
 
-Para quem conhece o autismo no ensino superior e para estudantes autistas. Se você é estudante, responda por você: não é preciso falar por outras pessoas.
+Para o professor que aprova a lição, e para qualquer pessoa que queira ajudar. A opinião de estudantes autistas e de quem conhece o autismo no ensino superior vale muito aqui, em qualquer momento. Se você é estudante, responda por você: não é preciso falar por outras pessoas.
 
 Responda sim, não ou não sei:
 

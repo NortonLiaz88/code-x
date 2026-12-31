@@ -24,7 +24,9 @@ Until an MVP is finished, its screens are not fit for testers. When it is, raise
 
 ## Rules every MVP follows
 
-CodeX is made for autistic university students, so it stays calm and predictable. Testers asked for some of these rules, such as shorter answers and no typing animation ([SBIE 2024 paper](https://doi.org/10.5753/sbie.2024.242533)).
+**Who it is for** (decided on 2026-12-31): autistic students first, and anyone who wants to learn programming. Accessibility is what CodeX is known for, so these rules are never traded for a feature. Testers asked for some of them, such as shorter answers and no typing animation ([SBIE 2024 paper](https://doi.org/10.5753/sbie.2024.242533)).
+
+We say only what the app does. The first version was tested with autistic students. Today's hasn't been, and no autism specialist has reviewed it, so no text may suggest that.
 
 - Text is short, literal and in Portuguese, from `src/i18n/pt-BR.ts`.
 - Motion takes 150 to 250 ms with no bounce, and Reduce motion makes it instant.
