@@ -13,7 +13,8 @@ Read the whole diff against `origin/main`, the issue it says it closes, and the 
 3. **The project's rules**
    - App: text comes from `src/i18n/pt-BR.ts`; colours and sizes from `src/styles/theme.ts`; movement lasts 150 to 250 ms, never bounces, and is instant with Reduce motion; nothing is said by colour alone; no `console`.
    - API: every query is limited to the student who asks; only `status` of a lesson's record reaches the app; no `console` outside scripts.
-   - Issues, commits and pull requests are in English; texts for students are in Brazilian Portuguese, short and literal.
+   - Everything a developer reads is in English: routes and page addresses, file names, functions, variables, database fields, environment variables, comments, tests, issues, commits and pull requests. A Portuguese name is a finding, even when the page behind it is in Portuguese (`/delete-account`, not `/apagar-conta`).
+   - Everything a student or a teacher reads is in Brazilian Portuguese, short and literal.
 4. **Comments and names** that say something the code doesn't do.
 
 Check a suspicion in the code before you report it, and try to prove yourself wrong. A finding that you couldn't confirm goes in a separate list, marked as such. No praise, and no notes about style that the linters already cover.
