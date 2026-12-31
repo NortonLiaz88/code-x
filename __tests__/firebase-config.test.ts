@@ -25,7 +25,6 @@ describe('Firebase defaults', () => {
     'firebase_analytics_collection_enabled',
     'firebase_crashlytics_collection_enabled',
     'rnfirebase_crashlytics_auto_collection_enabled',
-    'firebase_performance_collection_enabled',
     'firebase_messaging_auto_init_enabled',
     'google_analytics_adid_collection_enabled',
     'google_analytics_ssaid_collection_enabled',
@@ -52,7 +51,6 @@ describe('Firebase defaults', () => {
     'crashlytics_auto_collection_enabled',
     // Its own handler would send error messages as they are.
     'crashlytics_is_error_generation_on_js_crash_enabled',
-    'perf_auto_collection_enabled',
     'messaging_auto_init_enabled',
     'messaging_android_notification_delivery_metrics_export_enabled',
   ])('firebase.json turns %s off', name => {
@@ -63,6 +61,7 @@ describe('Firebase defaults', () => {
     'com.google.android.gms.permission.AD_ID',
     'android.permission.ACCESS_ADSERVICES_AD_ID',
     'android.permission.ACCESS_ADSERVICES_ATTRIBUTION',
+    'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
   ])('the manifest removes the permission %s', name => {
     expect(manifest).toContain(
       `<uses-permission android:name="${name}" tools:node="remove" />`,
@@ -99,10 +98,27 @@ describe('Firebase defaults', () => {
     expect(read('.gitignore')).toContain('android/app/google-services.json');
   });
 
-  it('requests are not recorded: their addresses can hold an id', () => {
-    expect(read('android/app/build.gradle')).not.toContain(
-      'apply plugin: "com.google.firebase.firebase-perf"',
-    );
+  it('Performance Monitoring is not in the app', () => {
+    expect(read('package.json')).not.toContain('@react-native-firebase/perf');
+    expect(read('android/app/build.gradle')).not.toContain('firebase-perf');
     expect(read('android/build.gradle')).not.toContain('perf-plugin');
+  });
+
+  it('the app starts the monitoring layer, once, when it loads', () => {
+    const app = read('App.tsx');
+    expect(app).toContain(
+      "import {startMonitoring} from './src/services/monitoring';",
+    );
+    expect(app.match(/^startMonitoring\(\);$/gm)).toHaveLength(1);
+  });
+
+  it.each([
+    ['ci.yml', 'com\\.river\\.codex\\.beta'],
+    ['release.yml', 'com\\.river\\.codex'],
+  ])('%s stops when the Firebase file lacks its app', (workflow, app) => {
+    const steps = read(`.github/workflows/${workflow}`);
+    const check = steps.indexOf(`'"package_name" *: *"${app}"'`);
+    expect(check).toBeGreaterThan(steps.indexOf('base64 -d >'));
+    expect(steps.indexOf('gradlew')).toBeGreaterThan(check);
   });
 });

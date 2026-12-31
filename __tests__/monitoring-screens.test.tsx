@@ -5,13 +5,14 @@ import {useForm} from 'react-hook-form';
 import {PermissionsAndroid, Platform} from 'react-native';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 import {getApps} from '@react-native-firebase/app';
-import {getPerformance} from '@react-native-firebase/perf';
 import {
   activate,
   fetchConfig,
   getValue,
 } from '@react-native-firebase/remote-config';
-import {deleteToken} from '@react-native-firebase/messaging';
+import {deleteToken, subscribeToTopic} from '@react-native-firebase/messaging';
+import {logEvent} from '@react-native-firebase/analytics';
+import {onToast, ToastMessage} from '../src/utils/toast';
 import {resetAnalyticsData} from '@react-native-firebase/analytics';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
@@ -20,7 +21,11 @@ jest.mock('react-native-responsive-fontsize', () => ({
 }));
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual<object>('@react-navigation/native'),
-  useNavigation: () => ({navigate: jest.fn(), goBack: jest.fn()}),
+  useNavigation: () => ({
+    navigate: jest.fn(),
+    goBack: jest.fn(),
+    isFocused: () => true,
+  }),
   useFocusEffect: (effect: () => void) =>
     jest
       .requireActual<typeof import('react')>('react')
@@ -42,6 +47,9 @@ import {
 } from '../src/modules/Auth/hooks/use-auth';
 import {HomeProvider} from '../src/modules/Home/hooks/use-home';
 import {PathPage} from '../src/modules/Home/pages/PathPage';
+import {useLesson} from '../src/modules/Activity/hooks/use-lesson';
+import {ActivityType} from '../src/enums';
+import {Activity} from '../src/models/course';
 import {ListGroup, SwitchRow} from '../src/components/List';
 import {setSwitch, startMonitoring} from '../src/services/monitoring';
 import {t} from '../src/i18n';
@@ -106,7 +114,6 @@ const tap = (tree: renderer.ReactTestRenderer, name: string) =>
 
 beforeEach(() => {
   apps.mockReturnValue([{}]);
-  (getPerformance as unknown as Mock).mockReturnValue({});
   Object.defineProperty(Platform, 'OS', {value: 'android'});
   Object.defineProperty(Platform, 'Version', {value: 34});
 });
@@ -144,6 +151,56 @@ describe('Configurações', () => {
       .find(item => item.props.title === t('monitoring.title'))!;
     expect(group.props.footnote).toBe(t('monitoring.notificationsRefused'));
     expect(group.props.footnote).toMatch(/Configurações do celular/);
+  });
+
+  it('says so when a switch could not be turned on', async () => {
+    jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue('granted');
+    (subscribeToTopic as unknown as Mock).mockRejectedValueOnce(
+      new Error('offline'),
+    );
+    const toasts: ToastMessage[] = [];
+    const stop = onToast(toast => toasts.push(toast));
+    const tree = await openSettings();
+
+    await tap(tree, 'notifications');
+    stop();
+
+    expect(monitoringSwitches(tree)[2].props.value).toBe(false);
+    expect(toasts).toEqual([
+      {
+        type: 'error',
+        title: t('common.error'),
+        message: 'Não deu para ligar. A opção continua desligada.',
+      },
+    ]);
+  });
+
+  it('says everything that is sent', async () => {
+    const tree = await openSettings();
+    const [crash, usage, notices] = monitoringSwitches(tree).map(
+      row => row.props.hint as string,
+    );
+    [
+      'parte do código',
+      'versão do app',
+      'modelo do celular',
+      'versão do Android',
+      'código aleatório',
+      'fechar e abrir o app',
+    ].forEach(words => expect(crash).toContain(words));
+    [
+      'lição foi aberta ou terminada',
+      'conversa com o tutor começou',
+      'versão do app',
+      'modelo do celular',
+      'versão do Android',
+      'idioma',
+      'país',
+      'código aleatório',
+    ].forEach(words => expect(usage).toContain(words));
+    ['código aleatório', 'versão do app', 'idioma', 'país'].forEach(words =>
+      expect(notices).toContain(words),
+    );
   });
 
   it('turns a switch on at once', async () => {
@@ -189,10 +246,13 @@ describe('Início', () => {
     await setSwitch('usageData', true);
     (activate as unknown as Mock).mockResolvedValue(true);
     (fetchConfig as unknown as Mock).mockResolvedValue(undefined);
-    (getValue as unknown as Mock).mockReturnValue({
+    (getValue as unknown as Mock).mockImplementation((_config, key) => ({
       getSource: () => 'remote',
-      asString: () => 'O tutor está em <b>manutenção</b>\naté as 14h.',
-    });
+      asString: () =>
+        key === 'notice'
+          ? 'O tutor está em <b>manutenção</b>\naté as 14h.'
+          : '2999-01-01T14:00:00-03:00',
+    }));
     await startMonitoring();
     jest.spyOn(api, 'get').mockImplementation(async (url: string) => ({
       data:
@@ -231,5 +291,97 @@ describe('Início', () => {
     expect(notice[0].props.children).toBe(
       'O tutor está em manutenção até as 14h.',
     );
+  });
+});
+
+describe('a lesson', () => {
+  const QUESTION = 'Qual linha repete o texto de Ana Souza?';
+  const ANSWER = 'for nome in ["Ana Souza"]: print(nome)';
+  const activity = {
+    id: 7,
+    name: 'Atividade de Ana',
+    description: 'Descrição com Ana',
+    type: ActivityType.multiple_choice,
+    referenceId: 'ref-7',
+    courseId: 1,
+    topic: 'Control Structures',
+    enabled: true,
+    finished: false,
+  } as Activity;
+  const course = {
+    id: 1,
+    name: 'Python',
+    language: 'Python',
+    level: 'beginner',
+    activities: [activity],
+  };
+  const events = () =>
+    (logEvent as unknown as Mock).mock.calls.map(call => call.slice(1));
+
+  const open = async () => {
+    jest.spyOn(api, 'get').mockImplementation(async (url: string) => ({
+      data:
+        url === '/courses/active'
+          ? course
+          : url.startsWith('/activities/')
+          ? {question: QUESTION, alternatives: {a: ANSWER, b: 'print(Ana)'}}
+          : {id: 1, diamonds: 0, progress: null},
+    }));
+    let lesson!: ReturnType<typeof useLesson>;
+    const Probe = () => {
+      lesson = useLesson(activity, ActivityType.multiple_choice);
+      return null;
+    };
+    await mount(
+      <HomeProvider>
+        <Probe />
+      </HomeProvider>,
+    );
+    return () => lesson;
+  };
+
+  beforeEach(async () => {
+    (logEvent as unknown as Mock).mockClear();
+    await setSwitch('usageData', true);
+  });
+
+  it('says which kind, unit and language was opened and finished, and nothing the student read or wrote', async () => {
+    const lesson = await open();
+    expect(lesson().phase).toBe('ready');
+    expect(events()).toEqual([
+      [
+        'lesson_opened',
+        {
+          kind: 'multiple_choice',
+          unit: 'control_structures',
+          language: 'python',
+        },
+      ],
+    ]);
+
+    jest.spyOn(api, 'post').mockResolvedValue({data: {correct: false}});
+    await act(async () => lesson().send('print(Ana)'));
+    expect(events()).toHaveLength(1);
+
+    jest.spyOn(api, 'post').mockResolvedValue({data: {correct: true}});
+    await act(async () => lesson().send(ANSWER));
+
+    expect(events()[1]).toEqual([
+      'lesson_finished',
+      {
+        kind: 'multiple_choice',
+        unit: 'control_structures',
+        language: 'python',
+      },
+    ]);
+    expect(events()).toHaveLength(2);
+    expect(JSON.stringify(events())).not.toMatch(/ana|souza|print|ref-7/i);
+  });
+
+  it('sends nothing with the switch off', async () => {
+    await setSwitch('usageData', false);
+    const lesson = await open();
+    expect(lesson().phase).toBe('ready');
+    expect(events()).toEqual([]);
   });
 });
