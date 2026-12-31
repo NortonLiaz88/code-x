@@ -75,6 +75,9 @@ type Tree = renderer.ReactTestRenderer;
 
 let post: jest.SpiedFunction<typeof api.post>;
 let said: jest.SpiedFunction<typeof AccessibilityInfo.announceForAccessibility>;
+let focused: jest.SpiedFunction<
+  typeof AccessibilityInfo.sendAccessibilityEvent
+>;
 
 const phone = (constants: object | undefined, versionName?: unknown) => {
   Object.defineProperty(Platform, 'OS', {value: 'android', configurable: true});
@@ -97,6 +100,9 @@ beforeEach(() => {
   post = jest.spyOn(api, 'post').mockResolvedValue({data: {id: 12}});
   said = jest
     .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .mockImplementation(() => undefined);
+  focused = jest
+    .spyOn(AccessibilityInfo, 'sendAccessibilityEvent')
     .mockImplementation(() => undefined);
   jest
     .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
@@ -476,6 +482,8 @@ describe('Relatar um problema', () => {
     expect(said).toHaveBeenLastCalledWith(
       `Relato enviado. O número do seu relato é 12. ${words.sentBody}`,
     );
+    // A screen reader goes to the title of what took the form's place.
+    expect(focused).toHaveBeenCalledWith(expect.anything(), 'focus');
     // The form is gone: nothing to send twice.
     expect(tree.root.findAllByType(TextInput)).toEqual([]);
     await act(async () => byId(tree, 'report-done').props.onPress());
