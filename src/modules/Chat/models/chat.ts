@@ -44,6 +44,8 @@ export interface ChatReply {
   // Set when the question belongs to another agent: the tutor only points
   // there, and the app offers a new chat with that agent.
   suggestedSubject: TutorSubject | '';
+  /** Questions left today: the API says it only from 10 down. */
+  questionsLeft?: number;
 }
 
 /** One row of GET /chat/sessions. */

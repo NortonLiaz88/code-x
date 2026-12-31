@@ -244,7 +244,7 @@ const styles = StyleSheet.create({
   box: {
     borderRadius: theme.radii.field,
     borderWidth: 1,
-    borderColor: theme.colors.lineStrong,
+    borderColor: theme.colors.line,
     backgroundColor: theme.colors.surface,
     overflow: 'hidden',
   },

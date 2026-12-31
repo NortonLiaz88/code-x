@@ -34,7 +34,7 @@ import {
 import {ChatHeader} from '../../modules/Chat/components/ChatHeader';
 import LoadingBotResponse from '../../modules/Chat/components/LoadinBotResponse';
 import {ChatStackParamList} from '../../routes/chat.stack.routes';
-import {ChatWrapper, OfflineNotice} from './styles';
+import {ChatWrapper, OfflineNotice, QuestionsLeft} from './styles';
 import {t} from '../../i18n';
 import {useConfirmDialog} from '../../components/ConfirmDialog';
 import {useMotion} from '../../hooks/useMotion';
@@ -49,6 +49,19 @@ import {ConnectionError} from '../../models/connection-error';
 // With a large font the replies scroll in this much of the screen, so the
 // answer they reply to stays in view.
 const REPLIES_SHARE = 0.3;
+
+/** What the student reads under the conversation, once few are left. */
+export const questionsLeftText = (left?: number): string => {
+  if (left === undefined) {
+    return '';
+  }
+  if (left <= 0) {
+    return t('chat.noQuestionsLeft');
+  }
+  return left === 1
+    ? t('chat.lastQuestion')
+    : t('chat.questionsLeft', {count: left});
+};
 
 export default function Chat() {
   const navigation =
@@ -69,6 +82,7 @@ export default function Chat() {
     online,
     loadingResponse,
     waitingForTutor,
+    questionsLeft,
     setCurrentMessage,
     sendMessage,
     resendMessage,
@@ -282,11 +296,23 @@ export default function Chat() {
             keyExtractor={message => message.id}
             // The reply takes its place, so it goes at once.
             ListFooterComponent={
-              <Announced>
-                <Fade visible={waitingForTutor} exit={false}>
-                  <LoadingBotResponse />
-                </Fade>
-              </Announced>
+              <>
+                <Announced>
+                  <Fade visible={waitingForTutor} exit={false}>
+                    <LoadingBotResponse />
+                  </Fade>
+                </Announced>
+                {/* In the list, so with a large font it scrolls too. */}
+                <Announced>
+                  <Fade
+                    visible={questionsLeft !== undefined}
+                    appear={opened.current}>
+                    <QuestionsLeft>
+                      {questionsLeftText(questionsLeft)}
+                    </QuestionsLeft>
+                  </Fade>
+                </Announced>
+              </>
             }
           />
           <JumpToLatest visible={showJump} onPress={() => goToEnd(!reduced)} />

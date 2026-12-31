@@ -55,27 +55,22 @@ export const DRAWN: Pair[] = [
   ],
   ['a chosen option on the screen', colors.primary, colors.ground],
   ['a field with an error', colors.danger, colors.surface],
-  ['a switch that is off', colors.switchOff, colors.surface],
+  [
+    'the line around a field, an option, a switch that is off',
+    colors.lineStrong,
+    colors.surface,
+  ],
+  ['the line around a word, a line of code', colors.lineStrong, colors.ground],
   ['sending, going to the newest message', colors.onPrimary, colors.primary],
   ['resending a question', colors.onPrimary, colors.danger],
   ['the icons over code in the chat', codeColors.text, '#1C262B'],
-];
-
-/**
- * Below 3:1, waiting for the owner to choose a colour: these lines show
- * where to type and where to tap. When their token changes, move them to
- * DRAWN.
- */
-export const WAITING: Pair[] = [
-  ['the line around a field, an option', colors.lineStrong, colors.surface],
-  ['the line around a word, a line of code', colors.lineStrong, colors.ground],
-  ['the screen in a chosen option', colors.lineStrong, colors.tint],
 ];
 
 /** Nothing is lost without seeing these: words beside them say the same. */
 export const DECORATION: Pair[] = [
   ['the thin line of a card', colors.line, colors.surface],
   ['the same line on the screen, steps to come', colors.line, colors.ground],
+  ['the screen in a chosen option', colors.line, colors.tint],
   ['the line of the current lesson', colors.tintBorder, colors.surface],
   ["the line of the student's messages", colors.tintBorder, colors.ground],
   ['the line of a quick reply', '#A5D6A7', colors.ground],

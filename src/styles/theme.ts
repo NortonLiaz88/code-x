@@ -26,10 +26,11 @@ const colors = {
   /** Cards, sheets, headers. */
   surface: '#FFFFFF',
   line: '#E6EAF2',
-  /** Field borders. */
-  lineStrong: '#DDE3EF',
-  /** The track of a switch that is off: seen on white (3.3:1), not dark. */
-  switchOff: '#848DA8',
+  /**
+   * What shows where to type or to tap: the line around a field or an
+   * option, a switch that is off. 3.3:1 on white, 3.1:1 on the screen.
+   */
+  lineStrong: '#848DA8',
   disabled: '#EDF1F7',
   backdrop: '#121320bb',
 } as const;
