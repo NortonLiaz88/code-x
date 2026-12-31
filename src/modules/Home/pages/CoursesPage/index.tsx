@@ -13,6 +13,7 @@ import DefaultButton from '../../../../components/DefaultButton';
 import {Notice} from '../../../../components/Notice';
 import {Pulse} from '../../../../components/Pulse';
 import {CourseLevel, Language} from '../../../../enums';
+import {useReadWhenReady} from '../../../../hooks/useScreenTitle';
 import {t} from '../../../../i18n';
 import {CourseSummary} from '../../../../models/course';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
@@ -92,6 +93,9 @@ export const CoursesPage: React.FC<Props> = ({navigation}) => {
     load();
   }, [load]);
 
+  const start = useReadWhenReady<React.ComponentRef<typeof Text>>(
+    phase === 'ready',
+  );
   const languages = useMemo(
     () => languageOptions(courses, own?.language),
     [courses, own],
@@ -159,6 +163,7 @@ export const CoursesPage: React.FC<Props> = ({navigation}) => {
             contentContainerStyle={styles.content}>
             <RadioRows
               title={t('courses.language')}
+              titleRef={start}
               options={languages}
               selected={language}
               locked={saving}

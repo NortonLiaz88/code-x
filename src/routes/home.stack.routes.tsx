@@ -1,5 +1,6 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
+import {readTitleOnOpen} from '../hooks/useScreenTitle';
 import Home from '../screens/Home';
 import Courses from '../screens/Courses';
 import {Activity} from '../models/course';
@@ -30,7 +31,9 @@ const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 export function HomeStackScreen() {
   const screenOptions = useStackOptions();
   return (
-    <HomeStack.Navigator screenOptions={screenOptions}>
+    <HomeStack.Navigator
+      screenOptions={screenOptions}
+      screenListeners={readTitleOnOpen}>
       <HomeStack.Screen name="Home" component={Home} />
       <HomeStack.Screen name="Courses" component={Courses} />
       <HomeStack.Screen

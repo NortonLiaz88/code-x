@@ -65,6 +65,8 @@ const ptBR = {
     forgotPassword: 'Esqueci minha senha',
     invalidCredentials: 'E-mail ou senha não conferem.',
     failedTitle: 'Não deu para entrar',
+    sessionEndedTitle: 'Entre de novo',
+    sessionEnded: 'Sua sessão terminou. Seu progresso está guardado.',
   },
   signUp: {
     step: 'Passo {{step}} de {{total}}',
@@ -177,6 +179,20 @@ const ptBR = {
     send: 'Enviar',
     resend: 'Enviar de novo',
     waiting: 'Aguardando conexão para enviar',
+    // Under a question that didn't go out, beside the button to resend it.
+    notSent: 'Não foi enviada',
+    // What a screen reader hears when that happens.
+    notSentSpoken:
+      'Sua mensagem não foi enviada. Para tentar de novo, use o botão Enviar de novo.',
+    // The same, when the API says why.
+    failedSpoken: '{{reason}} Para tentar de novo, use o botão Enviar de novo.',
+    tooLongTitle: 'A pergunta está muito longa',
+    tooLong:
+      'O máximo são {{max}} caracteres, e a sua tem {{count}}. O texto continua no campo, para você encurtar.',
+    // Who wrote a message, for a screen reader: the tutor's have no name.
+    yourMessage: 'Você: {{text}}',
+    // Read aloud once the whole answer has arrived.
+    spokenAnswer: 'O tutor respondeu: {{text}}',
     report: {
       button: 'Reportar resposta',
       title: 'Reportar esta resposta?',
@@ -411,8 +427,8 @@ const ptBR = {
     drafts:
       'Estas lições são rascunhos. Um professor ainda vai revisar cada uma.',
     empty: {
-      title: 'As lições de {{language}} ainda não estão prontas',
-      body: 'Quando houver lições, elas aparecem aqui. Você não precisa fazer nada.',
+      title: 'Este curso ainda não tem lições',
+      body: 'Quando houver, elas aparecem aqui. Você pode escolher outro curso.',
       tutor:
         'Enquanto isso, você pode tirar dúvidas de {{language}} com o tutor.',
       talk: 'Conversar com o tutor',
@@ -430,7 +446,8 @@ const ptBR = {
     levels: {
       beginner: {
         name: 'Iniciante',
-        topics: 'Variáveis, condições, funções e listas',
+        // What the first units teach. Change it when more of them open.
+        topics: 'Os primeiros passos: mostrar na tela, valores e variáveis',
       },
       intermediate: {
         name: 'Intermediário',
@@ -457,6 +474,8 @@ const ptBR = {
     loading: 'Carregando a lição…',
     loadFailed: 'Não foi possível carregar a lição.',
     unavailable: 'Este tipo de lição ainda não está disponível no app.',
+    // The team took the lesson out while it was open.
+    gone: 'Esta lição saiu do curso. O que você já fez continua guardado.',
     backToLessons: 'Voltar para as lições',
     send: 'Enviar resposta',
     // Beside Send, once the API lets the student ask for the answer.
@@ -494,9 +513,8 @@ const ptBR = {
     },
     // "Explain first": a few short steps to read before the questions.
     steps: {
+      // Also read aloud when a step opens, with the step's title.
       step: 'Passo {{step}} de {{total}}',
-      // Read aloud when a step opens: "Passo 2 de 3. O range conta do 0".
-      spoken: 'Passo {{step}} de {{total}}. {{title}}',
       code: 'Exemplo de código',
       output: 'O programa mostra',
       error: 'O programa para com este erro',

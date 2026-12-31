@@ -2,7 +2,6 @@ import React from 'react';
 import {Controller, useWatch} from 'react-hook-form';
 import {useNavigation} from '@react-navigation/native';
 import {AccessibilityInfo, StyleSheet} from 'react-native';
-import Toast from 'react-native-toast-message';
 
 import {Card, Footer, FormWrapper, SectionTitle, Section} from './styles';
 import DefaultButton from '../../../../components/DefaultButton';
@@ -10,6 +9,7 @@ import DefaultInput from '../../../../components/DefaultInput';
 import {ListGroup, ListRow, SwitchRow} from '../../../../components/List';
 import {useAccount} from '../../hooks/account';
 import {t} from '../../../../i18n';
+import {showToast} from '../../../../utils/toast';
 import {AccountSwitch} from '../../service/account-service';
 import {
   hasFirebase,
@@ -89,11 +89,10 @@ const MonitoringSwitches: React.FC = () => {
         t('monitoring.notificationsRefused'),
       );
     } else if (result === 'failed') {
-      Toast.show({
-        type: 'customError',
-        text1: t('common.error'),
-        text2: t('monitoring.switchFailed'),
-        visibilityTime: 3500,
+      showToast({
+        type: 'error',
+        title: t('common.error'),
+        message: t('monitoring.switchFailed'),
       });
     }
   };
@@ -136,7 +135,9 @@ export const AccountForm: React.FC = () => {
   };
 
   return (
-    <FormWrapper contentContainerStyle={styles.content}>
+    <FormWrapper
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
       <ListGroup
         title={t('account.accessibility')}
         footnote={t('account.switchesSaveOnTap')}>
@@ -174,6 +175,7 @@ export const AccountForm: React.FC = () => {
                 value={props.value}
                 onChangeText={props.onChange}
                 onBlur={props.onBlur}
+                ref={props.ref}
                 isError={!!errors?.username?.message}
                 messageError={errors?.username?.message}
               />
@@ -188,6 +190,7 @@ export const AccountForm: React.FC = () => {
                 value={props.value}
                 onChangeText={props.onChange}
                 onBlur={props.onBlur}
+                ref={props.ref}
                 keyboardType="email-address"
                 isError={!!errors?.email?.message}
                 messageError={errors?.email?.message}
@@ -230,7 +233,9 @@ export const PasswordForm: React.FC = () => {
   };
 
   return (
-    <FormWrapper contentContainerStyle={styles.content}>
+    <FormWrapper
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled">
       <Card>
         <Controller
           control={control}
@@ -242,6 +247,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
+              ref={props.ref}
               isError={!!errors?.currentPassword?.message}
               messageError={errors?.currentPassword?.message}
             />
@@ -258,6 +264,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
+              ref={props.ref}
               isError={!!errors?.newPassword?.message}
               messageError={errors?.newPassword?.message}
             />
@@ -273,6 +280,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
+              ref={props.ref}
               isError={!!errors?.passwordConfirmation?.message}
               messageError={errors?.passwordConfirmation?.message}
             />

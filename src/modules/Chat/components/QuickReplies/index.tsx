@@ -12,7 +12,7 @@ export const QuickReplies: React.FC<Props> = ({replies, onSelect}) => {
   }
 
   return (
-    <QuickRepliesWrapper accessibilityRole="menu">
+    <QuickRepliesWrapper>
       {replies.map(reply => (
         <Chip
           key={reply}

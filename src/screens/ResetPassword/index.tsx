@@ -1,10 +1,10 @@
 import React, {useState} from 'react';
-import {KeyboardAvoidingView, Platform, StyleSheet} from 'react-native';
+import {ScrollView, StyleSheet} from 'react-native';
 import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Controller, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../utils/toast';
 
 import RegisterHeader from '../../components/RegisterHeader';
 import DefaultInput from '../../components/DefaultInput';
@@ -20,9 +20,12 @@ import {
   ExpiredResetLink,
   resetPassword,
 } from '../../modules/PasswordReset/service/password-reset-service';
-import {Container, Footer, Form, Title} from '../Login/styles';
+import {KeyboardRoom} from '../../components/KeyboardRoom';
+import {ScreenTitle} from '../../components/ScreenTitle';
+import {Container, Footer, Form} from '../Login/styles';
 import {Message} from '../ForgotPassword/styles';
 import {useTranslation} from 'react-i18next';
+import {announce} from '../../utils/screenReader';
 
 const FIELDS = [
   {name: 'password', label: 'passwordReset.newPassword'},
@@ -56,30 +59,27 @@ export default function ResetPassword() {
     setSending(true);
     try {
       await resetPassword(token, password);
-      Toast.show({
-        type: 'customSuccess',
-        visibilityTime: 3500,
-        text1: t('passwordReset.saved'),
-        text2: t('passwordReset.savedHint'),
-        autoHide: true,
+      showToast({
+        type: 'success',
+        title: t('passwordReset.saved'),
+        message: t('passwordReset.savedHint'),
       });
       popTo('Login');
     } catch (err) {
       if (err instanceof ExpiredResetLink) {
         setExpired(true);
+        announce(t('passwordReset.expired'));
       } else if (err instanceof BaseFormError && err.fields.length) {
         setError('password', {type: 'server', message: err.message});
       } else {
-        Toast.show({
-          type: 'customError',
-          visibilityTime: 3500,
-          text1:
+        showToast({
+          type: 'error',
+          title:
             err instanceof ConnectionError
               ? t('common.noConnection')
               : t('common.error'),
-          text2:
+          message:
             err instanceof Error ? err.message : t('passwordReset.saveFailed'),
-          autoHide: true,
         });
       }
     } finally {
@@ -88,72 +88,75 @@ export default function ResetPassword() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardRoom>
       <Container>
         <RegisterHeader onGoBack={() => popTo('Login')} />
-        <Title>
-          {expired
-            ? t('passwordReset.expiredTitle')
-            : t('passwordReset.newTitle')}
-        </Title>
-        <Form>
-          {expired ? (
-            <>
-              <Message>{t('passwordReset.expired')}</Message>
-              <Message>{t('passwordReset.expiredHint')}</Message>
-            </>
-          ) : (
-            <>
-              {FIELDS.map(input => (
-                <Controller
-                  key={input.name}
-                  control={control}
-                  name={input.name}
-                  render={({field}) => (
-                    <DefaultInput
-                      label={t(input.label)}
-                      hint={
-                        input.name === 'password'
-                          ? t('common.passwordRule')
-                          : undefined
-                      }
-                      secureTextEntry
-                      value={field.value}
-                      onChangeText={field.onChange}
-                      onBlur={field.onBlur}
-                      isError={!!errors[input.name]?.message}
-                      messageError={errors[input.name]?.message}
-                    />
-                  )}
-                />
-              ))}
-            </>
-          )}
-        </Form>
-        <Footer>
-          {expired ? (
-            <DefaultButton
-              title={t('passwordReset.requestNew')}
-              type={'PRIMARY'}
-              onPress={() => popTo('ForgotPassword')}
-            />
-          ) : (
-            <DefaultButton
-              title={t('passwordReset.save')}
-              type={'PRIMARY'}
-              loading={sending}
-              disabled={sending}
-              onPress={() => handleSubmit(onSubmit)()}
-            />
-          )}
-        </Footer>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled">
+          <ScreenTitle>
+            {expired
+              ? t('passwordReset.expiredTitle')
+              : t('passwordReset.newTitle')}
+          </ScreenTitle>
+          <Form>
+            {expired ? (
+              <>
+                <Message>{t('passwordReset.expired')}</Message>
+                <Message>{t('passwordReset.expiredHint')}</Message>
+              </>
+            ) : (
+              <>
+                {FIELDS.map(input => (
+                  <Controller
+                    key={input.name}
+                    control={control}
+                    name={input.name}
+                    render={({field}) => (
+                      <DefaultInput
+                        label={t(input.label)}
+                        hint={
+                          input.name === 'password'
+                            ? t('common.passwordRule')
+                            : undefined
+                        }
+                        secureTextEntry
+                        value={field.value}
+                        onChangeText={field.onChange}
+                        onBlur={field.onBlur}
+                        ref={field.ref}
+                        isError={!!errors[input.name]?.message}
+                        messageError={errors[input.name]?.message}
+                      />
+                    )}
+                  />
+                ))}
+              </>
+            )}
+          </Form>
+          <Footer>
+            {expired ? (
+              <DefaultButton
+                title={t('passwordReset.requestNew')}
+                type={'PRIMARY'}
+                onPress={() => popTo('ForgotPassword')}
+              />
+            ) : (
+              <DefaultButton
+                title={t('passwordReset.save')}
+                type={'PRIMARY'}
+                loading={sending}
+                disabled={sending}
+                onPress={() => handleSubmit(onSubmit)()}
+              />
+            )}
+          </Footer>
+        </ScrollView>
       </Container>
-    </KeyboardAvoidingView>
+    </KeyboardRoom>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: {flex: 1},
+  scroll: {flexGrow: 1},
 });

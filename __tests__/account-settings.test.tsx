@@ -4,9 +4,9 @@ import {useForm} from 'react-hook-form';
 import {describe, expect, it, jest} from '@jest/globals';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual<object>('@react-navigation/native'),
   useNavigation: () => ({navigate: mockNavigate, goBack: jest.fn()}),
 }));
 

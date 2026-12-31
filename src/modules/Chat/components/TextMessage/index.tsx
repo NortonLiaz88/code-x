@@ -16,8 +16,8 @@ import theme from '../../../../styles/theme';
 import {t} from '../../../../i18n';
 import Logi from '../../../../components/Logi';
 
-// With the button's 36 x 32, a 48 x 44 target.
-const REPORT_HIT_SLOP = {top: 6, bottom: 6, left: 6, right: 6};
+// With the button's 36 x 32, a 48 x 48 target.
+const REPORT_HIT_SLOP = {top: 10, bottom: 6, left: 6, right: 6};
 
 export interface TextMessageProps {
   item: Message;
@@ -48,6 +48,8 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
         <ResendButton
           accessibilityRole="button"
           accessibilityLabel={t('chat.resend')}
+          // Which one: the button comes before the message.
+          accessibilityHint={item.text}
           onPress={() => onResend(item)}>
           <ArrowRotateRight size="18" color={theme.colors.onPrimary} />
         </ResendButton>
@@ -55,12 +57,19 @@ export const TextMessageComponent: React.FC<TextMessageProps> = ({
 
       <MessageBubbleWrapper isAuthor={isStudent} wide={hasCode}>
         {isStudent ? (
-          <MessageText>{item.text}</MessageText>
+          // On screen the side and the colour say who wrote it.
+          <MessageText
+            accessibilityLabel={t('chat.yourMessage', {text: item.text})}>
+            {item.text}
+          </MessageText>
         ) : (
           <RichText text={item.text} />
         )}
         {item?.status === MessageStatus.Waiting && (
           <StatusText>{t('chat.waiting')}</StatusText>
+        )}
+        {item?.status === MessageStatus.Failed && (
+          <StatusText>{item.failure ?? t('chat.notSent')}</StatusText>
         )}
         {/* Google Play asks that AI answers can be reported in the app.
             Inside the bubble, so code answers keep their whole width. */}

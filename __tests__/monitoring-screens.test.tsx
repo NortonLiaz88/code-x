@@ -15,7 +15,6 @@ import {deleteToken} from '@react-native-firebase/messaging';
 import {resetAnalyticsData} from '@react-native-firebase/analytics';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 jest.mock('react-native-responsive-fontsize', () => ({
   RFValue: (value: number) => value,
 }));

@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../../utils/toast';
 
 import {useAuthProvider} from '../../Auth/hooks/use-auth';
 import {BaseFormError} from '../../../models/base-form-error';
@@ -18,12 +18,10 @@ import {
 import {t} from '../../../i18n';
 
 const showError = (title: string, message: string) =>
-  Toast.show({
-    type: 'customError',
-    visibilityTime: 3500,
-    text1: title,
-    text2: message,
-    autoHide: true,
+  showToast({
+    type: 'error',
+    title,
+    message,
   });
 
 /**
@@ -93,16 +91,18 @@ export function useSignUp() {
     setSending(false);
   };
 
+  /** False when something needs fixing; the first such field gets the cursor. */
   const next = async () => {
-    const valid = await form.trigger(STEPS[step].fields);
+    const valid = await form.trigger(STEPS[step].fields, {shouldFocus: true});
     if (!valid) {
-      return;
+      return false;
     }
     if (isLast) {
       await submit();
     } else {
       setStep(step + 1);
     }
+    return true;
   };
 
   /** False on the first step, so the screen can leave sign-up. */

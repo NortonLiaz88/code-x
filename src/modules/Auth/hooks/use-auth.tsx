@@ -8,7 +8,7 @@ import React, {
   useRef,
 } from 'react';
 import createAuthRefreshInterceptor from 'axios-auth-refresh';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../../utils/toast';
 import jwtDecode from 'jwt-decode';
 import {
   API_KEY,
@@ -143,7 +143,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
       let title = t('common.error');
       if (err instanceof BaseFormError) {
         const httpError = err.code;
-        if (httpError === 422 || httpError === 400) {
+        if ([400, 422, 429].includes(httpError)) {
           message = err.message;
           title = t('login.failedTitle');
 
@@ -158,12 +158,10 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         message = err.message;
         title = t('common.noConnection');
       }
-      Toast.show({
-        type: 'customError',
-        visibilityTime: 3500,
-        text1: title,
-        text2: message,
-        autoHide: true,
+      showToast({
+        type: 'error',
+        title,
+        message,
       });
       return false;
     } finally {
@@ -194,6 +192,17 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
 
   const logout = endSession;
 
+  // The API ended it: the password changed on another phone, or the last
+  // sign-in was long ago. The sign-in screen must not come up unexplained.
+  const sessionEnded = useCallback(async () => {
+    await endSession();
+    showToast({
+      type: 'error',
+      title: t('login.sessionEndedTitle'),
+      message: t('login.sessionEnded'),
+    });
+  }, [endSession]);
+
   // At launch: drop what older builds stored, then sign back in with the
   // saved session. Offline, the saved token is used as is; the API refreshes
   // it on the first 401 once the phone is back online.
@@ -208,14 +217,14 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         await startSession(await refreshSession(saved.refreshToken));
       } catch (err) {
         if (err instanceof SessionExpired) {
-          await endSession();
+          await sessionEnded();
         } else {
           await startSession(saved);
         }
       }
     };
     restore().finally(() => setRestoring(false));
-  }, [startSession, endSession]);
+  }, [startSession, sessionEnded]);
 
   // An expired access token gets refreshed once and the request retried.
   useEffect(() => {
@@ -229,13 +238,13 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         failed.response.config.headers.Authorization = `Bearer ${session.token}`;
       } catch (err) {
         if (err instanceof SessionExpired) {
-          await endSession();
+          await sessionEnded();
         }
         throw err;
       }
     });
     return () => api.interceptors.response.eject(interceptor);
-  }, [startSession, endSession]);
+  }, [startSession, sessionEnded]);
 
   return (
     <AuthContext.Provider

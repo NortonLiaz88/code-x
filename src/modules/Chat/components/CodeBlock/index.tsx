@@ -12,6 +12,7 @@ import {
 import {Code1, Copy, CopySuccess, Maximize4} from 'iconsax-react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
+import {useMotion} from '../../../../hooks/useMotion';
 import {t} from '../../../../i18n';
 import {codeLanguage} from './languages';
 import {codeColors, codeText} from '../../../../styles/code';
@@ -85,6 +86,7 @@ export const CodeBlock: React.FC<Props> = ({code, language}) => {
   const [open, setOpen] = useState(false);
   const {copied, copy} = useCopy(code);
   const insets = useSafeAreaInsets();
+  const {reduced} = useMotion();
   const lang = codeLanguage(language);
   const name = lang?.name ?? t('chat.code.title');
   // The language's logo, or a plain code icon when there is none.
@@ -128,7 +130,7 @@ export const CodeBlock: React.FC<Props> = ({code, language}) => {
       <Modal
         transparent
         statusBarTranslucent
-        animationType="slide"
+        animationType={reduced ? 'none' : 'slide'}
         visible={open}
         onRequestClose={() => setOpen(false)}>
         <View style={styles.backdrop}>
@@ -186,10 +188,15 @@ const styles = StyleSheet.create({
     backgroundColor: codeColors.card,
     overflow: 'hidden',
   },
+  // With a large font the buttons go under the name: the card cuts what
+  // goes past its side.
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
+    columnGap: 12,
+    rowGap: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
     backgroundColor: '#1C262B',
@@ -200,7 +207,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#CFD8DC',
   },
-  actions: {flexDirection: 'row', gap: 16},
+  actions: {flexDirection: 'row', flexWrap: 'wrap', gap: 16},
   action: {flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 32},
   actionText: {fontSize: 13, color: '#ECEFF1', fontWeight: '600'},
   preview: {padding: 12},

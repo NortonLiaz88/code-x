@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {Eye, EyeSlash} from 'iconsax-react-native';
 
+import {Announced} from '../Announced';
 import {Fade} from '../Fade';
 import {t} from '../../i18n';
 import {MessageHelper} from './styles';
@@ -25,6 +26,8 @@ interface DefaultInputProps extends TextInputProps {
   messageError?: string | undefined;
   value: any;
   isError: boolean;
+  /** For a form to put the cursor here when this field needs fixing. */
+  ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
 }
 
 export const inputColors = {
@@ -34,6 +37,10 @@ export const inputColors = {
   text: theme.colors.ink,
   hint: theme.colors.muted,
 };
+
+const FIELD_HEIGHT = 48;
+const REVEAL_TOUCH = 48;
+const REVEAL_ICON = 20;
 
 /**
  * A labelled field: the label above, a soft grey box, and one line under
@@ -80,7 +87,12 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
           isError && styles.error,
         ]}>
         <TextInput
-          style={[styles.input, multiline && styles.inputMultiline, style]}
+          style={[
+            styles.input,
+            multiline ? styles.inputMultiline : styles.inputLine,
+            !multiline && (focus || isError) && styles.inputLineThick,
+            style,
+          ]}
           value={value}
           placeholder={placeholder}
           placeholderTextColor={inputColors.hint}
@@ -109,21 +121,27 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
             accessibilityLabel={
               revealed ? t('common.hidePassword') : t('common.showPassword')
             }
-            hitSlop={12}
-            onPress={() => setRevealed(shown => !shown)}>
+            onPress={() => setRevealed(shown => !shown)}
+            style={styles.reveal}>
             <RevealIcon
               color={isError ? inputColors.error : inputColors.hint}
-              size={20}
+              size={REVEAL_ICON}
             />
           </TouchableOpacity>
         )}
       </View>
       {!!hint && !showError && <MessageHelper>{hint}</MessageHelper>}
-      <Fade visible={showError}>
-        <MessageHelper isError accessibilityLiveRegion="polite">
-          {messageError}
-        </MessageHelper>
-      </Fade>
+      {/* Said with the field's name: by the time it appears, the student
+          may already be in the next field. */}
+      <Announced>
+        <Fade visible={showError}>
+          <MessageHelper
+            isError
+            accessibilityLabel={label && `${label}: ${messageError}`}>
+            {messageError}
+          </MessageHelper>
+        </Fade>
+      </Announced>
     </View>
   );
 };
@@ -142,7 +160,7 @@ const styles = StyleSheet.create({
   field: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 48,
+    minHeight: FIELD_HEIGHT,
     paddingHorizontal: 14,
     borderRadius: theme.radii.field,
     borderWidth: 1,
@@ -177,5 +195,21 @@ const styles = StyleSheet.create({
   },
   inputMultiline: {
     minHeight: 108,
+  },
+  // As tall as the box, over its borders: a tap anywhere in the box types.
+  inputLine: {
+    minHeight: FIELD_HEIGHT,
+    marginVertical: -1,
+  },
+  inputLineThick: {
+    marginVertical: -2,
+  },
+  // 48 dp to touch around the 20 dp eye, without moving it.
+  reveal: {
+    width: REVEAL_TOUCH,
+    height: REVEAL_TOUCH,
+    margin: (REVEAL_ICON - REVEAL_TOUCH) / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

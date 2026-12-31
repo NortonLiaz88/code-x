@@ -36,7 +36,11 @@ const render = (element: React.ReactElement) => {
 describe('TextMessage', () => {
   it('puts Logi beside the tutor, hidden from screen readers', () => {
     const tree = render(
-      <TextMessageComponent item={message('tutor')} onResend={jest.fn()} onReport={jest.fn()} />,
+      <TextMessageComponent
+        item={message('tutor')}
+        onResend={jest.fn()}
+        onReport={jest.fn()}
+      />,
     );
     const logi = tree.root.findAllByType(Logi);
     expect(logi).toHaveLength(1);
@@ -45,7 +49,11 @@ describe('TextMessage', () => {
 
   it('shows no Logi beside the student', () => {
     const tree = render(
-      <TextMessageComponent item={message('student')} onResend={jest.fn()} onReport={jest.fn()} />,
+      <TextMessageComponent
+        item={message('student')}
+        onResend={jest.fn()}
+        onReport={jest.fn()}
+      />,
     );
     expect(tree.root.findAllByType(Logi)).toHaveLength(0);
   });
@@ -68,6 +76,25 @@ describe('TextMessage', () => {
     expect(resend.props.accessibilityRole).toBe('button');
     act(() => resend.props.onPress());
     expect(onResend).toHaveBeenCalledWith(item);
+  });
+
+  it('says why a question failed, when the API said why', () => {
+    const failed = message('student', MessageStatus.Failed);
+    const shown = (item: Message) =>
+      render(
+        <TextMessageComponent
+          item={item}
+          onResend={jest.fn()}
+          onReport={jest.fn()}
+        />,
+      )
+        .root.findAllByType(Text)
+        .map(node => node.props.children);
+
+    expect(shown(failed)).toContain('Não foi enviada');
+    expect(shown({...failed, failure: 'O tutor está fora do ar.'})).toContain(
+      'O tutor está fora do ar.',
+    );
   });
 
   const reportButtons = (tree: renderer.ReactTestRenderer) =>
@@ -128,7 +155,7 @@ describe('QuickReplies', () => {
     // The styled chip's inner element carries the drawn style.
     const drawn = chips.find(c => c.props.style)!;
     const style = StyleSheet.flatten(drawn.props.style);
-    expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    expect(style.minHeight).toBeGreaterThanOrEqual(48);
     act(() => chips[0].props.onPress());
     expect(onSelect).toHaveBeenCalledWith('Entendi');
     const labels = tree.root.findAllByType(Text).map(n => n.props.children);

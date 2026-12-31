@@ -19,6 +19,7 @@ import {
   saveSession,
 } from '../src/modules/Auth/service/session-store';
 import api from '../src/services/api';
+import {onToast, ToastMessage} from '../src/utils/toast';
 
 jest.mock('../src/modules/Auth/service/auth-service');
 jest.mock('../src/modules/Auth/service/refresh-service', () => ({
@@ -27,7 +28,6 @@ jest.mock('../src/modules/Auth/service/refresh-service', () => ({
   ) as object),
   refreshSession: jest.fn(),
 }));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 
 const login = authService as jest.MockedFunction<typeof authService>;
 const refresh = refreshSession as jest.MockedFunction<typeof refreshSession>;
@@ -109,11 +109,18 @@ describe('session', () => {
   it('asks for a new login when the saved session expired', async () => {
     await saveSession({token: jwt(1), refreshToken: 'old'});
     refresh.mockRejectedValue(new SessionExpired());
+    const toasts: ToastMessage[] = [];
+    const stop = onToast(toast => toasts.push(toast));
 
     await mount();
 
     expect(auth.token).toBeNull();
     expect(await loadSession()).toBeNull();
+    // The sign-in screen doesn't come up unexplained.
+    expect(toasts.map(({message}) => message)).toEqual([
+      'Sua sessão terminou. Seu progresso está guardado.',
+    ]);
+    stop();
   });
 
   it('uses the saved token while offline', async () => {
@@ -144,9 +151,14 @@ describe('session', () => {
     refresh.mockResolvedValue({token: jwt(2), refreshToken: 'refresh-2'});
     await mount();
 
+    const toasts: ToastMessage[] = [];
+    const stop = onToast(toast => toasts.push(toast));
     await act(async () => {
       await auth.logout();
     });
+    // The student knows why: they asked for it.
+    expect(toasts).toEqual([]);
+    stop();
 
     expect(auth.token).toBeNull();
     expect(api.defaults.headers.common.Authorization).toBeUndefined();

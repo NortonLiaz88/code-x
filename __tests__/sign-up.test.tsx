@@ -16,7 +16,6 @@ import {
 import {signUpService} from '../src/modules/SignUp/service/sign-up-service';
 import {useSignUp} from '../src/modules/SignUp/hooks/use-sign-up';
 
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 jest.mock('../src/modules/Privacy/service/privacy-service', () => ({
   fetchPrivacyPolicy: async () => ({version: '2026-10-12', sections: []}),
 }));

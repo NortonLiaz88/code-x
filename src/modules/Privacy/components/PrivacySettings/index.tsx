@@ -1,23 +1,22 @@
 import React, {useState} from 'react';
 import {Share} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
-import Toast from 'react-native-toast-message';
+import {showToast} from '../../../../utils/toast';
 
 import {DocumentDownload} from 'iconsax-react-native';
 
 import {ListGroup, ListRow} from '../../../../components/List';
 import {useConfirmDialog} from '../../../../components/ConfirmDialog';
 import {useAuthProvider} from '../../../Auth/hooks/use-auth';
+import {forgetQueues} from '../../../Chat/utils/question-queue';
 import {deleteMyAccount, exportMyData} from '../../service/privacy-service';
 import {t} from '../../../../i18n';
 
 const showError = (err: unknown) =>
-  Toast.show({
-    type: 'customError',
-    visibilityTime: 3500,
-    text1: t('common.error'),
-    text2: err instanceof Error ? err.message : t('common.somethingWrong'),
-    autoHide: true,
+  showToast({
+    type: 'error',
+    title: t('common.error'),
+    message: err instanceof Error ? err.message : t('common.somethingWrong'),
   });
 
 /**
@@ -57,6 +56,7 @@ export const PrivacySettings: React.FC = () => {
     setDeleting(true);
     try {
       await deleteMyAccount();
+      await forgetQueues().catch(() => undefined);
       await logout();
     } catch (err) {
       setDeleting(false);

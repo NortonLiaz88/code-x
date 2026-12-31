@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {BackHandler, Platform, StyleSheet} from 'react-native';
+import {BackHandler, ScrollView, StyleSheet} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Controller} from 'react-hook-form';
 import {Checkbox} from 'react-native-paper';
@@ -20,7 +20,7 @@ import {
   ButtonWrapper,
   Consent,
   ConsentLink,
-  Content,
+  ConsentLinkText,
   ErrorText,
   Fields,
   Hint,
@@ -28,9 +28,13 @@ import {
   Wrapper,
 } from './styles';
 import {t} from '../../i18n';
+import {Announced} from '../../components/Announced';
 import {Fade} from '../../components/Fade';
+import {KeyboardRoom} from '../../components/KeyboardRoom';
 import {StepSlide} from '../../components/StepSlide';
 import theme from '../../styles/theme';
+import {announce} from '../../utils/screenReader';
+import {useReadTitle} from '../../hooks/useScreenTitle';
 
 const ACCOUNT_INPUTS: {
   name: SignUpField;
@@ -60,9 +64,19 @@ export default function SignUp() {
   // Which way the student is going, for the step's slide.
   const lastIndex = useRef(stepIndex);
   const direction: 1 | -1 = stepIndex >= lastIndex.current ? 1 : -1;
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const readTitle = useReadTitle();
+  // Another step starts at its top, and a screen reader goes to its
+  // question. The first one is read as the screen opens.
   useEffect(() => {
+    if (lastIndex.current === stepIndex) {
+      return;
+    }
     lastIndex.current = stepIndex;
-  }, [stepIndex]);
+    scroll.current?.scrollTo({y: 0, animated: false});
+    readTitle();
+    announce(t('signUp.step', {step: stepIndex + 1, total: STEPS.length}));
+  }, [stepIndex, readTitle]);
   const {
     control,
     clearErrors,
@@ -83,6 +97,25 @@ export default function SignUp() {
 
   const errorOf = (name: SignUpField) => errors[name]?.message as string;
 
+  // An error under the options or the consent is at the end of the step,
+  // which a large font puts below the screen: bring it into view. An
+  // error in a field needs no help, since the field gets the cursor. Once
+  // the student chooses something, the place is theirs again.
+  const showEnd = useRef(false);
+  const scrollToError = () => {
+    if (showEnd.current) {
+      scroll.current?.scrollToEnd({animated: false});
+    }
+  };
+  const onNext = async () => {
+    showEnd.current = false;
+    const done = await next();
+    showEnd.current =
+      !done &&
+      !ACCOUNT_INPUTS.some(({name}) => form.getFieldState(name).invalid);
+    scrollToError();
+  };
+
   const renderStep = () => {
     switch (step.kind) {
       case 'account':
@@ -99,6 +132,7 @@ export default function SignUp() {
                     value={field.value}
                     onChangeText={field.onChange}
                     onBlur={field.onBlur}
+                    ref={field.ref}
                     keyboardType={input.keyboardType}
                     secureTextEntry={input.secure}
                     hint={input.hint}
@@ -116,23 +150,30 @@ export default function SignUp() {
                   <Checkbox.Item
                     label={t('signUp.consent')}
                     status={field.value ? 'checked' : 'unchecked'}
-                    onPress={() => field.onChange(!field.value)}
+                    onPress={() => {
+                      showEnd.current = false;
+                      field.onChange(!field.value);
+                    }}
                     color={theme.colors.primary}
                     position={'leading'}
                     mode={'android'}
                     labelStyle={styles.consentLabel}
+                    // Paper stops the label at 150 %; 0 is no limit.
+                    labelMaxFontSizeMultiplier={0}
                   />
                   <ConsentLink
                     accessibilityRole="link"
                     onPress={() => navigate('PrivacyPolicy')}>
-                    {t('signUp.readPolicy')}
+                    <ConsentLinkText>{t('signUp.readPolicy')}</ConsentLinkText>
                   </ConsentLink>
                 </Consent>
               )}
             />
-            <Fade visible={!!errorOf('privacyAccepted')}>
-              <ErrorText>{errorOf('privacyAccepted')}</ErrorText>
-            </Fade>
+            <Announced>
+              <Fade visible={!!errorOf('privacyAccepted')}>
+                <ErrorText>{errorOf('privacyAccepted')}</ErrorText>
+              </Fade>
+            </Announced>
           </Fields>
         );
       case 'choice': {
@@ -150,6 +191,7 @@ export default function SignUp() {
                   ? [value]
                   : [];
                 const toggle = (option: string) => {
+                  showEnd.current = false;
                   clearErrors(name);
                   field.onChange(
                     step.multiple
@@ -187,9 +229,11 @@ export default function SignUp() {
                 );
               }}
             />
-            <Fade visible={!!errorOf(name)}>
-              <ErrorText>{errorOf(name)}</ErrorText>
-            </Fade>
+            <Announced>
+              <Fade visible={!!errorOf(name)}>
+                <ErrorText>{errorOf(name)}</ErrorText>
+              </Fade>
+            </Announced>
           </>
         );
       }
@@ -206,6 +250,7 @@ export default function SignUp() {
                   value={field.value}
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
+                  ref={field.ref}
                   multiline
                   maxLength={MOTIVATION_MAX}
                   autoCapitalize="sentences"
@@ -222,32 +267,39 @@ export default function SignUp() {
   };
 
   return (
-    <Wrapper behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StepProgress
-        step={stepIndex + 1}
-        total={STEPS.length}
-        onGoBack={onGoBack}
-      />
-      <Content keyboardShouldPersistTaps="handled">
-        <StepSlide key={stepIndex} direction={direction}>
-          <Interview text={step.question} />
-          {renderStep()}
-        </StepSlide>
-      </Content>
-      <ButtonWrapper>
-        <DefaultButton
-          onPress={next}
-          title={isLast ? t('signUp.create') : t('common.continue')}
-          type={'PRIMARY'}
-          loading={sending}
-          disabled={sending}
+    <KeyboardRoom>
+      <Wrapper>
+        <StepProgress
+          step={stepIndex + 1}
+          total={STEPS.length}
+          onGoBack={onGoBack}
         />
-      </ButtonWrapper>
-    </Wrapper>
+        <ScrollView
+          ref={scroll}
+          style={styles.fill}
+          onContentSizeChange={scrollToError}
+          keyboardShouldPersistTaps="handled">
+          <StepSlide key={stepIndex} direction={direction}>
+            <Interview text={step.question} />
+            {renderStep()}
+          </StepSlide>
+        </ScrollView>
+        <ButtonWrapper>
+          <DefaultButton
+            onPress={onNext}
+            title={isLast ? t('signUp.create') : t('common.continue')}
+            type={'PRIMARY'}
+            loading={sending}
+            disabled={sending}
+          />
+        </ButtonWrapper>
+      </Wrapper>
+    </KeyboardRoom>
   );
 }
 
 const styles = StyleSheet.create({
+  fill: {flex: 1},
   consentLabel: {
     textAlign: 'left',
     color: theme.colors.ink,

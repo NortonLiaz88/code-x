@@ -26,7 +26,9 @@ export const StepProgress: React.FC<Props> = ({step, total, onGoBack}) => {
         accessible
         accessibilityRole="progressbar"
         accessibilityLabel={label}
-        accessibilityValue={{min: 1, max: total, now: step}}>
+        // TalkBack says it as a share, the one that is filled: 40 % on
+        // step 2 of 5.
+        accessibilityValue={{min: 0, max: total, now: step}}>
         <Text style={styles.label}>{label}</Text>
         <View style={styles.segments}>
           {Array.from({length: total}, (_, index) => (

@@ -6,12 +6,18 @@ import {t} from '../../../i18n';
 import {Activity} from '../../../models/course';
 import {useHome} from '../../Home/hooks/use-home';
 import {Lesson} from '../models/lesson';
+import {isGone} from '../../../utils/api-message';
 import {fetchLesson} from '../service/lesson-service';
 import {lessonFits} from '../utils/lesson-shape';
 import {reportError, trackEvent} from '../../../services/monitoring';
 
 /** Where the screen is: loading the lesson, failed, or showing it. */
-export type LessonPhase = 'loading' | 'loadFailed' | 'unavailable' | 'ready';
+export type LessonPhase =
+  | 'loading'
+  | 'loadFailed'
+  | 'unavailable'
+  | 'gone'
+  | 'ready';
 
 /**
  * Loads one lesson of the student's course, for every kind of lesson
@@ -40,6 +46,12 @@ export function useLessonLoad(activity: Activity, type: ActivityType) {
     };
   }, []);
 
+  // The lesson isn't there any more: trying again would never work.
+  const leftCourse = useCallback(() => {
+    setPhase('gone');
+    AccessibilityInfo.announceForAccessibility(t('lesson.gone'));
+  }, []);
+
   const load = useCallback(async () => {
     const id = ++loadId.current;
     const current = () => mounted.current && id === loadId.current;
@@ -59,15 +71,21 @@ export function useLessonLoad(activity: Activity, type: ActivityType) {
       setPhase(fits ? 'ready' : 'unavailable');
       if (fits) {
         trackEvent('lesson_opened', {kind: type, unit: topic ?? 'none'});
+      } else {
+        AccessibilityInfo.announceForAccessibility(t('lesson.unavailable'));
       }
     } catch (err) {
       reportError(err, 'lesson.load');
       if (current()) {
+        if (isGone(err)) {
+          leftCourse();
+          return;
+        }
         setPhase('loadFailed');
         AccessibilityInfo.announceForAccessibility(t('lesson.loadFailed'));
       }
     }
-  }, [referenceId, type, topic, fetchCourses]);
+  }, [referenceId, type, topic, fetchCourses, leftCourse]);
 
   useEffect(() => {
     load();
@@ -79,6 +97,7 @@ export function useLessonLoad(activity: Activity, type: ActivityType) {
     // The lesson says it once it loads; until then, the path's copy does.
     draft: (lesson?.status ?? activity.status) === 'draft',
     reload: load,
+    leftCourse,
     language,
     mounted,
   };

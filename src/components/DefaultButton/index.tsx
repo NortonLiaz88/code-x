@@ -2,6 +2,7 @@ import React from 'react';
 import {StyleSheet, Text, TouchableOpacityProps} from 'react-native';
 import {Container} from './styles';
 import {Pulse} from '../Pulse';
+import {useSpokenLoading} from '../../hooks/useSpokenLoading';
 import theme from '../../styles/theme';
 
 export type ButtonType = 'PRIMARY' | 'SECONDARY' | 'ERROR' | 'SUCCESS';
@@ -45,6 +46,7 @@ const DefaultButton: React.FC<Props> = ({
   ...rest
 }: Props) => {
   const look = BUTTON_LOOKS[disabled ? 'DISABLED' : type];
+  useSpokenLoading(!!loading);
 
   return (
     // Dims a little when pressed instead of almost vanishing.
@@ -62,7 +64,8 @@ const DefaultButton: React.FC<Props> = ({
       ]}
       {...rest}>
       {loading ? (
-        <Pulse color={look.text} />
+        // Part of the button, not a second thing to find inside it.
+        <Pulse color={look.text} announce={false} />
       ) : (
         <Text style={[styles.text, {color: look.text}]}>{title}</Text>
       )}

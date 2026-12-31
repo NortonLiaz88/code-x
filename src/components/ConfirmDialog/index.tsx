@@ -1,5 +1,14 @@
 import React, {useCallback, useState} from 'react';
-import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import {useMotion} from '../../hooks/useMotion';
 import {t} from '../../i18n';
 import theme from '../../styles/theme';
 
@@ -20,10 +29,14 @@ interface Props extends ConfirmOptions {
 // The same looks as DefaultButton: cancel is the soft secondary button,
 // the action is filled green, or red when it deletes something.
 
+// From this font size on, "Cancelar" doesn't fit on half of the card: the
+// buttons go one under the other instead of breaking the word.
+const STACKED_FROM = 1.3;
+
 /**
  * A white card floating over a dimmed screen that asks before an action.
- * It fades in (no slide or bounce) and closes on Cancel, a tap outside the
- * card or the Android back button.
+ * It fades in (at once with Reduce motion on) and closes on Cancel, a tap
+ * outside the card or the Android back button. With a large font it scrolls.
  */
 export const ConfirmDialog: React.FC<Props> = ({
   visible,
@@ -35,11 +48,14 @@ export const ConfirmDialog: React.FC<Props> = ({
   onCancel,
 }) => {
   const color = destructive ? theme.colors.danger : theme.colors.primary;
+  const {fontScale} = useWindowDimensions();
+  const {reduced} = useMotion();
+  const stacked = fontScale >= STACKED_FROM;
   return (
     <Modal
       transparent
       statusBarTranslucent
-      animationType="fade"
+      animationType={reduced ? 'none' : 'fade'}
       visible={visible}
       onRequestClose={onCancel}>
       <View style={styles.backdrop}>
@@ -49,28 +65,34 @@ export const ConfirmDialog: React.FC<Props> = ({
           onPress={onCancel}
         />
         <View style={styles.card} accessibilityViewIsModal>
-          <Text style={styles.title} accessibilityRole="header">
-            {title}
-          </Text>
-          <Text style={styles.message}>{message}</Text>
-          <View style={styles.actions}>
-            <Pressable
-              accessibilityRole="button"
-              style={[styles.button, styles.cancel]}
-              onPress={onCancel}>
-              <Text style={[styles.buttonText, styles.cancelText]}>
-                {t('common.cancel')}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              style={[styles.button, {backgroundColor: color}]}
-              onPress={onConfirm}>
-              <Text style={[styles.buttonText, styles.confirmText]}>
-                {confirmText}
-              </Text>
-            </Pressable>
-          </View>
+          <ScrollView contentContainerStyle={styles.content}>
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
+            <Text style={styles.message}>{message}</Text>
+            <View style={[styles.actions, stacked && styles.actionsStacked]}>
+              <Pressable
+                accessibilityRole="button"
+                style={[styles.button, !stacked && styles.half, styles.cancel]}
+                onPress={onCancel}>
+                <Text style={[styles.buttonText, styles.cancelText]}>
+                  {t('common.cancel')}
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                style={[
+                  styles.button,
+                  !stacked && styles.half,
+                  {backgroundColor: color},
+                ]}
+                onPress={onConfirm}>
+                <Text style={[styles.buttonText, styles.confirmText]}>
+                  {confirmText}
+                </Text>
+              </Pressable>
+            </View>
+          </ScrollView>
         </View>
       </View>
     </Modal>
@@ -110,15 +132,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     backgroundColor: theme.colors.backdrop,
   },
+  // The rest of the screen stays free for a tap outside.
   card: {
+    maxHeight: '85%',
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radii.card,
-    padding: 24,
     elevation: 8,
     shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowRadius: 12,
     shadowOffset: {width: 0, height: 4},
+  },
+  content: {
+    padding: 24,
   },
   title: {
     fontFamily: theme.fonts.extraBold,
@@ -136,8 +162,13 @@ const styles = StyleSheet.create({
     marginTop: 24,
     gap: 12,
   },
-  button: {
+  actionsStacked: {
+    flexDirection: 'column',
+  },
+  half: {
     flex: 1,
+  },
+  button: {
     minHeight: 52,
     borderRadius: theme.radii.pill,
     alignItems: 'center',

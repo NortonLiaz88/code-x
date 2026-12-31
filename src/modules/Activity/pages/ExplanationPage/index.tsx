@@ -1,8 +1,8 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {
-  AccessibilityInfo,
   ScrollView,
   StyleSheet,
+  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -10,10 +10,13 @@ import {NativeStackScreenProps} from '@react-navigation/native-stack';
 
 import DefaultButton from '../../../../components/DefaultButton';
 import {ActivityType} from '../../../../enums';
+import {useReadWhenReady} from '../../../../hooks/useScreenTitle';
 import {t} from '../../../../i18n';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import theme from '../../../../styles/theme';
+import {isGone} from '../../../../utils/api-message';
 import {translateConcepts} from '../../../../utils/programming';
+import {announce, readFrom} from '../../../../utils/screenReader';
 import {useHome} from '../../../Home/hooks/use-home';
 import {lessonAfter, lessonRoute, pathAfter} from '../../../Home/utils/path';
 import {ExplanationStep, StepBar} from '../../components/ExplanationStep';
@@ -48,10 +51,8 @@ type ReadStatus = 'idle' | 'sending' | 'failed';
 export const Explanation: React.FC<Props> = ({route, navigation}) => {
   const {activity} = route.params;
   const {course, finishLesson} = useHome();
-  const {phase, lesson, draft, reload, language, mounted} = useLessonLoad(
-    activity,
-    ActivityType.explanation,
-  );
+  const {phase, lesson, draft, reload, leftCourse, language, mounted} =
+    useLessonLoad(activity, ActivityType.explanation);
   const steps = useMemo(() => shownSteps(lesson), [lesson]);
   const [index, setIndex] = useState(0);
   const [read, setRead] = useState<ReadStatus>('idle');
@@ -74,8 +75,12 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
 
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const title = step?.title;
-  // A new step starts at its top, and a screen reader hears which it is.
-  // The first one is read by the screen reader as the screen opens.
+  // The first step gets the screen reader's focus once it has loaded.
+  const heading = useReadWhenReady<React.ComponentRef<typeof Text>>(
+    phase === 'ready' && !!step,
+  );
+  // A new step starts at its top. A screen reader goes to its title, off
+  // the button at the end that opened it, and hears which step it is.
   const opened = useRef(false);
   useEffect(() => {
     if (!title) {
@@ -86,10 +91,9 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
       return;
     }
     scroll.current?.scrollTo({y: 0, animated: false});
-    AccessibilityInfo.announceForAccessibility(
-      t('lesson.steps.spoken', {step: index + 1, total, title}),
-    );
-  }, [index, total, title]);
+    readFrom(heading.current);
+    announce(t('lesson.steps.step', {step: index + 1, total}));
+  }, [index, total, title, heading]);
 
   const go = (to: number) => {
     setRead('idle');
@@ -116,9 +120,11 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
     } catch (err) {
       reportError(err, 'lesson.read');
       busy.current = false;
-      if (mounted.current) {
+      if (mounted.current && isGone(err)) {
+        leftCourse();
+      } else if (mounted.current) {
         setRead('failed');
-        AccessibilityInfo.announceForAccessibility(
+        announce(
           `${t('lesson.steps.readFailedTitle')} ${t('lesson.steps.readFailed', {
             button: forward,
           })}`,
@@ -181,7 +187,12 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
               }
             }}>
             <StepBar step={index + 1} total={total} />
-            <ExplanationStep step={step} number={index + 1} total={total} />
+            <ExplanationStep
+              step={step}
+              number={index + 1}
+              total={total}
+              titleRef={heading}
+            />
             {read === 'failed' && (
               <ResultPanel
                 kind="sendFailed"

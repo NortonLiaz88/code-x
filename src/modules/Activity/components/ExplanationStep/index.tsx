@@ -168,6 +168,8 @@ interface Props {
   /** Counted from 1. */
   number: number;
   total: number;
+  /** To send a screen reader to the step's title. */
+  titleRef?: React.Ref<React.ComponentRef<typeof Text>>;
 }
 
 /**
@@ -175,12 +177,18 @@ interface Props {
  * title, one or two sentences and, when the step has them, an example of
  * code, what it shows, the error it stops with and the values it leaves. Nothing moves.
  */
-export const ExplanationStep: React.FC<Props> = ({step, number, total}) => (
+export const ExplanationStep: React.FC<Props> = ({
+  step,
+  number,
+  total,
+  titleRef,
+}) => (
   <View style={styles.step}>
     <Text style={styles.count} testID="explanation-count">
       {t('lesson.steps.step', {step: number, total})}
     </Text>
     <Text
+      ref={titleRef}
       style={styles.title}
       accessibilityRole="header"
       testID="explanation-title">

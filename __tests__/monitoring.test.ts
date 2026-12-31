@@ -1,7 +1,7 @@
 import {AxiosError, AxiosHeaders} from 'axios';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
+jest.mock('../src/utils/toast', () => ({showToast: jest.fn()}));
 
 /**
  * The rules of docs/firebase.md, one test each. Every test starts the
@@ -462,7 +462,7 @@ describe('notices', () => {
   it('shows nothing for a message that arrives while the app is open', async () => {
     const {monitoring, mocks, reactNative} = await boot();
     android(reactNative, 34, 'granted');
-    const toast = require('react-native-toast-message').show as Mock;
+    const toast = require('../src/utils/toast').showToast as Mock;
     const alert = jest.spyOn(reactNative.Alert, 'alert');
 
     await monitoring.setSwitch('notifications', true);

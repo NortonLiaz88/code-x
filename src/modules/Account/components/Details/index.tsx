@@ -1,4 +1,5 @@
 import React from 'react';
+import {useWindowDimensions} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {format} from 'date-fns';
 import {ptBR} from 'date-fns/locale';
@@ -28,6 +29,7 @@ export const DetailsComponent: React.FC<{
 }> = ({tall}) => {
   const {profile} = useAccount();
   const {navigate} = useNavigation();
+  const {fontScale} = useWindowDimensions();
 
   return (
     <Card $tall={tall}>
@@ -36,8 +38,10 @@ export const DetailsComponent: React.FC<{
         importantForAccessibility="no-hide-descendants">
         <Initial>{initialOf(profile?.username)}</Initial>
       </ProfileImageWrapper>
-      <UsernameWrapper>
-        <Username numberOfLines={1}>{profile?.username}</Username>
+      <UsernameWrapper $fontScale={fontScale}>
+        <Username numberOfLines={fontScale > 1 ? undefined : 1}>
+          {profile?.username}
+        </Username>
         {/* Only once the profile has loaded: a stand-in date would show
             today and then jump to the real one. */}
         {!!profile?.profile?.createdAt && (

@@ -4,6 +4,7 @@ import {AccessibilityInfo} from 'react-native';
 import {ActivityType} from '../../../enums';
 import {feedback} from '../../../hooks/useFeedback';
 import {t} from '../../../i18n';
+import {isGone} from '../../../utils/api-message';
 import {Activity} from '../../../models/course';
 import {AnswerResult, Lesson} from '../models/lesson';
 import {revealAnswer, sendAnswer} from '../service/lesson-service';
@@ -77,10 +78,8 @@ const announce = (message: string) =>
  * differ in how the answer is built.
  */
 export function useLesson(activity: Activity, type: ActivityType): LessonState {
-  const {phase, lesson, draft, reload, language, mounted} = useLessonLoad(
-    activity,
-    type,
-  );
+  const {phase, lesson, draft, reload, leftCourse, language, mounted} =
+    useLessonLoad(activity, type);
   const referenceId = activity.referenceId;
 
   const [status, setStatus] = useState<AnswerStatus>('editing');
@@ -166,7 +165,9 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         }
       } catch (err) {
         reportError(err, 'lesson.answer');
-        if (mounted.current) {
+        if (mounted.current && isGone(err)) {
+          leftCourse();
+        } else if (mounted.current) {
           setStatus('sendFailed');
           announce(
             `${t('lesson.result.sendFailedTitle')} ${t(
@@ -178,7 +179,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         sending.current = false;
       }
     },
-    [lesson, referenceId, status, language, mounted, finished],
+    [lesson, referenceId, status, language, mounted, finished, leftCourse],
   );
 
   const reveal = useCallback(
@@ -212,7 +213,9 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
       } catch (err) {
         reportError(err, 'lesson.reveal');
         // The answer, its message and the explanation stay as they were.
-        if (mounted.current) {
+        if (mounted.current && isGone(err)) {
+          leftCourse();
+        } else if (mounted.current) {
           setRevealStatus('failed');
           announce(
             `${t('lesson.result.revealFailedTitle')} ${t(
@@ -224,7 +227,16 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
         sending.current = false;
       }
     },
-    [lesson, referenceId, status, canSeeAnswer, language, mounted, finished],
+    [
+      lesson,
+      referenceId,
+      status,
+      canSeeAnswer,
+      language,
+      mounted,
+      finished,
+      leftCourse,
+    ],
   );
 
   const edited = useCallback(() => {

@@ -13,6 +13,7 @@ import DefaultButton from '../../../../components/DefaultButton';
 import {Notice} from '../../../../components/Notice';
 import {Pulse} from '../../../../components/Pulse';
 import {useMotion} from '../../../../hooks/useMotion';
+import {useReadWhenReady} from '../../../../hooks/useScreenTitle';
 import {t} from '../../../../i18n';
 import theme from '../../../../styles/theme';
 import {translateConcepts} from '../../../../utils/programming';
@@ -89,10 +90,13 @@ export const LessonScreen: React.FC<FrameProps> = ({
 );
 
 /** For a lesson the app can't show: an unknown kind, or a broken shape. */
-export const LessonUnavailable: React.FC<{onBack: () => void}> = ({onBack}) => (
+export const LessonUnavailable: React.FC<{
+  onBack: () => void;
+  text?: string;
+}> = ({onBack, text = t('lesson.unavailable')}) => (
   <Notice
     name="lesson-notice"
-    text={t('lesson.unavailable')}
+    text={text}
     action={{title: t('lesson.backToLessons'), onPress: onBack}}
   />
 );
@@ -123,6 +127,8 @@ export const LessonWaiting: React.FC<WaitingProps> = ({
     />
   ) : phase === 'unavailable' ? (
     <LessonUnavailable onBack={onBack} />
+  ) : phase === 'gone' ? (
+    <LessonUnavailable onBack={onBack} text={t('lesson.gone')} />
   ) : null;
 
 interface Props {
@@ -232,6 +238,9 @@ export const LessonFrame: React.FC<Props> = ({
       keepResultInView();
     };
 
+  const start = useReadWhenReady<React.ComponentRef<typeof Text>>(
+    phase === 'ready',
+  );
   const topic = lesson?.topic ? translateConcepts(lesson.topic) : undefined;
   const code = phase === 'ready' ? parseLessonCode(lesson?.code) : null;
   const shown = status === 'shown' ? shownAnswerFeedback() : null;
@@ -257,7 +266,12 @@ export const LessonFrame: React.FC<Props> = ({
             onScrollBeginDrag={() => {
               following.current = false;
             }}>
-            <Text style={styles.question}>{lesson.question}</Text>
+            <Text
+              ref={start}
+              accessibilityRole="header"
+              style={styles.question}>
+              {lesson.question}
+            </Text>
             {code && <LessonCode code={code.code} />}
             <Text style={styles.instruction}>{instruction}</Text>
             {children}

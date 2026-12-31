@@ -3,6 +3,7 @@ import renderer, {act} from 'react-test-renderer';
 import {Share} from 'react-native';
 import {beforeEach, describe, expect, it, jest} from '@jest/globals';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '../src/services/api';
 import {
   deleteMyAccount,
@@ -13,7 +14,6 @@ import {PrivacySettings} from '../src/modules/Privacy/components/PrivacySettings
 import {ListRow} from '../src/components/List';
 import {ConfirmDialog} from '../src/components/ConfirmDialog';
 
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 const mockLogout = jest.fn(async () => undefined);
 jest.mock('../src/modules/Auth/hooks/use-auth', () => ({
   useAuthProvider: () => ({logout: mockLogout}),
@@ -24,6 +24,7 @@ jest.mock('react-native-responsive-fontsize', () => ({
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual<object>('@react-navigation/native'),
   useNavigation: () => ({navigate: mockNavigate}),
 }));
 
@@ -74,6 +75,10 @@ describe('PrivacySettings', () => {
   });
 
   it('asks once, then deletes the account and signs out', async () => {
+    await AsyncStorage.setMany({
+      '@codex:chatQueue:7': '[{"text":"Oi"}]',
+      '@codex:other': '1',
+    });
     const del = jest.spyOn(api, 'delete').mockResolvedValue({status: 204});
 
     act(() => button('Apagar minha conta').props.onPress());
@@ -86,6 +91,8 @@ describe('PrivacySettings', () => {
 
     expect(del).toHaveBeenCalledWith('/me');
     expect(mockLogout).toHaveBeenCalled();
+    // Nothing the student wrote stays on the phone.
+    expect(await AsyncStorage.getAllKeys()).toEqual(['@codex:other']);
   });
 
   it('keeps the student signed in when deletion fails', async () => {

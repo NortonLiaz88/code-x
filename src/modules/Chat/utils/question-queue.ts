@@ -57,6 +57,14 @@ export const saveQueue = async (
   }
 };
 
+/** For an account that was deleted: nothing it wrote stays on the phone. */
+export const forgetQueues = async (): Promise<void> => {
+  const keys = await AsyncStorage.getAllKeys();
+  await AsyncStorage.removeMany(
+    keys.filter(key => key.startsWith(storageKey(''))),
+  );
+};
+
 /** Points the questions of a draft conversation at its new session. */
 export const assignConversation = (
   queue: QueuedQuestion[],

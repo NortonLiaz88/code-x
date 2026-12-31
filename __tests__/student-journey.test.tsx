@@ -9,7 +9,6 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {afterEach, beforeEach, expect, it, jest} from '@jest/globals';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 // Used by the language icons: Jest can't load it as it is published.
 jest.mock('react-native-responsive-fontsize', () => ({
   RFValue: (value: number) => value,

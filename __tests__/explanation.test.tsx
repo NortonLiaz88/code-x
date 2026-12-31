@@ -49,6 +49,10 @@ const ok =
 const fails: Reply = async () => {
   throw new Error('Network Error');
 };
+/** The API's answer for a lesson that the team took out of the course. */
+const gone: Reply = async () => {
+  throw {response: {status: 404}};
+};
 /** An answer that arrives when the test says so. */
 const later = () => {
   let arrive!: (data: unknown) => void;
@@ -328,7 +332,8 @@ describe('reading an explanation', () => {
     expect(forward(tree)).toMatchObject({title: 'Continuar', type: 'PRIMARY'});
     // Opening a step is not an answer: nothing sounds or vibrates.
     expect(played).toEqual([]);
-    expect(announce).not.toHaveBeenCalled();
+    // Only the path under it, as it loaded.
+    expect(announce.mock.calls).toEqual([['0 de 2 lições concluídas']]);
     act(() => tree.unmount());
   });
 
@@ -361,6 +366,8 @@ describe('reading an explanation', () => {
     const tree = await open();
     const scrollTo = column(tree);
     scrollTo.mockClear();
+    const focus = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent');
+    focus.mockClear();
 
     await goForward(tree);
     expect(texts(screen(tree))).toEqual(
@@ -373,18 +380,24 @@ describe('reading an explanation', () => {
     expect(texts(screen(tree))).not.toContain('O for repete linhas');
     expect(bar(tree)).toEqual([2, 3]);
     expect(scrollTo).toHaveBeenLastCalledWith({y: 0, animated: false});
-    expect(announce).toHaveBeenLastCalledWith(
-      'Passo 2 de 3. O range conta a partir do 0',
-    );
+    // A screen reader goes to the new title, off the button that opened it,
+    // reads it there and hears which step it is.
+    expect(announce).toHaveBeenLastCalledWith('Passo 2 de 3');
+    const [focused, event] = focus.mock.calls[0]! as [
+      {props?: {testID?: string}},
+      string,
+    ];
+    expect([focused.props?.testID, event]).toEqual([
+      'explanation-title',
+      'focus',
+    ]);
     expect(back(tree).disabled).toBe(false);
     expect(forward(tree).title).toBe('Continuar');
 
     await goBack(tree);
     expect(texts(screen(tree))).toContain('Passo 1 de 3');
     expect(bar(tree)).toEqual([1, 3]);
-    expect(announce).toHaveBeenLastCalledWith(
-      'Passo 1 de 3. O for repete linhas',
-    );
+    expect(announce).toHaveBeenLastCalledWith('Passo 1 de 3');
     expect(scrollTo).toHaveBeenCalledTimes(2);
     expect(back(tree).disabled).toBe(true);
     // Nothing was sent, and nothing sounded.
@@ -581,6 +594,19 @@ describe('the end of an explanation', () => {
     await slow.arrive(wasRead);
     expect(reads()).toHaveLength(1);
     expect(stack()).toEqual(['Home', 'MultipleChoiceExercise']);
+    act(() => tree.unmount());
+  });
+
+  it('says that the explanation left the course', async () => {
+    server.read = gone;
+    const tree = await open();
+    await toLastStep(tree);
+    await goForward(tree);
+
+    expect(texts(screen(tree))).toContain(
+      'Esta lição saiu do curso. O que você já fez continua guardado.',
+    );
+    expect(texts(screen(tree))).not.toContain('Passo 3 de 3');
     act(() => tree.unmount());
   });
 

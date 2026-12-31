@@ -1,18 +1,23 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
-import {KeyboardAvoidingView, Text, TouchableOpacity} from 'react-native';
+import {
+  Dimensions,
+  KeyboardAvoidingView,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
 
 const mockStart = jest.fn();
 let mockChat: any;
 jest.mock('@react-navigation/native', () => ({
-  useNavigation: () => ({navigate: jest.fn()}),
+  ...jest.requireActual<object>('@react-navigation/native'),
+  useNavigation: () => ({navigate: jest.fn(), isFocused: () => true}),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({top: 34, right: 0, bottom: 15, left: 0}),
 }));
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
-jest.mock('react-native-toast-message', () => ({show: jest.fn()}));
 jest.mock('../src/modules/Chat/components/LoadinBotResponse', () => () => null);
 jest.mock('../src/modules/Chat/components/MessageHandler', () => ({
   MessageHandler: () => null,
@@ -74,6 +79,10 @@ describe('Chat new conversation button', () => {
   beforeEach(() => {
     jest.restoreAllMocks();
     mockStart.mockClear();
+    // At the normal font size each text of the header has one line.
+    jest
+      .spyOn(Dimensions, 'get')
+      .mockReturnValue({width: 360, height: 800, scale: 2, fontScale: 1});
   });
 
   // The screen starts below the status bar; without the offset the keyboard

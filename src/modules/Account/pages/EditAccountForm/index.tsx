@@ -6,6 +6,7 @@ import {useAccount} from '../../hooks/account';
 import {AccountForm, PasswordForm} from '../../components/Form';
 import {t} from '../../../../i18n';
 import {AppHeader} from '../../../../components/AppHeader';
+import {KeyboardRoom} from '../../../../components/KeyboardRoom';
 
 /** Configurações: no profile card here, so the switches come first. */
 export const EditAccountHomePage: React.FC = () => {
@@ -18,8 +19,10 @@ export const EditAccountHomePage: React.FC = () => {
 
   return (
     <PageWrapper>
-      <AppHeader title={t('account.editTitle')} onBack={goBack} />
-      <AccountForm />
+      <KeyboardRoom>
+        <AppHeader title={t('account.editTitle')} onBack={goBack} />
+        <AccountForm />
+      </KeyboardRoom>
     </PageWrapper>
   );
 };
@@ -34,8 +37,10 @@ export const AccountPasswordPage: React.FC = () => {
 
   return (
     <PageWrapper>
-      <AppHeader title={t('account.changePassword')} onBack={goBack} />
-      <PasswordForm />
+      <KeyboardRoom>
+        <AppHeader title={t('account.changePassword')} onBack={goBack} />
+        <PasswordForm />
+      </KeyboardRoom>
     </PageWrapper>
   );
 };
