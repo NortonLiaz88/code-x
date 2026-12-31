@@ -1,5 +1,11 @@
 import {ActivityType, CourseLevel, Language} from '../enums';
 
+/**
+ * Whether a teacher has reviewed a lesson. The app says when one is a
+ * draft, and nothing for an official one or when the API doesn't say.
+ */
+export type LessonStatus = 'draft' | 'official';
+
 /** One lesson of a course, as `GET /courses/active` sends it. */
 export interface Activity {
   id: number;
@@ -20,6 +26,8 @@ export interface Activity {
   finished: boolean;
   /** True when the student asked to see the right answer. */
   revealed?: boolean;
+  /** `draft` until a teacher reviewed it. An older API sends none. */
+  status?: LessonStatus;
 }
 
 /** The student's active course: a language at a level, with its lessons. */

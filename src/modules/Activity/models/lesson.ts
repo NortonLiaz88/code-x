@@ -1,4 +1,5 @@
 import {ActivityType} from '../../../enums';
+import {LessonStatus} from '../../../models/course';
 import {NewProgress} from '../../../models/user-activity';
 
 /** The options of a lesson, by letter: {a: '5', b: '6', ...}. */
@@ -19,6 +20,11 @@ export interface ExplanationStep {
   code?: string;
   /** What the code prints, when it prints something. */
   output?: string;
+  /**
+   * The program stops with an error: the last line of Python's message.
+   * `output` is then what was printed before it.
+   */
+  error?: string;
   variables?: StepVariable[];
 }
 
@@ -50,6 +56,8 @@ export interface Lesson {
   options_are_output?: boolean;
   topic?: string;
   level?: string;
+  /** `draft` until a teacher reviewed the lesson. */
+  status?: LessonStatus;
   /** Not sent today; shown after a wrong answer when the API adds one. */
   hint?: string;
   tip?: string;

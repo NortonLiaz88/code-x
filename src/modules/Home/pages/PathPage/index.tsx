@@ -123,6 +123,7 @@ const AllDone: React.FC<{
       <View style={styles.allDoneWords}>
         <Text style={styles.allDoneTitle}>{t('path.allDone')}</Text>
         <Text style={styles.allDoneText}>{t('path.allDoneBody')}</Text>
+        <Text style={styles.allDoneText}>{t('path.nextStep')}</Text>
       </View>
       <Logi size={56} expression="glad" />
     </View>
@@ -381,6 +382,12 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
       ) : (
         <>
           <ProgressBand path={path} diamonds={diamonds} />
+          {path.hasDrafts && (
+            // Once for the course, above the list: not on every lesson.
+            <Text style={styles.drafts} testID="path-drafts">
+              {t('path.drafts')}
+            </Text>
+          )}
           {stale && (
             // Above the list, not in it: it shows wherever the list is.
             <View style={styles.stale} testID="path-stale">
@@ -498,6 +505,15 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.line,
     borderRadius: theme.radii.card,
     backgroundColor: theme.colors.surface,
+  },
+  drafts: {
+    ...theme.type.caption,
+    paddingVertical: theme.spacing.s,
+    paddingHorizontal: theme.spacing.l,
+    backgroundColor: theme.colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.line,
+    color: theme.colors.text,
   },
   stale: {
     gap: theme.spacing.s,

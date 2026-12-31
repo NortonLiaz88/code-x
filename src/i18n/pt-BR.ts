@@ -385,6 +385,12 @@ const ptBR = {
     redoHint: 'Abre a lição para fazer de novo.',
     allDone: 'Você concluiu as lições deste curso.',
     allDoneBody: 'Você pode refazer uma lição ou escolher outro curso.',
+    // Also on the result of a course's last lesson: what lessons don't do.
+    nextStep:
+      'O próximo passo é escrever programas inteiros, em um computador e com um professor. O tutor pode ajudar a planejar.',
+    // One line above the lessons while any of them is a draft.
+    drafts:
+      'Estas lições são rascunhos. Um professor ainda vai revisar cada uma.',
     empty: {
       title: 'As lições de {{language}} ainda não estão prontas',
       body: 'Quando houver lições, elas aparecem aqui. Você não precisa fazer nada.',
@@ -427,6 +433,8 @@ const ptBR = {
   // Lessons (MVP 2): multiple choice and code completion.
   lesson: {
     title: 'Lição',
+    // Beside the topic, for a lesson no teacher has reviewed yet.
+    draft: 'Rascunho',
     loading: 'Carregando a lição…',
     loadFailed: 'Não foi possível carregar a lição.',
     unavailable: 'Este tipo de lição ainda não está disponível no app.',
@@ -472,6 +480,7 @@ const ptBR = {
       spoken: 'Passo {{step}} de {{total}}. {{title}}',
       code: 'Exemplo de código',
       output: 'O programa mostra',
+      error: 'O programa para com este erro',
       variables: 'Valores depois deste código',
       // How a screen reader says a row of that table: "i vale 2".
       variable: '{{name}} vale {{value}}',
@@ -550,6 +559,10 @@ const ptBR = {
   },
   // The topic of a lesson, which the API sends in English.
   topics: {
+    // The units of the course map.
+    'On the Screen': 'Mostrar na tela',
+    'Values and Operations': 'Valores e operações',
+    Variables: 'Variáveis',
     'Variables and Data Types': 'Variáveis e Tipos de Dados',
     'Control Structures': 'Estruturas de Controle',
     'Functions and Methods': 'Funções e Métodos',

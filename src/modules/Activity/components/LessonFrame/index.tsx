@@ -65,6 +65,8 @@ interface FrameProps {
   /** What the header's back arrow does. */
   onBack: () => void;
   subtitle?: string;
+  /** True for a lesson no teacher has reviewed yet: the header says so. */
+  draft?: boolean;
   children: React.ReactNode;
 }
 
@@ -72,10 +74,16 @@ interface FrameProps {
 export const LessonScreen: React.FC<FrameProps> = ({
   onBack,
   subtitle,
+  draft,
   children,
 }) => (
   <View style={styles.screen}>
-    <AppHeader title={t('lesson.title')} subtitle={subtitle} onBack={onBack} />
+    <AppHeader
+      title={t('lesson.title')}
+      subtitle={subtitle}
+      tag={draft ? t('lesson.draft') : undefined}
+      onBack={onBack}
+    />
     {children}
   </View>
 );
@@ -229,7 +237,7 @@ export const LessonFrame: React.FC<Props> = ({
   const shown = status === 'shown' ? shownAnswerFeedback() : null;
 
   return (
-    <LessonScreen onBack={onBack} subtitle={topic}>
+    <LessonScreen onBack={onBack} subtitle={topic} draft={state.draft}>
       <LessonWaiting phase={phase} reload={state.reload} onBack={onBack} />
 
       {phase === 'ready' && lesson && (

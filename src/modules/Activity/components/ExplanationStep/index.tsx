@@ -6,6 +6,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import {InfoCircle} from 'iconsax-react-native';
 
 import {t} from '../../../../i18n';
 import {codeText} from '../../../../styles/code';
@@ -86,6 +87,27 @@ const Output: React.FC<{output: string}> = ({output}) => (
 );
 
 /**
+ * The message the program stops with. It wraps, so a long one is read
+ * without scrolling sideways. An "i" and the words of the title say what
+ * it is, in the greys of the other boxes: an error of the program is
+ * something to learn here, not an alarm. A screen reader hears the title
+ * and the message as one thing.
+ */
+const ProgramError: React.FC<{error: string}> = ({error}) => (
+  <View
+    accessible
+    accessibilityLabel={`${t('lesson.steps.error')}: ${error}`}
+    style={styles.box}
+    testID="explanation-error">
+    <View style={[styles.boxTitle, styles.errorTitle]}>
+      <InfoCircle size={16} color={theme.colors.muted} />
+      <Text style={styles.errorTitleText}>{t('lesson.steps.error')}</Text>
+    </View>
+    <Text style={[styles.mono, styles.output]}>{error}</Text>
+  </View>
+);
+
+/**
  * Whether the names of these variables fit in a column of their own, on
  * less than half of the table. When one doesn't, as with a long name or
  * a large font, each value goes under its name instead.
@@ -151,7 +173,7 @@ interface Props {
 /**
  * One step of an explanation: where it is among the steps in words, its
  * title, one or two sentences and, when the step has them, an example of
- * code, what it shows and the values it leaves. Nothing moves.
+ * code, what it shows, the error it stops with and the values it leaves. Nothing moves.
  */
 export const ExplanationStep: React.FC<Props> = ({step, number, total}) => (
   <View style={styles.step}>
@@ -169,6 +191,7 @@ export const ExplanationStep: React.FC<Props> = ({step, number, total}) => (
       <LessonCode code={step.code} label={t('lesson.steps.code')} />
     )}
     {step.output !== null && <Output output={step.output} />}
+    {step.error !== null && <ProgramError error={step.error} />}
     {step.variables.length > 0 && <Variables variables={step.variables} />}
   </View>
 );
@@ -225,6 +248,17 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.line,
     backgroundColor: theme.colors.ground,
+    color: theme.colors.muted,
+  },
+  errorTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  errorTitleText: {
+    ...theme.type.caption,
+    fontFamily: theme.fonts.bold,
+    flex: 1,
     color: theme.colors.muted,
   },
   output: {
