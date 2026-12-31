@@ -16,6 +16,9 @@ const I18N_UI = [
   // MVP 2: the lesson result. Progress in Conta is under Account, above.
   'src/screens/Result/**',
   'src/modules/Result/**',
+  // "Relatar um problema".
+  'src/screens/ProblemReport/**',
+  'src/modules/ProblemReport/**',
 ];
 
 module.exports = {

@@ -47,6 +47,14 @@ export const AccountHomePage: React.FC = () => {
             onPress={() => navigate('AccountEdit')}
           />
         </ListGroup>
+        <ListGroup title={t('report.help')}>
+          <ListRow
+            label={t('report.title')}
+            hint={t('report.rowHint')}
+            onPress={() => navigate('ProblemReport', {screen: 'account'})}
+            testID="account-report"
+          />
+        </ListGroup>
         <PrivacySettings />
       </ScrollView>
     </PageWrapper>

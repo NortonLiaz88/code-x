@@ -413,8 +413,8 @@ describe('Trocar email, step 2', () => {
       ]);
       expect(words(tree)).toContain(`O código vale até ${clock(later)}.`);
       expect(words(tree)).toContain('Passo 2 de 2: código');
-      // What was typed is the student's.
-      expect(field(tree, 'Código').props.value).toBe('4829');
+      // What was typed belongs to the code that no longer works.
+      expect(field(tree, 'Código').props.value).toBe('');
     });
 
     it("says the API's words when no other code can be sent, and changes nothing", async () => {
@@ -422,16 +422,19 @@ describe('Trocar email, step 2', () => {
       const message =
         'Você já pediu muitos códigos. Espere uma hora e peça outro código.';
       post.mockRejectedValue(refusal(429, {message}));
+      await type(tree, 'Código', '4829');
 
       await press(tree, 'Enviar outro código');
 
       expect(toasts).toEqual([{type: 'error', title: 'Erro', message}]);
       expect(words(tree)).toContain(`O código vale até ${clock(EXPIRES)}.`);
+      // The earlier code still works, and so does what was typed of it.
+      expect(field(tree, 'Código').props.value).toBe('4829');
     });
   });
 
   describe('Mudar o novo email', () => {
-    it('goes back to step 1 with the email still there, and the code too on the way back', async () => {
+    it('goes back to step 1 with the email still there, and a new code starts from empty', async () => {
       const tree = await toCodeStep();
       await type(tree, 'Código', '4829');
       post.mockClear();
@@ -453,7 +456,7 @@ describe('Trocar email, step 2', () => {
       expect(words(tree)).toContain(
         `Digite o código aqui para trocar o email da conta para ${other}.`,
       );
-      expect(field(tree, 'Código').props.value).toBe('4829');
+      expect(field(tree, 'Código').props.value).toBe('');
     });
   });
 

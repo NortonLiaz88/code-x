@@ -1,6 +1,8 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
 import {readTitleOnOpen} from '../hooks/useScreenTitle';
+import ProblemReport from '../screens/ProblemReport';
+import {ProblemContext} from '../modules/ProblemReport/models';
 import {Account} from '../screens/Account';
 import {AccountForm} from '../screens/AccountForm';
 import {AccountEmail} from '../screens/AccountEmail';
@@ -15,6 +17,8 @@ export type AccountStackParamList = {
   // The email the account has now, to say where the code goes.
   AccountEmail: {currentEmail?: string} | undefined;
   PrivacyPolicy: undefined;
+  /** "Relatar um problema"; also in the stack of Início. */
+  ProblemReport: ProblemContext | undefined;
 };
 
 const AccountStack = createNativeStackNavigator<AccountStackParamList>();
@@ -30,6 +34,7 @@ export function AccountStackScreen() {
       <AccountStack.Screen name="AccountPassword" component={AccountPassword} />
       <AccountStack.Screen name="AccountEmail" component={AccountEmail} />
       <AccountStack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
+      <AccountStack.Screen name="ProblemReport" component={ProblemReport} />
     </AccountStack.Navigator>
   );
 }

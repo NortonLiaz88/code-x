@@ -390,6 +390,63 @@ const ptBR = {
     diamondsEarnedMany: 'ganhos nas lições',
     xpName: 'pontos de experiência',
   },
+  // "Relatar um problema": in Conta, in a lesson's header and under a
+  // message that something didn't load. Vitor is the person who runs CodeX.
+  report: {
+    title: 'Relatar um problema',
+    help: 'Ajuda',
+    rowHint: 'Conte ao Vitor o que não funcionou.',
+    intro:
+      'Conte o que aconteceu. Quem lê é o Vitor, a pessoa que cuida do CodeX.',
+    lessonAttached: 'A lição em que você estava vai junto com o relato.',
+    kindTitle: 'O que aconteceu?',
+    kinds: {
+      app_broken: 'O app parou ou não funciona',
+      lesson_error: 'Uma lição tem um erro',
+      unclear: 'Não entendi o que fazer',
+      other: 'Outro problema',
+    },
+    kindHints: {
+      app_broken: 'O app fechou, travou ou um botão não fez nada.',
+      lesson_error: 'A pergunta, o código ou a resposta está errada.',
+      unclear: 'Uma tela ou uma lição não ficou clara.',
+      other: 'Escreva no campo abaixo o que aconteceu.',
+    },
+    chooseKind: 'Escolha o que aconteceu.',
+    text: 'Explique com suas palavras',
+    textOptional: 'Explique com suas palavras (opcional)',
+    textHint: 'Até {{max}} caracteres. Você escreveu {{used}}.',
+    textNeeded: 'Escreva o que aconteceu.',
+    goesTitle: 'O que vai junto com o relato',
+    goes: {
+      screen: 'Tela: {{screen}}',
+      lesson: 'Lição: {{id}}, versão {{version}}',
+      lessonNamed: 'Lição: {{name}}',
+      app: 'Versão do app: {{version}}',
+      android: 'Versão do Android: {{version}}',
+      model: 'Modelo do celular: {{model}}',
+      account: 'Sua conta, para o Vitor saber de quem é o relato.',
+    },
+    screens: {
+      account: 'Conta',
+      lesson: 'Lição',
+      lesson_not_loaded: 'Lição que não abriu',
+      path_not_loaded: 'Início, que não carregou',
+      courses_not_loaded: 'Cursos, que não carregou',
+    },
+    notSent:
+      'Não vai junto: foto da tela, conversa com o tutor, nem resposta que você deu em uma lição.',
+    send: 'Enviar relato',
+    sentTitle: 'Relato enviado',
+    sentNumber: 'O número do seu relato é {{id}}.',
+    sentBody:
+      'O Vitor lê todos os relatos. Ele pode responder no e-mail da sua conta. Não há prazo para a resposta.',
+    failedTitle: 'O relato não foi enviado',
+    failed:
+      'O que você escolheu e escreveu continua nesta tela. Toque em "Enviar relato" para tentar de novo.',
+    offline:
+      'Sem conexão com a internet. O que você escolheu e escreveu continua nesta tela. Quando a internet voltar, toque em "Enviar relato".',
+  },
   // Amounts with their unit, wherever they show. Two keys per plural,
   // like the path's.
   amount: {

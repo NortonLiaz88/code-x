@@ -56,6 +56,8 @@ export const MultipleChoice: React.FC<Props> = ({route, navigation}) => {
   return (
     <LessonFrame
       state={state}
+      activity={route.params.activity}
+      onReport={problem => navigation.navigate('ProblemReport', problem)}
       response={chosen ? chosen.text : null}
       instruction={t(
         asScreens ? 'lesson.output.instruction' : 'lesson.choice.instruction',

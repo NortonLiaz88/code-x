@@ -21,6 +21,7 @@ import theme from '../../../../styles/theme';
 import {RadioRows} from '../../components/RadioRows';
 import {useHome} from '../../hooks/use-home';
 import {fetchCourseList} from '../../service/course-service';
+import {ProblemContext} from '../../../ProblemReport/models';
 import {languageOptions, levelOptions} from '../../utils/courses';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Courses'>;
@@ -36,8 +37,12 @@ const announce = (message: string) =>
  * their course chosen. Nothing is lost by changing: the API keeps the
  * progress of each course.
  */
+const COURSES_NOT_LOADED: ProblemContext = {screen: 'courses_not_loaded'};
+
 export const CoursesPage: React.FC<Props> = ({navigation}) => {
   const {course, chooseCourse} = useHome();
+  const reportProblem = () =>
+    navigation.navigate('ProblemReport', COURSES_NOT_LOADED);
   const [phase, setPhase] = useState<Phase>('loading');
   const [courses, setCourses] = useState<CourseSummary[]>([]);
   // The student's course when the screen opened.
@@ -153,6 +158,7 @@ export const CoursesPage: React.FC<Props> = ({navigation}) => {
           name="courses-notice"
           text={t('courses.loadFailed')}
           action={{title: t('common.tryAgain'), onPress: load}}
+          onReport={reportProblem}
         />
       )}
 

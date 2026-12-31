@@ -23,6 +23,11 @@ import {BaseFormError} from '../src/models/base-form-error';
 import Login from '../src/screens/Login';
 import api from '../src/services/api';
 import {onToast, ToastMessage} from '../src/utils/toast';
+import {
+  forgetDrafts,
+  keepDraft,
+  readDraft,
+} from '../src/modules/ProblemReport/utils/draft';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 jest.mock('@react-navigation/native', () => ({
@@ -68,6 +73,8 @@ const mount = async () => {
     );
   });
 };
+
+const ACCOUNT = {screen: 'account'} as const;
 
 describe('session', () => {
   beforeEach(async () => {
@@ -221,5 +228,35 @@ describe('session', () => {
     expect(auth.token).toBeNull();
     expect(api.defaults.headers.common.Authorization).toBeUndefined();
     expect(await loadSession()).toBeNull();
+  });
+
+  // The next person on this phone must not find it.
+  it('logging out forgets a problem report that was not sent', async () => {
+    await saveSession({token: jwt(1), refreshToken: 'refresh-1'});
+    refresh.mockResolvedValue({token: jwt(2), refreshToken: 'refresh-2'});
+    await mount();
+    keepDraft(ACCOUNT, {kind: 'other', text: 'O som não toca.'});
+
+    await act(async () => {
+      await auth.logout();
+    });
+
+    expect(readDraft(ACCOUNT)).toEqual({kind: null, text: ''});
+  });
+
+  // Nothing the student typed is lost: they sign in again and find it.
+  it('a session the API ended keeps a problem report that was not sent', async () => {
+    keepDraft(ACCOUNT, {kind: 'other', text: 'O som não toca.'});
+    await saveSession({token: jwt(1), refreshToken: 'refresh-1'});
+    refresh.mockRejectedValue(new SessionExpired());
+
+    await mount();
+
+    expect(auth.token).toBeNull();
+    expect(readDraft(ACCOUNT)).toEqual({
+      kind: 'other',
+      text: 'O som não toca.',
+    });
+    forgetDrafts();
   });
 });

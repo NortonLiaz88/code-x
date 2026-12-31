@@ -73,6 +73,8 @@ Whoever wrote the change confirms each finding in the code, fixes it, and says i
 
 ## Bug reports from testers
 
+In the app, "Relatar um problema" sends a report to whoever runs CodeX (`POST /problem-reports`): it is in Conta, in the header of every lesson (the flag), and under the message of a lesson, a path or a list of courses that didn't load. The student chooses what happened, may write up to 1000 characters, and the screen lists what goes with it (the screen, the lesson, the versions of the app and of Android, the phone's model) before anything is sent. What was chosen and written stays in memory until it is sent, and is forgotten on sign-out. Nothing about it goes to Firebase. The code is in `src/modules/ProblemReport`; the app's version comes from the native module `AppInfo`.
+
 Ask testers for a screen recording of the bug, then run [tools/bug-frames](tools/bug-frames/README.md) on it to get the key frames and a timeline that flags blank, stuck and frozen screens.
 
 ## Testers build (Android)

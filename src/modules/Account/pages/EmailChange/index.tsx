@@ -66,7 +66,8 @@ const timeOf = (pending: PendingEmailChange) =>
  * Trocar email, in two steps on one screen. Step 1 asks for the new email
  * and says where the code goes; step 2 asks for the code. Nothing counts
  * down: the screen says until what time the code works. What was typed
- * stays through every error and when going back a step.
+ * stays through every error and when going back a step, until another code
+ * takes the place of the one it was for.
  *
  * The API keeps the request, so a student who closed the app to read the
  * email finds step 2 again when the screen opens.
@@ -84,6 +85,7 @@ export const EmailChangePage: React.FC = () => {
   const {
     control,
     getValues,
+    resetField,
     setError,
     setValue,
     trigger,
@@ -177,6 +179,8 @@ export const EmailChangePage: React.FC = () => {
     try {
       const sent = await requestEmailChange(getValues('email'));
       setPending(sent);
+      // What was typed belongs to a code that no longer works.
+      resetField('code');
       if (again) {
         showToast({
           type: 'success',
