@@ -36,6 +36,7 @@ import {AppHeader} from '../src/components/AppHeader';
 import {Pulse} from '../src/components/Pulse';
 import {HomeStackParamList} from '../src/routes/home.stack.routes';
 import {registerFeedbackPlayer} from '../src/hooks/useFeedback';
+import theme from '../src/styles/theme';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
 
@@ -173,6 +174,41 @@ const SCREENS = {
 };
 
 /** Opens a lesson screen and waits for its first load to settle. */
+/**
+ * The column that scrolls (the code has a sideways one of its own), with
+ * the layout events a phone would send it.
+ */
+const lessonColumn = (tree: Tree) => {
+  const column = tree.root
+    .findAllByType(ScrollView)
+    .find(node => node.props.onContentSizeChange)!;
+  const scrollTo = column.instance.scrollTo as jest.Mock;
+  scrollTo.mockClear();
+  const layout = (place: {y?: number; height?: number}) => ({
+    nativeEvent: {layout: {x: 0, y: 0, width: 360, height: 0, ...place}},
+  });
+  return {
+    scrollTo,
+    viewIs: (height: number) =>
+      act(() => column.props.onLayout(layout({height}))),
+    contentIs: (height: number) =>
+      act(() => column.props.onContentSizeChange(360, height)),
+    /** Where the newest message starts, from the top of the content. */
+    messageStartsAt: (y: number) =>
+      act(() =>
+        tree.root
+          .findAll(
+            node =>
+              (node.type as unknown) === 'View' &&
+              node.props.testID === 'lesson-message',
+          )
+          .pop()!
+          .props.onLayout(layout({y})),
+      ),
+    dragged: () => act(() => column.props.onScrollBeginDrag()),
+  };
+};
+
 const open = async (type: ActivityType) => {
   const Screen = SCREENS[type] as React.ComponentType<any>;
   let tree!: Tree;
@@ -862,53 +898,51 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
       .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
       .mockResolvedValue(reduced);
     const tree = await open(type);
-    // The column that scrolls; the code has a sideways one of its own.
-    const column = tree.root
-      .findAllByType(ScrollView)
-      .find(node => node.props.onContentSizeChange)!;
-    const scrollToEnd = column.instance.scrollToEnd as jest.Mock;
-    scrollToEnd.mockClear();
-    const laidOut = () => act(() => column.props.onContentSizeChange());
+    const column = lessonColumn(tree);
+    column.viewIs(600);
 
     // Choosing an answer changes the content too, and must not scroll.
     await answer[type].right(tree);
-    laidOut();
-    expect(scrollToEnd).not.toHaveBeenCalled();
+    column.contentIs(900);
+    expect(column.scrollTo).not.toHaveBeenCalled();
 
     // Seen on a phone: the first layout after an answer can still be the
     // old message going away. The next one, with the new message, counts.
     await pressMain(tree);
-    laidOut();
-    laidOut();
-    expect(scrollToEnd).toHaveBeenCalledTimes(2);
-    expect(scrollToEnd).toHaveBeenLastCalledWith({animated: !reduced});
+    column.contentIs(880);
+    column.contentIs(1000);
+    column.messageStartsAt(884);
+    expect(column.scrollTo).toHaveBeenLastCalledWith({
+      y: 400,
+      animated: !reduced,
+    });
     act(() => tree.unmount());
   });
 
   it('leaves the place alone once the student scrolls, until the next message', async () => {
     server.answer = ok(wrongOnce());
     const tree = await open(type);
-    const column = tree.root
-      .findAllByType(ScrollView)
-      .find(node => node.props.onContentSizeChange)!;
-    const scrollToEnd = column.instance.scrollToEnd as jest.Mock;
-    const laidOut = () => act(() => column.props.onContentSizeChange());
+    const column = lessonColumn(tree);
+    column.viewIs(600);
 
     await answer[type].wrong(tree);
     await pressMain(tree);
-    laidOut();
-    scrollToEnd.mockClear();
-    act(() => column.props.onScrollBeginDrag());
-    laidOut();
-    act(() => column.props.onLayout());
-    expect(scrollToEnd).not.toHaveBeenCalled();
+    column.contentIs(1000);
+    column.messageStartsAt(884);
+    expect(column.scrollTo).toHaveBeenCalled();
+    column.scrollTo.mockClear();
+    column.dragged();
+    column.contentIs(1010);
+    column.messageStartsAt(894);
+    column.viewIs(500);
+    expect(column.scrollTo).not.toHaveBeenCalled();
 
     // The next answer brings its own message into view.
     server.answer = ok(graded(true));
     await answer[type].right(tree);
     await pressMain(tree);
-    laidOut();
-    expect(scrollToEnd).toHaveBeenCalled();
+    column.messageStartsAt(884);
+    expect(column.scrollTo).toHaveBeenCalled();
     act(() => tree.unmount());
   });
 
@@ -931,22 +965,68 @@ describe.each(KINDS)('%s lesson', (_name, type, lesson) => {
   it('keeps the message in view when the footer grows', async () => {
     server.answer = ok(graded(false, {canSeeAnswer: true}));
     const tree = await open(type);
-    const column = tree.root
-      .findAllByType(ScrollView)
-      .find(node => node.props.onContentSizeChange)!;
-    const scrollToEnd = column.instance.scrollToEnd as jest.Mock;
-    scrollToEnd.mockClear();
-    const resized = () => act(() => column.props.onLayout());
+    const column = lessonColumn(tree);
 
     // Nothing to keep in view yet.
     await answer[type].right(tree);
-    resized();
-    expect(scrollToEnd).not.toHaveBeenCalled();
+    column.viewIs(600);
+    expect(column.scrollTo).not.toHaveBeenCalled();
 
     await pressMain(tree);
-    scrollToEnd.mockClear();
-    resized();
-    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    column.contentIs(1000);
+    column.messageStartsAt(884);
+    column.viewIs(540);
+    expect(column.scrollTo).toHaveBeenLastCalledWith({y: 460, animated: true});
+    act(() => tree.unmount());
+  });
+
+  // Seen on a phone with the font at 200 %: the end of the explanation was
+  // in view, and the first line of "Ainda não está certo." was not.
+  it('shows where a message starts when it is taller than the space for it', async () => {
+    server.answer = ok(wrongOnce());
+    const tree = await open(type);
+    const column = lessonColumn(tree);
+    column.viewIs(500);
+
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    // Whichever of the two comes first.
+    column.messageStartsAt(900);
+    column.contentIs(1500);
+    expect(column.scrollTo).toHaveBeenLastCalledWith({
+      y: 900 - theme.spacing.m,
+      animated: true,
+    });
+    act(() => tree.unmount());
+  });
+
+  it('goes to the newest message when there are two', async () => {
+    server.answer = ok(graded(false, {canSeeAnswer: true}));
+    server.reveal = fails;
+    const tree = await open(type);
+    const column = lessonColumn(tree);
+    column.viewIs(500);
+    await answer[type].wrong(tree);
+    await pressMain(tree);
+    column.contentIs(1500);
+    column.messageStartsAt(900);
+
+    await press(tree, 'lesson-see-answer');
+    column.contentIs(1800);
+    column.messageStartsAt(1516);
+    expect(column.scrollTo).toHaveBeenLastCalledWith({y: 1300, animated: true});
+    act(() => tree.unmount());
+  });
+
+  it('stays at the top when the whole lesson fits', async () => {
+    const tree = await open(type);
+    const column = lessonColumn(tree);
+    column.viewIs(700);
+    await answer[type].right(tree);
+    await pressMain(tree);
+    column.contentIs(650);
+    column.messageStartsAt(560);
+    expect(column.scrollTo).toHaveBeenLastCalledWith({y: 0, animated: true});
     act(() => tree.unmount());
   });
 
