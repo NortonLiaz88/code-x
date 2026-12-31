@@ -72,20 +72,26 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: the lesson content, code ordering and "Explain first". The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
+The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: code ordering, "Explain first" and the official lessons. The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
 
 | Work | Issue |
 | --- | --- |
 | Grading and unlocking | [API #63](https://github.com/NortonLiaz88/code-x-node-api/issues/63) |
 | Progress, study days and diamonds | [API #64](https://github.com/NortonLiaz88/code-x-node-api/issues/64) |
 | Course by language and level, lesson order | [API #65](https://github.com/NortonLiaz88/code-x-node-api/issues/65) |
-| Lesson content | [API #66](https://github.com/NortonLiaz88/code-x-node-api/issues/66) |
+| Remove the 49 old lessons | [API #66](https://github.com/NortonLiaz88/code-x-node-api/issues/66) |
+| Lesson record and review status | [API #77](https://github.com/NortonLiaz88/code-x-node-api/issues/77) |
+| Course map approved by a teacher | [API #78](https://github.com/NortonLiaz88/code-x-node-api/issues/78) |
+| Official lessons: pilot, then the other units | [API #79](https://github.com/NortonLiaz88/code-x-node-api/issues/79), [API #80](https://github.com/NortonLiaz88/code-x-node-api/issues/80) |
+| Learn from answers | [API #81](https://github.com/NortonLiaz88/code-x-node-api/issues/81) |
 | Lesson screens | [#125](https://github.com/NortonLiaz88/code-x/issues/125) |
 | Learning path screen | [#126](https://github.com/NortonLiaz88/code-x/issues/126) |
 | Result and progress | [#127](https://github.com/NortonLiaz88/code-x/issues/127) |
 | Code ordering | [#128](https://github.com/NortonLiaz88/code-x/issues/128) |
 | Explain first: a short explanation before the questions | [#141](https://github.com/NortonLiaz88/code-x/issues/141) |
 | What does this code show? | [#142](https://github.com/NortonLiaz88/code-x/issues/142) |
+
+**Lesson content:** the 10 lessons in the API are drafts, and no teacher has reviewed them. [How CodeX lessons are made](lessons/README.md) has the sources, the steps from draft to official and the plan; the [course map](lessons/python-beginner.md) says what the beginner Python course teaches.
 
 **Learning path** ([#126](https://github.com/NortonLiaz88/code-x/issues/126)): the Início tab is the student's course as a list of lessons, numbered through the whole course and grouped by topic, with how many are finished and the student's diamonds. Each lesson says its state in words and has its own shape: done, the current one with its "Começar a lição" button, open, or locked with the lesson that opens it. A finished lesson can be done again. The screen opens with the current lesson in view and moves only when another lesson becomes the current one; nothing on it is animated. When every lesson is finished, a short card says so in the place of the current lesson. That lives in `src/modules/Home`, and the rule for states and sections in `src/modules/Home/utils/path.ts`.
 
@@ -109,7 +115,7 @@ That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
 
 **Sounds and vibration in a lesson:** a right answer, a wrong answer, a shown answer and a finished lesson each have their own soft sound and light vibration. Choosing an option or moving a word only vibrates, lightly, because one answer can take many taps. Both follow their switches in Account.
 
-**Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress.
+**Done when** a new student signs up, answers lessons right and wrong, closes the app and finds the same progress, and every lesson of the beginner course is official.
 
 **Decided:** the rule above for a wrong answer, and study days instead of a streak: the app counts the days the student studied.
 

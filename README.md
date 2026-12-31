@@ -2,7 +2,7 @@
 
 React Native app (Android and iOS) for CodeX, a mobile learning environment that helps autistic university students learn programming ([SBIE 2024 paper](https://doi.org/10.5753/sbie.2024.242533)). It talks to [code-x-node-api](https://github.com/NortonLiaz88/code-x-node-api), which runs the whole backend locally with `docker compose up` (see its README).
 
-The app ships in four MVPs: the tutor first, then lessons, a study schedule and a store. See [docs/mvps.md](docs/mvps.md).
+The app ships in four MVPs: the tutor first, then lessons, a study schedule and a store. See [docs/mvps.md](docs/mvps.md), and [docs/lessons](docs/lessons/README.md) for what the lessons are based on.
 
 ## Setup
 
