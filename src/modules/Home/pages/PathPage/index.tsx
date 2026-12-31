@@ -313,12 +313,12 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   // Knows every screen by name: the tutor is another tab.
   const tabs = useNavigation();
 
-  useFocusEffect(
-    useCallback(() => {
-      fetchCourses();
-      fetchProfile();
-    }, [fetchCourses, fetchProfile]),
-  );
+  // The lessons and the diamonds: a try again needs both, like opening.
+  const load = useCallback(() => {
+    fetchCourses();
+    fetchProfile();
+  }, [fetchCourses, fetchProfile]);
+  useFocusEffect(load);
 
   const path = useMemo(() => buildPath(course?.activities), [course]);
   const failed = courseStatus === 'failed';
@@ -345,7 +345,7 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
           <Notice
             name="path-notice"
             text={t('path.loadFailed')}
-            action={{title: t('common.tryAgain'), onPress: fetchCourses}}
+            action={{title: t('common.tryAgain'), onPress: load}}
           />
         ) : courseStatus === 'noCourse' ? (
           <Notice
@@ -388,7 +388,7 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
               <DefaultButton
                 type="SECONDARY"
                 title={t('common.tryAgain')}
-                onPress={fetchCourses}
+                onPress={load}
                 style={styles.staleButton}
                 testID="path-stale-retry"
               />
