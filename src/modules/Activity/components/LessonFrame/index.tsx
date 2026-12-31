@@ -1,5 +1,6 @@
 import React, {useLayoutEffect, useRef} from 'react';
 import {
+  LayoutChangeEvent,
   ScrollView,
   StyleSheet,
   Text,
@@ -149,9 +150,15 @@ export const LessonFrame: React.FC<Props> = ({
   // the first after an answer can still be the old message going away, and
   // the footer grows when the second button goes under Send. From the
   // moment the student scrolls, the place is theirs.
+  // With a large font a message can be taller than the space for it. Then
+  // its start is what shows, and the student scrolls down as they read.
   const {reduced} = useMotion();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const following = useRef(false);
+  // The heights of the column and of the part of it on the screen, and
+  // where each message starts, once it is laid out.
+  const heights = useRef({content: 0, view: 0});
+  const starts = useRef<{result?: number; revealFailed?: number}>({});
   // Names what is under the answer, so a new message scrolls into view
   // also when another one was already there.
   const hasResult =
@@ -164,12 +171,29 @@ export const LessonFrame: React.FC<Props> = ({
   // Before any layout event of the same change can arrive.
   useLayoutEffect(() => {
     following.current = !!shownResult;
+    if (!shownResult) {
+      starts.current = {};
+    }
   }, [shownResult]);
   const keepResultInView = () => {
-    if (following.current) {
-      scroll.current?.scrollToEnd({animated: !reduced});
+    // A failed "Ver a resposta certa" comes under the message before it.
+    const start = revealFailed
+      ? starts.current.revealFailed
+      : starts.current.result;
+    if (!following.current || start === undefined) {
+      return;
     }
+    const end = heights.current.content - heights.current.view;
+    scroll.current?.scrollTo({
+      y: Math.max(0, Math.min(start - theme.spacing.m, end)),
+      animated: !reduced,
+    });
   };
+  const startsAt =
+    (message: 'result' | 'revealFailed') => (event: LayoutChangeEvent) => {
+      starts.current[message] = event.nativeEvent.layout.y;
+      keepResultInView();
+    };
 
   const topic = lesson?.topic ? translateConcepts(lesson.topic) : undefined;
   const code = phase === 'ready' ? parseLessonCode(lesson?.code) : null;
@@ -195,8 +219,14 @@ export const LessonFrame: React.FC<Props> = ({
             ref={scroll}
             style={styles.scroll}
             contentContainerStyle={styles.content}
-            onLayout={keepResultInView}
-            onContentSizeChange={keepResultInView}
+            onLayout={event => {
+              heights.current.view = event.nativeEvent.layout.height;
+              keepResultInView();
+            }}
+            onContentSizeChange={(_width, height) => {
+              heights.current.content = height;
+              keepResultInView();
+            }}
             onScrollBeginDrag={() => {
               following.current = false;
             }}>
@@ -205,43 +235,54 @@ export const LessonFrame: React.FC<Props> = ({
             <Text style={styles.instruction}>{instruction}</Text>
             {children}
 
-            {status === 'correct' && (
-              <ResultPanel
-                kind="correct"
-                title={t('lesson.result.correct')}
-                body={t('lesson.result.correctBody')}
-              />
-            )}
-            {shown && (
-              <ResultPanel
-                kind="shown"
-                title={shown.title}
-                body={shown.body}
-                code={shownCode ?? undefined}
-              />
-            )}
-            {wrong && (
-              <ResultPanel
-                kind="notYet"
-                title={wrong.title}
-                body={wrong.body}
-                hint={wrong.hint}
-              />
-            )}
-            {wrong?.explanation && <AgentExplanation {...wrong.explanation} />}
-            {status === 'sendFailed' && (
-              <ResultPanel
-                kind="sendFailed"
-                title={t('lesson.result.sendFailedTitle')}
-                body={t('lesson.result.sendFailed')}
-              />
+            {hasResult && (
+              <View
+                style={styles.message}
+                onLayout={startsAt('result')}
+                testID="lesson-message">
+                {status === 'correct' && (
+                  <ResultPanel
+                    kind="correct"
+                    title={t('lesson.result.correct')}
+                    body={t('lesson.result.correctBody')}
+                  />
+                )}
+                {shown && (
+                  <ResultPanel
+                    kind="shown"
+                    title={shown.title}
+                    body={shown.body}
+                    code={shownCode ?? undefined}
+                  />
+                )}
+                {wrong && (
+                  <ResultPanel
+                    kind="notYet"
+                    title={wrong.title}
+                    body={wrong.body}
+                    hint={wrong.hint}
+                  />
+                )}
+                {wrong?.explanation && (
+                  <AgentExplanation {...wrong.explanation} />
+                )}
+                {status === 'sendFailed' && (
+                  <ResultPanel
+                    kind="sendFailed"
+                    title={t('lesson.result.sendFailedTitle')}
+                    body={t('lesson.result.sendFailed')}
+                  />
+                )}
+              </View>
             )}
             {revealFailed && (
-              <ResultPanel
-                kind="revealFailed"
-                title={t('lesson.result.revealFailedTitle')}
-                body={t('lesson.result.revealFailed')}
-              />
+              <View onLayout={startsAt('revealFailed')} testID="lesson-message">
+                <ResultPanel
+                  kind="revealFailed"
+                  title={t('lesson.result.revealFailedTitle')}
+                  body={t('lesson.result.revealFailed')}
+                />
+              </View>
             )}
           </ScrollView>
 
@@ -324,6 +365,10 @@ const styles = StyleSheet.create({
   content: {
     gap: theme.spacing.l,
     padding: theme.spacing.l,
+  },
+  // A message and the explanation under it, as far apart as the rest.
+  message: {
+    gap: theme.spacing.l,
   },
   question: {
     ...theme.type.heading,
