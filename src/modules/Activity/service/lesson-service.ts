@@ -46,6 +46,23 @@ export async function sendAnswer(
 }
 
 /**
+ * Says the student read an explanation to its end, which opens the next
+ * lesson. It earns nothing, and reading it again is safe.
+ */
+export async function markRead(
+  language: string,
+  referenceId: string,
+): Promise<void> {
+  const {data} = await api.post('/user-activities/read', {
+    courseName: courseName(language),
+    activityId: referenceId,
+  });
+  if (data?.finished !== true) {
+    throw new Error('Unexpected read result');
+  }
+}
+
+/**
  * Asks for the right answer of a lesson. The API refuses (409) until the
  * student has answered wrong three times, and asking twice is safe: it
  * sends the same answer and records nothing new.

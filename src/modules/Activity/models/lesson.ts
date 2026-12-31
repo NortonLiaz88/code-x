@@ -4,9 +4,28 @@ import {NewProgress} from '../../../models/user-activity';
 /** The options of a lesson, by letter: {a: '5', b: '6', ...}. */
 export type Alternatives = Record<string, string>;
 
+/** A variable and its value after a step's code ran, as Python shows it. */
+export interface StepVariable {
+  name: string;
+  value: string;
+}
+
+/** One screen of an explanation. */
+export interface ExplanationStep {
+  title: string;
+  /** One or two sentences; `backticks` go around code. */
+  text: string;
+  /** Markdown with one fenced block, like a lesson's code. */
+  code?: string;
+  /** What the code prints, when it prints something. */
+  output?: string;
+  variables?: StepVariable[];
+}
+
 /**
  * A lesson as `GET /activities/:course/:id` sends it: the API removes the
- * answer. Code ordering lessons have `code_lines` and no alternatives.
+ * answer. Code ordering lessons have `code_lines` and no alternatives;
+ * an explanation has `steps` and nothing to answer.
  */
 export interface Lesson {
   _id: string;
@@ -21,6 +40,8 @@ export interface Lesson {
   code_lines?: string[];
   /** Code ordering: what the finished program prints. */
   expected_output?: string;
+  /** Explanation: its screens, in order. `question` is its title. */
+  steps?: ExplanationStep[];
   template_name?: ActivityType;
   /**
    * "What does this code show?": every option is what the program could

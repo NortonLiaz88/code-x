@@ -120,6 +120,30 @@ export function withLessonFinished(course: Course, activityId: number): Course {
   };
 }
 
+/**
+ * The path as it will be once this lesson is finished, worked out from
+ * the course in memory, so a screen knows where to go next without
+ * waiting for the course to load again. It is empty for a lesson that
+ * isn't in the course: a current lesson could then be this very one.
+ */
+export const pathAfter = (course: Course | null, activityId: number) =>
+  buildPath(
+    course?.activities?.some(activity => activity.id === activityId)
+      ? withLessonFinished(course, activityId).activities
+      : [],
+  );
+
+/** The lesson that follows this one in the course, when it is open. */
+export function lessonAfter(
+  path: LearningPath,
+  activityId: number,
+): PathLesson | null {
+  const lessons = path.sections.flatMap(section => section.lessons);
+  const index = lessons.findIndex(lesson => lesson.activity.id === activityId);
+  const next = index < 0 ? undefined : lessons[index + 1];
+  return next && next.status !== 'locked' ? next : null;
+}
+
 /** "7 de 15 lições concluídas", and "1 de 1 lição concluída". */
 export const courseProgressText = (finished: number, total: number) =>
   t(total === 1 ? 'path.progressOne' : 'path.progressMany', {finished, total});
@@ -137,6 +161,7 @@ const KINDS: Record<ActivityType, string> = {
     'path.kind.code_completion_exercise',
   ),
   [ActivityType.code_organization]: t('path.kind.code_organization'),
+  [ActivityType.explanation]: t('path.kind.explanation'),
 };
 
 /** The kind of a lesson in words, or null for one the app doesn't know. */
@@ -203,4 +228,6 @@ export const lessonRoute = (type: ActivityType) =>
     ? ('MultipleChoiceExercise' as const)
     : type === ActivityType.code_organization
     ? ('CodeOrderingExercise' as const)
+    : type === ActivityType.explanation
+    ? ('Explanation' as const)
     : ('LessonUnavailable' as const);

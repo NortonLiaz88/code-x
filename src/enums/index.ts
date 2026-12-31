@@ -42,4 +42,6 @@ export enum ActivityType {
   code_organization = 'code_organization',
   multiple_choice = 'multiple_choice',
   code_completion_exercise = 'code_completion_exercise',
+  /** A short explanation to read before the questions; it has no answer. */
+  explanation = 'explanation',
 }

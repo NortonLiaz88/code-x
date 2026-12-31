@@ -1,0 +1,70 @@
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {AccessibilityInfo} from 'react-native';
+
+import {ActivityType} from '../../../enums';
+import {t} from '../../../i18n';
+import {Activity} from '../../../models/course';
+import {useHome} from '../../Home/hooks/use-home';
+import {Lesson} from '../models/lesson';
+import {fetchLesson} from '../service/lesson-service';
+import {lessonFits} from '../utils/lesson-shape';
+
+/** Where the screen is: loading the lesson, failed, or showing it. */
+export type LessonPhase = 'loading' | 'loadFailed' | 'unavailable' | 'ready';
+
+/**
+ * Loads one lesson of the student's course, for every kind of lesson
+ * screen. `language` is the course's, for the requests that follow.
+ */
+export function useLessonLoad(activity: Activity, type: ActivityType) {
+  const {course, fetchCourses} = useHome();
+  const referenceId = activity.referenceId;
+  // Read when needed instead of listed as a dependency: the course loading
+  // late must not load the lesson a second time.
+  const language = useRef(course?.language);
+  language.current = course?.language ?? language.current;
+
+  const [phase, setPhase] = useState<LessonPhase>('loading');
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+
+  const mounted = useRef(true);
+  // Only the latest load may change the screen.
+  const loadId = useRef(0);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const load = useCallback(async () => {
+    const id = ++loadId.current;
+    const current = () => mounted.current && id === loadId.current;
+    setPhase('loading');
+    try {
+      // The path screen loads the course; this covers arriving without it.
+      language.current ??= (await fetchCourses())?.language;
+      if (!language.current) {
+        throw new Error('No active course');
+      }
+      const loaded = await fetchLesson(language.current, referenceId);
+      if (!current()) {
+        return;
+      }
+      setLesson(loaded);
+      setPhase(lessonFits(loaded, type) ? 'ready' : 'unavailable');
+    } catch {
+      if (current()) {
+        setPhase('loadFailed');
+        AccessibilityInfo.announceForAccessibility(t('lesson.loadFailed'));
+      }
+    }
+  }, [referenceId, type, fetchCourses]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  return {phase, lesson, reload: load, language, mounted};
+}

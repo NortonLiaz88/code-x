@@ -379,6 +379,7 @@ const ptBR = {
       multiple_choice: 'Múltipla escolha',
       code_completion_exercise: 'Completar o código',
       code_organization: 'Ordenar o código',
+      explanation: 'Explicação',
     },
     openHint: 'Abre a lição.',
     redoHint: 'Abre a lição para fazer de novo.',
@@ -463,6 +464,21 @@ const ptBR = {
       returned: '{{word}} saiu da resposta. Resposta: {{answer}}',
       returnedEmpty: '{{word}} saiu da resposta. A resposta está vazia.',
       cleared: 'A resposta está vazia.',
+    },
+    // "Explain first": a few short steps to read before the questions.
+    steps: {
+      step: 'Passo {{step}} de {{total}}',
+      // Read aloud when a step opens: "Passo 2 de 3. O range conta do 0".
+      spoken: 'Passo {{step}} de {{total}}. {{title}}',
+      code: 'Exemplo de código',
+      output: 'O programa mostra',
+      variables: 'Valores depois deste código',
+      // How a screen reader says a row of that table: "i vale 2".
+      variable: '{{name}} vale {{value}}',
+      back: 'Voltar um passo',
+      toQuestions: 'Ir às perguntas',
+      readFailedTitle: 'Não foi possível continuar.',
+      readFailed: 'Toque em {{button}} para tentar de novo.',
     },
     // Code ordering: lines that go up and down with two buttons each.
     ordering: {
