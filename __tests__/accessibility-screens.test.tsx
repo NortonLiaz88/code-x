@@ -263,7 +263,7 @@ const SERVER: Answers = {
   '/profile/me': PROFILE,
   '/privacy-policy': {
     version: '2026-10-12',
-    sections: [{title: 'Quais dados guardamos', text: 'Seu nome e e-mail.'}],
+    sections: [{title: 'Quais dados guardamos', text: 'Seu nome e email.'}],
   },
   '/chat/sessions': CONVERSATIONS,
 };

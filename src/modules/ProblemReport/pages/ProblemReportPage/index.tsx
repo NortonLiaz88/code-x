@@ -229,7 +229,8 @@ export const ProblemReportPage: React.FC = () => {
                       max: MAX_PROBLEM_TEXT,
                       used: field.value.length,
                     })}
-                    maxLength={MAX_PROBLEM_TEXT}
+                    // No maxLength: it would cut a pasted text without
+                    // a word. The form says the limit instead.
                     autoCapitalize="sentences"
                     editable={!sending}
                     value={field.value}
