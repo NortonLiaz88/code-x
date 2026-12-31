@@ -42,6 +42,7 @@ import {
 } from '../utils/question-queue';
 import {SentenceBuffer} from '../utils/sentence-buffer';
 import {t} from '../../../i18n';
+import {reportError, trackEvent} from '../../../services/monitoring';
 
 export const STUDENT_ID = 'student';
 export const TUTOR_ID = 'tutor';
@@ -327,6 +328,7 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
             // chats never show up in the history.
             const draft = id;
             id = await startChatSession();
+            trackEvent('tutor_conversation_started', {});
             updateQueue(assignConversation(queue.current, draft, id));
             if (conversation.current === draft) {
               showConversation(id);
@@ -362,6 +364,9 @@ const ChatProvider: React.FC<ChatProviderProps> = ({
           }
         } catch (err) {
           const outcome = classifySendError(err);
+          if (outcome === 'failed') {
+            reportError(err, 'chat.send');
+          }
           if (outcome === 'offline') {
             setStatus(question.id, MessageStatus.Waiting);
             break;

@@ -27,6 +27,7 @@ import {ResultPanel} from '../../components/ResultPanel';
 import {useLessonLoad} from '../../hooks/use-lesson-load';
 import {markRead} from '../../service/lesson-service';
 import {shownSteps} from '../../utils/lesson-shape';
+import {reportError, trackEvent} from '../../../../services/monitoring';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Explanation'>;
 
@@ -107,7 +108,13 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
     setRead('sending');
     try {
       await markRead(courseLanguage, activity.referenceId);
-    } catch {
+      trackEvent('lesson_finished', {
+        kind: activity.type,
+        unit: activity.topic ?? 'none',
+        outcome: 'read',
+      });
+    } catch (err) {
+      reportError(err, 'lesson.read');
       busy.current = false;
       if (mounted.current) {
         setRead('failed');

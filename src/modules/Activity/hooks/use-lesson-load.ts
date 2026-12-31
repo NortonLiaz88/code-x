@@ -8,6 +8,7 @@ import {useHome} from '../../Home/hooks/use-home';
 import {Lesson} from '../models/lesson';
 import {fetchLesson} from '../service/lesson-service';
 import {lessonFits} from '../utils/lesson-shape';
+import {reportError, trackEvent} from '../../../services/monitoring';
 
 /** Where the screen is: loading the lesson, failed, or showing it. */
 export type LessonPhase = 'loading' | 'loadFailed' | 'unavailable' | 'ready';
@@ -19,6 +20,7 @@ export type LessonPhase = 'loading' | 'loadFailed' | 'unavailable' | 'ready';
 export function useLessonLoad(activity: Activity, type: ActivityType) {
   const {course, fetchCourses} = useHome();
   const referenceId = activity.referenceId;
+  const topic = activity.topic;
   // Read when needed instead of listed as a dependency: the course loading
   // late must not load the lesson a second time.
   const language = useRef(course?.language);
@@ -53,14 +55,19 @@ export function useLessonLoad(activity: Activity, type: ActivityType) {
         return;
       }
       setLesson(loaded);
-      setPhase(lessonFits(loaded, type) ? 'ready' : 'unavailable');
-    } catch {
+      const fits = lessonFits(loaded, type);
+      setPhase(fits ? 'ready' : 'unavailable');
+      if (fits) {
+        trackEvent('lesson_opened', {kind: type, unit: topic ?? 'none'});
+      }
+    } catch (err) {
+      reportError(err, 'lesson.load');
       if (current()) {
         setPhase('loadFailed');
         AccessibilityInfo.announceForAccessibility(t('lesson.loadFailed'));
       }
     }
-  }, [referenceId, type, fetchCourses]);
+  }, [referenceId, type, topic, fetchCourses]);
 
   useEffect(() => {
     load();
