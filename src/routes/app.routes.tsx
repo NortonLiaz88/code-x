@@ -38,6 +38,11 @@ const PILL_WIDTH = 64;
 // it. The bar is too short for that, so the icon and label take it back.
 const TAB_PADDING = 5;
 const LABEL_SIZE = 12;
+// Under each tab, inside the bar, and the line on top of it.
+const BAR_PADDING = 10;
+const BAR_LINE = 1;
+// Every tab is at least this tall to touch, also on a short screen.
+const MIN_TOUCH = 48;
 // Nunito's line is this much taller than its size.
 const LABEL_LINE = 1.37;
 
@@ -47,7 +52,7 @@ const LABEL_LINE = 1.37;
  * instead of crossing the bar's top line.
  */
 export const tabBarHeight = (fontScale: number) =>
-  heightPercentageToDP(8) +
+  Math.max(heightPercentageToDP(8), MIN_TOUCH + BAR_PADDING + BAR_LINE) +
   RFValue(LABEL_SIZE) * LABEL_LINE * Math.max(0, fontScale - 1);
 
 // The active tab gets a soft pill and a filled icon, so it differs by
@@ -104,12 +109,12 @@ export const AppStackRoutes = () => {
         },
         tabBarStyle: {
           height: tabBarHeight(fontScale),
-          paddingBottom: 10,
+          paddingBottom: BAR_PADDING,
           alignContent: 'center',
           alignItems: 'center',
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.line,
-          borderTopWidth: 1,
+          borderTopWidth: BAR_LINE,
         },
       })}
       initialRouteName={HOME_TAB}>

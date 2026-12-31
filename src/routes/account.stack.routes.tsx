@@ -1,5 +1,6 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useStackOptions} from './useStackOptions';
+import {readTitleOnOpen} from '../hooks/useScreenTitle';
 import {Account} from '../screens/Account';
 import {AccountForm} from '../screens/AccountForm';
 import {AccountPassword} from '../screens/AccountPassword';
@@ -18,7 +19,9 @@ const AccountStack = createNativeStackNavigator<AccountStackParamList>();
 export function AccountStackScreen() {
   const screenOptions = useStackOptions();
   return (
-    <AccountStack.Navigator screenOptions={screenOptions}>
+    <AccountStack.Navigator
+      screenOptions={screenOptions}
+      screenListeners={readTitleOnOpen}>
       <AccountStack.Screen name="AccountHome" component={Account} />
       <AccountStack.Screen name="AccountEdit" component={AccountForm} />
       <AccountStack.Screen name="AccountPassword" component={AccountPassword} />
