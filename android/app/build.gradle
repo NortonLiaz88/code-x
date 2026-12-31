@@ -2,6 +2,17 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
+// Firebase needs android/app/google-services.json, which is not in the
+// repository (docs/firebase.md). Without it the app builds and runs with
+// no Firebase project: the libraries are there and nothing starts them.
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+    apply plugin: "com.google.firebase.crashlytics"
+    // Not "com.google.firebase.firebase-perf": that plugin makes
+    // Performance Monitoring record the address of every request, and the
+    // address of a tutor conversation holds its id.
+}
+
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
 
 /**

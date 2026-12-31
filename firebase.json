@@ -1,0 +1,22 @@
+{
+  "react-native": {
+    "app_data_collection_default_enabled": false,
+    "analytics_auto_collection_enabled": false,
+    "google_analytics_adid_collection_enabled": false,
+    "google_analytics_ssaid_collection_enabled": false,
+    "google_analytics_automatic_screen_reporting_enabled": false,
+    "analytics_default_allow_analytics_storage": false,
+    "analytics_default_allow_ad_storage": false,
+    "analytics_default_allow_ad_user_data": false,
+    "analytics_default_allow_ad_personalization_signals": false,
+    "crashlytics_auto_collection_enabled": false,
+    "crashlytics_debug_enabled": false,
+    "crashlytics_is_error_generation_on_js_crash_enabled": false,
+    "crashlytics_javascript_exception_handler_chaining_enabled": true,
+    "perf_auto_collection_enabled": false,
+    "messaging_auto_init_enabled": false,
+    "messaging_android_notification_channel_id": "codex_news",
+    "messaging_android_notification_delivery_metrics_export_enabled": false,
+    "messaging_android_notification_delegation_enabled": false
+  }
+}
