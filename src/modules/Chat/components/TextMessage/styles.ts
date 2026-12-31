@@ -19,9 +19,9 @@ export const MessageWrapper = styled.View<TextMessageProps>`
 `;
 
 export const ResendButton = styled.TouchableOpacity`
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
   align-items: center;
   justify-content: center;
   background-color: ${theme.colors.danger};

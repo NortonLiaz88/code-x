@@ -37,7 +37,7 @@ interface Props {
 
 /** The five things a student can come to the tutor for, in a fixed order. */
 export const ScenarioPicker: React.FC<Props> = ({onPick}) => (
-  <PickerWrapper accessibilityRole="menu">
+  <PickerWrapper>
     <PickerTitle accessibilityRole="header">
       {t('chat.scenario.pick')}
     </PickerTitle>

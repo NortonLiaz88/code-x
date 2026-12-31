@@ -1,13 +1,20 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {useState} from 'react';
 import {showToast} from '../../utils/toast';
-import {FlatList, KeyboardAvoidingView, ScrollView, View} from 'react-native';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 
 import {STUDENT_ID, useChatProvider} from '../../modules/Chat/hooks/useMessage';
 import {useArriving} from '../../modules/Chat/hooks/useArriving';
+import {useSpokenMessages} from '../../modules/Chat/hooks/useSpokenMessages';
 import {MessageRow} from '../../modules/Chat/components/MessageRow';
 import {InputMessage} from '../../modules/Chat/components/InputMessage';
 import {QuickReplies} from '../../modules/Chat/components/QuickReplies';
@@ -32,11 +39,16 @@ import {t} from '../../i18n';
 import {useConfirmDialog} from '../../components/ConfirmDialog';
 import {useMotion} from '../../hooks/useMotion';
 import {useStableCallback} from '../../hooks/useStableCallback';
+import {Announced} from '../../components/Announced';
 import {Fade} from '../../components/Fade';
 import {ReportAnswerDialog} from '../../modules/Chat/components/ReportAnswer';
 import {ReportReason} from '../../modules/Chat/service/chat-service';
 import {Message} from '../../models/message';
 import {ConnectionError} from '../../models/connection-error';
+
+// With a large font the replies scroll in this much of the screen, so the
+// answer they reply to stays in view.
+const REPLIES_SHARE = 0.3;
 
 export default function Chat() {
   const navigation =
@@ -127,6 +139,7 @@ export default function Chat() {
   const flatList = React.useRef<any>(null);
   const {reduced} = useMotion();
   const insets = useSafeAreaInsets();
+  const {height, fontScale} = useWindowDimensions();
   // The scroll view's own end, not FlatList's: FlatList works it out from
   // the last message's height as last measured, which on Android lags
   // behind a reply that just grew (a code block landing), so the list
@@ -141,6 +154,8 @@ export default function Chat() {
     opened.current = true;
   }, []);
   const arriving = useArriving(messages);
+  const isFocused = useStableCallback(() => navigation.isFocused());
+  useSpokenMessages(messages, loadingResponse, isFocused);
 
   // The list follows new messages only while the student is at the bottom.
   // Further up they are reading, so a new message shows the jump button.
@@ -213,11 +228,11 @@ export default function Chat() {
           onNewConversation={newConversation}
         />
 
-        <Fade visible={!online} appear={opened.current}>
-          <OfflineNotice accessibilityLiveRegion="polite">
-            {t('chat.offline')}
-          </OfflineNotice>
-        </Fade>
+        <Announced>
+          <Fade visible={!online} appear={opened.current}>
+            <OfflineNotice>{t('chat.offline')}</OfflineNotice>
+          </Fade>
+        </Announced>
 
         <View style={{flex: 1}}>
           <FlatList
@@ -267,9 +282,11 @@ export default function Chat() {
             keyExtractor={message => message.id}
             // The reply takes its place, so it goes at once.
             ListFooterComponent={
-              <Fade visible={waitingForTutor} exit={false}>
-                <LoadingBotResponse />
-              </Fade>
+              <Announced>
+                <Fade visible={waitingForTutor} exit={false}>
+                  <LoadingBotResponse />
+                </Fade>
+              </Announced>
             }
           />
           <JumpToLatest visible={showJump} onPress={() => goToEnd(!reduced)} />
@@ -279,10 +296,7 @@ export default function Chat() {
             scroll, so the message field stays above the keyboard. */}
         <View style={{flexShrink: 1, justifyContent: 'flex-end', marginTop: 8}}>
           {canPickSubject ? (
-            <Fade
-              key="subject"
-              appear={opened.current}
-              style={{flexShrink: 1}}>
+            <Fade key="subject" appear={opened.current} style={{flexShrink: 1}}>
               <ScrollView
                 style={{flexGrow: 0}}
                 keyboardShouldPersistTaps="handled">
@@ -308,14 +322,22 @@ export default function Chat() {
               key="replies"
               visible={!loadingResponse}
               appear={opened.current}
-              exit={false}>
-              {!!suggestedSubject && (
-                <SubjectSuggestion
-                  subject={suggestedSubject}
-                  onPress={openSuggestedSubject}
-                />
-              )}
-              <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+              exit={false}
+              style={{flexShrink: 1}}>
+              <ScrollView
+                style={{
+                  flexGrow: 0,
+                  maxHeight: fontScale > 1 ? height * REPLIES_SHARE : undefined,
+                }}
+                keyboardShouldPersistTaps="handled">
+                {!!suggestedSubject && (
+                  <SubjectSuggestion
+                    subject={suggestedSubject}
+                    onPress={openSuggestedSubject}
+                  />
+                )}
+                <QuickReplies replies={quickReplies} onSelect={sendMessage} />
+              </ScrollView>
             </Fade>
           )}
           <InputMessage
