@@ -72,7 +72,7 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: the lesson content, code ordering and "Explain first". Nothing here has been checked on a phone yet.
+The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: the lesson content, code ordering and "Explain first". The whole flow was tested on a phone on 2026-12-30 (Android 17, [report](https://github.com/NortonLiaz88/code-x/pull/148#issuecomment-8241534796)); TalkBack and how the vibrations feel still need a person.
 
 | Work | Issue |
 | --- | --- |
