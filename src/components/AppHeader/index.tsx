@@ -46,14 +46,16 @@ const HEADER = 'header';
 // 48 dp to touch in the 44 dp of the design: the margin gives the rest back.
 const TOUCH = 48;
 const TOUCH_MARGIN = -2;
-const NO_DRAWING_FROM = 1.5;
+// From this font size on the words need all the room there is.
+const VERY_LARGE = 1.5;
 
 /**
  * The one header every main screen uses: white, the title on the left, a
  * chevron back on screens that are not a tab's first, and up to two icon
  * actions. Same height and places on every screen, so nothing moves around.
- * Each text has one line, or two with a larger font, and the header grows
- * with them. With a very large one the drawing gives its place to the words.
+ * Each text has one line at the normal font size. With a larger one it
+ * takes the lines it needs and the header grows with it, and with a very
+ * large one the drawing gives the words its place.
  */
 export const AppHeader: React.FC<Props> = ({
   title,
@@ -65,7 +67,7 @@ export const AppHeader: React.FC<Props> = ({
   actions = [],
 }) => {
   const {fontScale} = useWindowDimensions();
-  const lines = fontScale > 1 ? 2 : 1;
+  const lines = fontScale > 1 ? undefined : 1;
   const screenTitle = useScreenTitle();
   return (
     <View style={[styles.bar, !onBack && styles.barNoBack]}>
@@ -79,7 +81,7 @@ export const AppHeader: React.FC<Props> = ({
           <ArrowLeft2 color={theme.colors.text} size={ICON} />
         </TouchableOpacity>
       )}
-      {fontScale < NO_DRAWING_FROM && leading}
+      {fontScale < VERY_LARGE && leading}
       <View
         ref={tag ? screenTitle : undefined}
         style={styles.titles}

@@ -97,6 +97,18 @@ describe('AppToast', () => {
     expect(await isGone()).toBe(true);
   });
 
+  it('gives a second one its own time, whatever was left of the first', async () => {
+    await show(ERROR);
+    await wait(5000);
+    await show({...ERROR, title: 'Erro'});
+    // The first one's 6.8 s are over; the second one has had 2 s.
+    await wait(2000);
+    expect(await isGone()).toBe(false);
+    expect(tree.root.findAllByType(Text)[0]!.props.children).toBe('Erro');
+    await wait(4200);
+    expect(await isGone()).toBe(true);
+  });
+
   it('stays as long as the student asked Android for', async () => {
     jest
       .spyOn(AccessibilityInfo, 'getRecommendedTimeoutMillis')

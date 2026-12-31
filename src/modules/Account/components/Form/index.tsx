@@ -7,6 +7,7 @@ import {Card, Footer, FormWrapper, SectionTitle, Section} from './styles';
 import DefaultButton from '../../../../components/DefaultButton';
 import DefaultInput from '../../../../components/DefaultInput';
 import {ListGroup, ListRow, SwitchRow} from '../../../../components/List';
+import {useFirstError} from '../../../../hooks/useFirstError';
 import {useAccount} from '../../hooks/account';
 import {t} from '../../../../i18n';
 import {showToast} from '../../../../utils/toast';
@@ -126,16 +127,24 @@ export const AccountForm: React.FC = () => {
   const {control, errors, isValid, loading, handleEditAccount, toggleSwitch} =
     useAccount();
   const {goBack, navigate} = useNavigation();
+  const {showFirstError, place, scrollProps} = useFirstError(control, errors, [
+    {name: 'username', label: t('account.username')},
+    {name: 'email', label: t('common.email')},
+  ]);
 
   // Stays on the screen when something needs fixing.
   const handleSend = async () => {
     if (await handleEditAccount()) {
       goBack();
+    } else {
+      // Nothing to show when the toast said why.
+      showFirstError();
     }
   };
 
   return (
     <FormWrapper
+      {...scrollProps}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled">
       <ListGroup
@@ -175,7 +184,7 @@ export const AccountForm: React.FC = () => {
                 value={props.value}
                 onChangeText={props.onChange}
                 onBlur={props.onBlur}
-                ref={props.ref}
+                place={place('username')}
                 isError={!!errors?.username?.message}
                 messageError={errors?.username?.message}
               />
@@ -190,7 +199,7 @@ export const AccountForm: React.FC = () => {
                 value={props.value}
                 onChangeText={props.onChange}
                 onBlur={props.onBlur}
-                ref={props.ref}
+                place={place('email')}
                 keyboardType="email-address"
                 isError={!!errors?.email?.message}
                 messageError={errors?.email?.message}
@@ -225,15 +234,24 @@ export const PasswordForm: React.FC = () => {
   const {control, errors, isValid, loading, handleEditAccount} = useAccount();
   const {goBack} = useNavigation();
   const newPassword = useWatch({control, name: 'newPassword'});
+  const {showFirstError, place, scrollProps} = useFirstError(control, errors, [
+    {name: 'currentPassword', label: t('account.currentPassword')},
+    {name: 'newPassword', label: t('account.newPassword')},
+    {name: 'passwordConfirmation', label: t('account.confirmPassword')},
+  ]);
 
   const handleSend = async () => {
     if (await handleEditAccount()) {
       goBack();
+    } else {
+      // Nothing to show when the toast said why.
+      showFirstError();
     }
   };
 
   return (
     <FormWrapper
+      {...scrollProps}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled">
       <Card>
@@ -247,7 +265,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
-              ref={props.ref}
+              place={place('currentPassword')}
               isError={!!errors?.currentPassword?.message}
               messageError={errors?.currentPassword?.message}
             />
@@ -264,7 +282,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
-              ref={props.ref}
+              place={place('newPassword')}
               isError={!!errors?.newPassword?.message}
               messageError={errors?.newPassword?.message}
             />
@@ -280,7 +298,7 @@ export const PasswordForm: React.FC = () => {
               value={props.value}
               onChangeText={props.onChange}
               onBlur={props.onBlur}
-              ref={props.ref}
+              place={place('passwordConfirmation')}
               isError={!!errors?.passwordConfirmation?.message}
               messageError={errors?.passwordConfirmation?.message}
             />

@@ -105,6 +105,7 @@ const AccountProvider: React.FC<AccountProviderProps> = ({children}) => {
   } = useForm<IEditAccount>({
     resolver: yupResolver(schema),
     mode: 'onChange',
+    shouldFocusError: false,
     reValidateMode: 'onChange',
     criteriaMode: 'all',
   });

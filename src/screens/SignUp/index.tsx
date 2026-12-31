@@ -1,5 +1,5 @@
 import React, {useEffect, useRef} from 'react';
-import {BackHandler, ScrollView, StyleSheet} from 'react-native';
+import {BackHandler, ScrollView, StyleSheet, View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {Controller} from 'react-hook-form';
 import {Checkbox} from 'react-native-paper';
@@ -28,12 +28,12 @@ import {
   Wrapper,
 } from './styles';
 import {t} from '../../i18n';
-import {Announced} from '../../components/Announced';
 import {Fade} from '../../components/Fade';
 import {KeyboardRoom} from '../../components/KeyboardRoom';
 import {StepSlide} from '../../components/StepSlide';
 import theme from '../../styles/theme';
 import {announce} from '../../utils/screenReader';
+import {useFirstError} from '../../hooks/useFirstError';
 import {useReadTitle} from '../../hooks/useScreenTitle';
 
 const ACCOUNT_INPUTS: {
@@ -58,13 +58,35 @@ const ACCOUNT_INPUTS: {
   },
 ];
 
+// In the order of the steps. The choices and the consent have errors that
+// need no name.
+const ALL_FIELDS = STEPS.flatMap(step =>
+  step.fields.map(name => ({
+    name,
+    label:
+      name === 'motivation'
+        ? t('signUp.motivation')
+        : ACCOUNT_INPUTS.find(input => input.name === name)?.label,
+  })),
+);
+
 export default function SignUp() {
   const {goBack, navigate} = useNavigation();
   const {form, step, stepIndex, isLast, sending, next, back} = useSignUp();
   // Which way the student is going, for the step's slide.
   const lastIndex = useRef(stepIndex);
   const direction: 1 | -1 = stepIndex >= lastIndex.current ? 1 : -1;
-  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const {
+    control,
+    clearErrors,
+    formState: {errors},
+  } = form;
+  const {showFirstError, place, scrollProps} = useFirstError(
+    control,
+    errors,
+    ALL_FIELDS,
+  );
+  const scroll = scrollProps.ref;
   const readTitle = useReadTitle();
   // Another step starts at its top, and a screen reader goes to its
   // question. The first one is read as the screen opens.
@@ -76,12 +98,7 @@ export default function SignUp() {
     scroll.current?.scrollTo({y: 0, animated: false});
     readTitle();
     announce(t('signUp.step', {step: stepIndex + 1, total: STEPS.length}));
-  }, [stepIndex, readTitle]);
-  const {
-    control,
-    clearErrors,
-    formState: {errors},
-  } = form;
+  }, [stepIndex, readTitle, scroll]);
 
   const onGoBack = () => {
     if (!back()) {
@@ -97,23 +114,11 @@ export default function SignUp() {
 
   const errorOf = (name: SignUpField) => errors[name]?.message as string;
 
-  // An error under the options or the consent is at the end of the step,
-  // which a large font puts below the screen: bring it into view. An
-  // error in a field needs no help, since the field gets the cursor. Once
-  // the student chooses something, the place is theirs again.
-  const showEnd = useRef(false);
-  const scrollToError = () => {
-    if (showEnd.current) {
-      scroll.current?.scrollToEnd({animated: false});
-    }
-  };
   const onNext = async () => {
-    showEnd.current = false;
-    const done = await next();
-    showEnd.current =
-      !done &&
-      !ACCOUNT_INPUTS.some(({name}) => form.getFieldState(name).invalid);
-    scrollToError();
+    const result = await next();
+    if (result !== 'done') {
+      showFirstError(result === 'wrong');
+    }
   };
 
   const renderStep = () => {
@@ -132,7 +137,7 @@ export default function SignUp() {
                     value={field.value}
                     onChangeText={field.onChange}
                     onBlur={field.onBlur}
-                    ref={field.ref}
+                    place={place(input.name)}
                     keyboardType={input.keyboardType}
                     secureTextEntry={input.secure}
                     hint={input.hint}
@@ -150,10 +155,7 @@ export default function SignUp() {
                   <Checkbox.Item
                     label={t('signUp.consent')}
                     status={field.value ? 'checked' : 'unchecked'}
-                    onPress={() => {
-                      showEnd.current = false;
-                      field.onChange(!field.value);
-                    }}
+                    onPress={() => field.onChange(!field.value)}
                     color={theme.colors.primary}
                     position={'leading'}
                     mode={'android'}
@@ -169,11 +171,11 @@ export default function SignUp() {
                 </Consent>
               )}
             />
-            <Announced>
+            <View ref={place('privacyAccepted')}>
               <Fade visible={!!errorOf('privacyAccepted')}>
                 <ErrorText>{errorOf('privacyAccepted')}</ErrorText>
               </Fade>
-            </Announced>
+            </View>
           </Fields>
         );
       case 'choice': {
@@ -191,7 +193,6 @@ export default function SignUp() {
                   ? [value]
                   : [];
                 const toggle = (option: string) => {
-                  showEnd.current = false;
                   clearErrors(name);
                   field.onChange(
                     step.multiple
@@ -229,11 +230,11 @@ export default function SignUp() {
                 );
               }}
             />
-            <Announced>
+            <View ref={place(name)}>
               <Fade visible={!!errorOf(name)}>
                 <ErrorText>{errorOf(name)}</ErrorText>
               </Fade>
-            </Announced>
+            </View>
           </>
         );
       }
@@ -250,7 +251,7 @@ export default function SignUp() {
                   value={field.value}
                   onChangeText={field.onChange}
                   onBlur={field.onBlur}
-                  ref={field.ref}
+                  place={place(name)}
                   multiline
                   maxLength={MOTIVATION_MAX}
                   autoCapitalize="sentences"
@@ -275,9 +276,8 @@ export default function SignUp() {
           onGoBack={onGoBack}
         />
         <ScrollView
-          ref={scroll}
+          {...scrollProps}
           style={styles.fill}
-          onContentSizeChange={scrollToError}
           keyboardShouldPersistTaps="handled">
           <StepSlide key={stepIndex} direction={direction}>
             <Interview text={step.question} />

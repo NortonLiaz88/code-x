@@ -28,6 +28,8 @@ const colors = {
   line: '#E6EAF2',
   /** Field borders. */
   lineStrong: '#DDE3EF',
+  /** The track of a switch that is off: seen on white (3.3:1), not dark. */
+  switchOff: '#848DA8',
   disabled: '#EDF1F7',
   backdrop: '#121320bb',
 } as const;

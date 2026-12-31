@@ -1,6 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef} from 'react';
 import {
-  AccessibilityInfo,
   LayoutChangeEvent,
   ScrollView,
   StyleSheet,
@@ -16,6 +15,7 @@ import DefaultButton from '../../../../components/DefaultButton';
 import {Logi} from '../../../../components/Logi';
 import {Notice} from '../../../../components/Notice';
 import {Pulse} from '../../../../components/Pulse';
+import {useAnnounceHere} from '../../../../hooks/useAnnounceHere';
 import {t} from '../../../../i18n';
 import {Course} from '../../../../models/course';
 import {useSettings} from '../../../../services/monitoring';
@@ -38,9 +38,6 @@ import {
 } from '../../utils/path';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Home'>;
-
-const announce = (message: string) =>
-  AccessibilityInfo.announceForAccessibility(message);
 
 // How much of the path stays in view above the current lesson: the
 // lesson before it, so the student sees where they came from.
@@ -339,12 +336,15 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
   const failed = courseStatus === 'failed';
   const stale = failed && !!course;
 
-  // Said once for each failure: the words are also on screen.
+  // Said once for each failure: the words are also on screen. Not while
+  // another tab is open: this screen stays alive under it, and loads again
+  // when the student comes back.
+  const announce = useAnnounceHere();
   useEffect(() => {
     if (failed) {
       announce(t(stale ? 'path.refreshFailed' : 'path.loadFailed'));
     }
-  }, [failed, stale]);
+  }, [failed, stale, announce]);
 
   // The end of "Carregando a trilha…": what came in its place. Not said
   // again when the path is refreshed.
@@ -361,7 +361,7 @@ export const PathPage: React.FC<Props> = ({navigation}) => {
       announce(arrived);
     }
     waiting.current = !arrived;
-  }, [arrived]);
+  }, [arrived, announce]);
 
   const changeCourse = () => navigation.navigate('Courses');
   const open = (lesson: PathLesson) =>

@@ -16,6 +16,7 @@ import {
   forgotPasswordSchema,
 } from '../../modules/PasswordReset/forms';
 import {requestPasswordReset} from '../../modules/PasswordReset/service/password-reset-service';
+import {useFirstError} from '../../hooks/useFirstError';
 import {KeyboardRoom} from '../../components/KeyboardRoom';
 import {ScreenTitle} from '../../components/ScreenTitle';
 import {Container, Footer, Form} from '../Login/styles';
@@ -42,8 +43,13 @@ export default function ForgotPassword() {
   } = useForm<ForgotPasswordForm>({
     resolver: yupResolver(forgotPasswordSchema),
     mode: 'onTouched',
+    shouldFocusError: false,
     defaultValues: {email: ''},
   });
+
+  const {showFirstError, place, scrollProps} = useFirstError(control, errors, [
+    {name: 'email', label: t('common.email')},
+  ]);
 
   const onSubmit = async ({email}: ForgotPasswordForm) => {
     setSending(true);
@@ -58,6 +64,7 @@ export default function ForgotPassword() {
         err.fields.forEach(({message}) =>
           setError('email', {type: 'server', message}),
         );
+        showFirstError();
       } else {
         showToast({
           type: 'error',
@@ -81,6 +88,7 @@ export default function ForgotPassword() {
       <Container>
         <RegisterHeader onGoBack={goBack} />
         <ScrollView
+          {...scrollProps}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled">
           <ScreenTitle>{t('passwordReset.forgotTitle')}</ScreenTitle>
@@ -105,7 +113,7 @@ export default function ForgotPassword() {
                     value={field.value}
                     onChangeText={field.onChange}
                     onBlur={field.onBlur}
-                    ref={field.ref}
+                    place={place('email')}
                     isError={!!errors.email?.message}
                     messageError={errors.email?.message}
                   />
@@ -126,7 +134,7 @@ export default function ForgotPassword() {
                 type={'PRIMARY'}
                 loading={sending}
                 disabled={sending}
-                onPress={() => handleSubmit(onSubmit)()}
+                onPress={() => handleSubmit(onSubmit, () => showFirstError())()}
               />
             )}
           </Footer>

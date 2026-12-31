@@ -1,5 +1,6 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
+  HostInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -9,11 +10,11 @@ import {
 } from 'react-native';
 import {Eye, EyeSlash} from 'iconsax-react-native';
 
-import {Announced} from '../Announced';
 import {Fade} from '../Fade';
 import {t} from '../../i18n';
 import {MessageHelper} from './styles';
 import theme from '../../styles/theme';
+import {announce} from '../../utils/screenReader';
 
 interface DefaultInputProps extends TextInputProps {
   /**
@@ -26,8 +27,10 @@ interface DefaultInputProps extends TextInputProps {
   messageError?: string | undefined;
   value: any;
   isError: boolean;
-  /** For a form to put the cursor here when this field needs fixing. */
-  ref?: React.Ref<React.ComponentRef<typeof TextInput>>;
+  /** The whole field, for a form to bring it into view. */
+  place?: React.Ref<HostInstance>;
+  /** Never says its error by itself: something else does, as on Login. */
+  quiet?: boolean;
 }
 
 export const inputColors = {
@@ -47,6 +50,10 @@ const REVEAL_ICON = 20;
  * it for the hint, which the error replaces while something is wrong. The
  * box turns green while typing and red with an error. Password fields get
  * a button to show what was typed.
+ *
+ * A screen reader hears the error when the student leaves the field, once
+ * and with the field's name, and not while they type. A form that can't be
+ * sent says its first error itself: see useFirstError.
  */
 const DefaultInput: React.FC<DefaultInputProps> = ({
   label,
@@ -58,6 +65,8 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
   multiline,
   placeholder,
   style,
+  place,
+  quiet,
   onFocus,
   onBlur,
   ...rest
@@ -66,10 +75,21 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
   const [revealed, setRevealed] = useState(false);
 
   const showError = isError && !!messageError;
+
+  // Counts the times the field was left. Leaving it can be what checks
+  // it, so the count goes up after that, together with the error.
+  const [left, setLeft] = useState(0);
+  useEffect(() => {
+    if (left && showError && !quiet) {
+      announce([label, messageError].filter(Boolean).join(': '));
+    }
+    // Only when it is left, not as the error changes under the fingers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left]);
   const RevealIcon = revealed ? Eye : EyeSlash;
 
   return (
-    <View style={styles.wrapper}>
+    <View ref={place} style={styles.wrapper}>
       {!!label && (
         // The field already carries the label for screen readers.
         <Text
@@ -109,9 +129,10 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
             setFocus(true);
             onFocus?.(event);
           }}
-          onBlur={event => {
+          onBlur={async event => {
             setFocus(false);
-            onBlur?.(event);
+            await onBlur?.(event);
+            setLeft(times => times + 1);
           }}
           {...rest}
         />
@@ -131,17 +152,9 @@ const DefaultInput: React.FC<DefaultInputProps> = ({
         )}
       </View>
       {!!hint && !showError && <MessageHelper>{hint}</MessageHelper>}
-      {/* Said with the field's name: by the time it appears, the student
-          may already be in the next field. */}
-      <Announced>
-        <Fade visible={showError}>
-          <MessageHelper
-            isError
-            accessibilityLabel={label && `${label}: ${messageError}`}>
-            {messageError}
-          </MessageHelper>
-        </Fade>
-      </Announced>
+      <Fade visible={showError}>
+        <MessageHelper isError>{messageError}</MessageHelper>
+      </Fade>
     </View>
   );
 };

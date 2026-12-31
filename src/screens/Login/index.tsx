@@ -44,6 +44,7 @@ export default function Login() {
             <Subtitle>{t('login.subtitle')}</Subtitle>
           </Intro>
           <Form>
+            {/* Quiet: a refused sign-in is said once, by its toast. */}
             <Controller
               control={control}
               name={'email'}
@@ -53,7 +54,7 @@ export default function Login() {
                   label={t('common.email')}
                   value={props.value}
                   onChangeText={props.onChange}
-                  ref={props.ref}
+                  quiet
                   keyboardType="email-address"
                   isError={!!errors?.email?.message}
                   messageError={errors?.email?.message}
@@ -70,7 +71,7 @@ export default function Login() {
                   label={t('common.password')}
                   value={props.value}
                   onChangeText={props.onChange}
-                  ref={props.ref}
+                  quiet
                   isError={!!errors?.password?.message}
                   messageError={errors?.password?.message}
                 />
