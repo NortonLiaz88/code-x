@@ -1,4 +1,4 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useLayoutEffect, useRef} from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -144,11 +144,14 @@ export const LessonFrame: React.FC<Props> = ({
   );
 
   // The result is the last thing in the scrolling part, so it never
-  // pushes the button off a small screen or a large font. When it
-  // appears, the screen scrolls down to it: at once with Reduce motion on.
+  // pushes the button off a small screen or a large font. A new one is
+  // brought into view, and stays there through every layout that follows:
+  // the first after an answer can still be the old message going away, and
+  // the footer grows when the second button goes under Send. From the
+  // moment the student scrolls, the place is theirs.
   const {reduced} = useMotion();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const resultPending = useRef(false);
+  const following = useRef(false);
   // Names what is under the answer, so a new message scrolls into view
   // also when another one was already there.
   const hasResult =
@@ -158,19 +161,12 @@ export const LessonFrame: React.FC<Props> = ({
     status === 'shown';
   const shownResult =
     hasResult || revealFailed ? `${status} ${revealFailed}` : '';
-  useEffect(() => {
-    resultPending.current = !!shownResult;
+  // Before any layout event of the same change can arrive.
+  useLayoutEffect(() => {
+    following.current = !!shownResult;
   }, [shownResult]);
-  const showResult = () => {
-    if (resultPending.current) {
-      resultPending.current = false;
-      scroll.current?.scrollToEnd({animated: !reduced});
-    }
-  };
-  // The footer grows when the second button goes under Send, and would
-  // cover the end of the message: the message comes back into view.
   const keepResultInView = () => {
-    if (shownResult) {
+    if (following.current) {
       scroll.current?.scrollToEnd({animated: !reduced});
     }
   };
@@ -200,7 +196,10 @@ export const LessonFrame: React.FC<Props> = ({
             style={styles.scroll}
             contentContainerStyle={styles.content}
             onLayout={keepResultInView}
-            onContentSizeChange={showResult}>
+            onContentSizeChange={keepResultInView}
+            onScrollBeginDrag={() => {
+              following.current = false;
+            }}>
             <Text style={styles.question}>{lesson.question}</Text>
             {code && <LessonCode code={code.code} />}
             <Text style={styles.instruction}>{instruction}</Text>
