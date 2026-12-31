@@ -72,7 +72,7 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
 
-The path, changing course and three kinds of lesson are built, with the API rules behind them. Still to do: the result and progress screens, the lesson content, code ordering and "Explain first". Nothing here has been checked on a phone yet.
+The path, changing course, three kinds of lesson, the result and the progress in Account are built, with the API rules behind them. Still to do: the lesson content, code ordering and "Explain first". Nothing here has been checked on a phone yet.
 
 | Work | Issue |
 | --- | --- |
@@ -100,6 +100,10 @@ The path, changing course and three kinds of lesson are built, with the API rule
 - A lesson whose answer was shown earns no diamonds or XP, then or later, but opens the next lesson. Continue goes back to the path, not to the result.
 
 That rule lives in `src/modules/Activity/utils/wrong-answer.ts`.
+
+**Result** ([#127](https://github.com/NortonLiaz88/code-x/issues/127)): after a right answer the app says the lesson is finished, what it earned (diamonds and XP, as numbers that don't count up) and that today counts as a study day, with the days this month and in total. A lesson done again, or one whose answer had been shown, earns nothing and says why in one line. "Ir para a lição 9" opens the path's current lesson, which the app works out from the course in memory while it loads the course again; after the last lesson the screen says the course is finished. Either button takes the result out of the stack, so Back never returns to it. That lives in `src/modules/Result`.
+
+**Progress in Account** ([#127](https://github.com/NortonLiaz88/code-x/issues/127)): with MVP 2, Conta shows "Curso" (language, level and lessons finished, which opens the Início tab) and "Progresso" (study days this month and in total, diamonds and XP), between the profile card and the settings. Both load again each time the tab comes into view. A new student sees zeros in words; while a number is loading, or when it fails to load, the app says so instead of showing a zero. MVP 1 shows Conta without them.
 
 **What does this code show?** ([#142](https://github.com/NortonLiaz88/code-x/issues/142)) is a multiple choice lesson whose options are small screens with what the program could print. The API marks it with `options_are_output`; it is graded and explained like the others, and the API's tests run each program to check its answer.
 

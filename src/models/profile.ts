@@ -16,16 +16,22 @@ export interface ProfileDTO {
   updatedAt: string;
 }
 
+/**
+ * The student's totals, as `GET /profile/me` sends them. The app shows
+ * the study days, the diamonds and the XP; the rest is the API's.
+ */
 export interface Progress {
-  id: number;
-  consecutiveDays: number;
-  exercises: number;
-  chat: number;
   accumulatedDiamonds: number;
   accumulatedExpirience: number;
+  exercises: number;
   done: number;
-  accumulatedTime: number;
-  profileId: 1;
+  chat: number;
+  /** Days with a lesson this month and since sign-up. An older API sends neither. */
+  studyDaysThisMonth?: number;
+  studyDaysTotal?: number;
+  consecutiveDays: number;
+  /** Not measured: the API always sends null. */
+  accumulatedTime: null;
 }
 
 // DTO para User
@@ -42,5 +48,6 @@ export interface ProfileResponseDTO {
   diamonds: number;
   experience: number;
   profile: ProfileDTO;
-  progress: Progress;
+  /** Null until the student has any progress. */
+  progress: Progress | null;
 }

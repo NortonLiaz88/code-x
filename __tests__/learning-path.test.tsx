@@ -43,13 +43,9 @@ import {HomeStackScreen} from '../src/routes/home.stack.routes';
 import {registerFeedbackPlayer} from '../src/hooks/useFeedback';
 
 jest.mock('iconsax-react-native', () => new Proxy({}, {get: () => () => null}));
-// Used by the language icons and by the result screen, which is still the
-// old one (issue #127): Jest can't load them as they are published.
+// Used by the language icons: Jest can't load it as it is published.
 jest.mock('react-native-responsive-fontsize', () => ({
   RFValue: (value: number) => value,
-}));
-jest.mock('../src/modules/FinishActivity/pages', () => ({
-  FinishActivity: () => null,
 }));
 
 // The path and "Trocar de curso" run for real, inside the app's own Home

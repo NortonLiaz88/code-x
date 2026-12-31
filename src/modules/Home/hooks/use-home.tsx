@@ -7,6 +7,7 @@ import api from '../../../services/api';
 import {ProfileResponseDTO} from '../../../models/profile';
 import {setAnimationsPreference} from '../../../hooks/useMotion';
 import {setFeedbackPreferences} from '../../../hooks/useFeedback';
+import {withLessonFinished} from '../utils/path';
 
 interface HomeProviderProps {
   children: React.ReactNode;
@@ -37,6 +38,12 @@ interface HomeContextData {
    * `course` as soon as this resolves; it rejects when the API refuses.
    */
   chooseCourse: (language: Language, level: CourseLevel) => Promise<Course>;
+  /**
+   * Counts a lesson as finished in `course` at once, so the path and the
+   * result screen know the next lesson, then loads the course again in
+   * the background.
+   */
+  finishLesson: (activityId: number) => void;
   fetchProfile: () => Promise<void>;
 }
 
@@ -101,6 +108,15 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
     [],
   );
 
+  const finishLesson = React.useCallback(
+    (activityId: number) => {
+      setCourses(current => current && withLessonFinished(current, activityId));
+      // Its answer replaces what was worked out here, whatever it says.
+      fetchCourses();
+    },
+    [fetchCourses],
+  );
+
   const fetchProfile = React.useCallback(async () => {
     try {
       setLoading(true);
@@ -123,6 +139,7 @@ const HomeProvider: React.FC<HomeProviderProps> = ({children}) => {
       value={{
         fetchCourses,
         chooseCourse,
+        finishLesson,
         fetchProfile,
         course,
         courseStatus,

@@ -1,6 +1,6 @@
 import {ActivityType, CourseLevel} from '../../../enums';
 import {t} from '../../../i18n';
-import {Activity} from '../../../models/course';
+import {Activity, Course} from '../../../models/course';
 import {translateConcepts} from '../../../utils/programming';
 
 /**
@@ -92,6 +92,31 @@ export function buildPath(activities: Activity[] = []): LearningPath {
     finished,
     current,
     allDone: total > 0 && finished === total,
+  };
+}
+
+/**
+ * The course once a lesson was answered right, as the API will send it
+ * on the next load: that lesson finished and the one after it open. The
+ * result screen uses it to name the next lesson without waiting. The
+ * same course comes back when there is nothing to change.
+ */
+export function withLessonFinished(course: Course, activityId: number): Course {
+  const activities = course.activities ?? [];
+  const index = activities.findIndex(activity => activity.id === activityId);
+  const after = activities[index + 1];
+  if (index < 0 || (activities[index]!.finished && (!after || after.enabled))) {
+    return course;
+  }
+  return {
+    ...course,
+    activities: activities.map((activity, place) =>
+      place === index
+        ? {...activity, finished: true, enabled: true}
+        : place === index + 1
+        ? {...activity, enabled: true}
+        : activity,
+    ),
   };
 }
 
