@@ -14,3 +14,14 @@ const translate = t as unknown as (
 export function translateConcepts(item: string): string {
   return translate(`topics.${item}`, {defaultValue: item});
 }
+
+// The API names two languages without their symbols.
+const LANGUAGE_NAMES: Record<string, string> = {
+  CPlusPlus: 'C++',
+  CSharp: 'C#',
+};
+
+/** A language's name as people write it: "C++" for the API's "CPlusPlus". */
+export function languageName(language?: string | null): string {
+  return language ? LANGUAGE_NAMES[language] ?? language : '';
+}

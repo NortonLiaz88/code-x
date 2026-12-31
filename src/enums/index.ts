@@ -15,14 +15,16 @@ export enum TimeSlot {
   EVENING = 'EVENING', // 18:00 - 00:00
 }
 
+// The names the API sends and expects: "CPlusPlus", never "C++". What the
+// student reads comes from languageName() in utils/programming.
 export enum Language {
   Python = 'Python',
   Java = 'Java',
-  CPlusPlus = 'C++',
+  CPlusPlus = 'CPlusPlus',
   JavaScript = 'JavaScript',
   Ruby = 'Ruby',
   R = 'R',
-  CSharp = 'C#',
+  CSharp = 'CSharp',
   Kotlin = 'Kotlin',
   PHP = 'PHP',
   TypeScript = 'TypeScript',

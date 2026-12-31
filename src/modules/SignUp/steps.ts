@@ -2,7 +2,9 @@ import * as yup from 'yup';
 
 import {FieldError} from '../../models/base-form-error';
 import {passwordRule} from '../Auth/password-rule';
+import {Language} from '../../enums';
 import {t} from '../../i18n';
+import {languageName} from '../../utils/programming';
 
 // Sign-up steps 1 to 5 (RF-16). Values are the API's enum values; step 6,
 // the study schedule, comes back with MVP 3.
@@ -26,12 +28,13 @@ export interface Option {
   label: string;
 }
 
+// Also the languages of "Trocar de curso", in the same order.
 export const LANGUAGES: Option[] = [
-  {value: 'Python', label: 'Python'},
-  {value: 'JavaScript', label: 'JavaScript'},
-  {value: 'Java', label: 'Java'},
-  {value: 'CPlusPlus', label: 'C++'},
-];
+  Language.Python,
+  Language.JavaScript,
+  Language.Java,
+  Language.CPlusPlus,
+].map(value => ({value, label: languageName(value)}));
 
 export const KNOWLEDGE_LEVELS: Option[] = [
   {value: 'NOVICE', label: t('signUp.knowledge.NOVICE')},

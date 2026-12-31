@@ -11,6 +11,7 @@ import Level from '../../../../assets/vectors/account/level.svg';
 import Xp from '../../../../assets/vectors/account/experience.svg';
 import {renderLanguageIcon} from '../../../Home/components/LanguageIcons';
 import {Language} from '../../../../enums';
+import {languageName} from '../../../../utils/programming';
 
 export const CourseDetails: React.FC = () => {
   const {profile} = useAccount();
@@ -35,7 +36,7 @@ export const CourseDetails: React.FC = () => {
 
       <CourseDetailItem>
         <CourseDetailTitle>
-          {profile?.profile.activeProgrammingLanguage}
+          {languageName(profile?.profile.activeProgrammingLanguage)}
         </CourseDetailTitle>
         <CourseDetailContent>
           <CourseDetailSubtitle>

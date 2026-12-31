@@ -66,7 +66,8 @@ Launch needs only MVP 1. It doesn't wait for the later MVPs.
 
 **Goal:** a student learns through short lessons, in order, and sees what they have done.
 
-- A path of lessons, each one done, current or locked
+- A path of lessons in sections by topic, each one done, current or locked
+- A course for each language and level, which the student can change at any time
 - Three kinds of lesson: multiple choice, code completion and code ordering
 - Diamonds and XP, earned once per lesson
 - Progress and statistics in Account
@@ -85,6 +86,10 @@ The screens exist, but no lesson can be answered correctly yet, and the API rewa
 | Code ordering | [#128](https://github.com/NortonLiaz88/code-x/issues/128) |
 | Explain first: a short explanation before the questions | [#141](https://github.com/NortonLiaz88/code-x/issues/141) |
 | What does this code show? | [#142](https://github.com/NortonLiaz88/code-x/issues/142) |
+
+**Learning path** ([#126](https://github.com/NortonLiaz88/code-x/issues/126)): the Início tab is the student's course as a list of lessons, numbered through the whole course and grouped by topic, with how many are finished and the student's diamonds. Each lesson says its state in words and has its own shape: done, the current one with its "Começar a lição" button, open, or locked with the lesson that opens it. A finished lesson can be done again. The screen opens with the current lesson in view and moves only when another lesson becomes the current one; nothing on it is animated. When every lesson is finished, a short card says so in the place of the current lesson. That lives in `src/modules/Home`, and the rule for states and sections in `src/modules/Home/utils/path.ts`.
+
+**Courses:** a course is a language at a level. "Trocar de curso" lists the four languages of sign-up and three levels, says which have lessons, and makes the chosen course the active one; the API keeps the progress of each. A course with no lessons yet says so and sends the student to the tutor. Which courses have lessons is the API's to say; today only Python has them.
 
 **Lesson screens** ([#125](https://github.com/NortonLiaz88/code-x/issues/125)): multiple choice and code completion are rebuilt. In code completion the student taps words to put them in the answer and taps them again to take them out; nothing is dragged. A code ordering lesson opens a notice until [#128](https://github.com/NortonLiaz88/code-x/issues/128). That notice and a lesson that fails to load show a resting Logi in soft greys above the words.
 

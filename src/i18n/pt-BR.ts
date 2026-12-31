@@ -1,4 +1,4 @@
-// Every text the MVP 1 screens and the lesson screens show. Keys are
+// Every text the MVP 1 screens, the learning path and the lesson screens show. Keys are
 // grouped by screen; `common` holds what several screens share.
 const ptBR = {
   common: {
@@ -288,6 +288,86 @@ const ptBR = {
     animationsHint: 'Movimentos suaves nas telas e no chat.',
     switchFailed: 'Não deu para salvar. A opção voltou como estava.',
     switchesSaveOnTap: 'Cada opção é salva assim que você toca nela.',
+  },
+  // The learning path (MVP 2): the Início tab. i18next's plurals need
+  // Intl.PluralRules, which Hermes lacks, so each plural has two keys.
+  path: {
+    title: 'Início',
+    changeCourse: 'Trocar de curso',
+    level: {
+      beginner: 'Nível iniciante',
+      intermediate: 'Nível intermediário',
+      advanced: 'Nível avançado',
+    },
+    loading: 'Carregando a trilha…',
+    loadFailed: 'Não foi possível carregar a trilha.',
+    // Over a path that is already on screen, which stays.
+    refreshFailed:
+      'Não foi possível atualizar a trilha. Ela pode estar desatualizada.',
+    noCourse: 'Você ainda não tem um curso.',
+    chooseCourse: 'Escolher um curso',
+    progressOne: '{{finished}} de {{total}} lição concluída',
+    progressMany: '{{finished}} de {{total}} lições concluídas',
+    sectionOne: '{{finished}} de {{total}} concluída',
+    sectionMany: '{{finished}} de {{total}} concluídas',
+    diamondsOne: '{{count}} diamante',
+    diamondsMany: '{{count}} diamantes',
+    lesson: 'Lição {{number}}',
+    current: 'Lição atual',
+    start: 'Começar a lição {{number}}',
+    state: {
+      done: 'Concluída',
+      open: 'Aberta',
+      locked: 'Bloqueada',
+    },
+    opensAfter: 'abre depois da lição {{number}}',
+    kind: {
+      multiple_choice: 'Múltipla escolha',
+      code_completion_exercise: 'Completar o código',
+      code_organization: 'Ordenar o código',
+    },
+    openHint: 'Abre a lição.',
+    redoHint: 'Abre a lição para fazer de novo.',
+    allDone: 'Você concluiu as lições deste curso.',
+    allDoneBody: 'Você pode refazer uma lição ou escolher outro curso.',
+    empty: {
+      title: 'As lições de {{language}} ainda não estão prontas',
+      body: 'Quando houver lições, elas aparecem aqui. Você não precisa fazer nada.',
+      tutor:
+        'Enquanto isso, você pode tirar dúvidas de {{language}} com o tutor.',
+      talk: 'Conversar com o tutor',
+    },
+  },
+  // "Trocar de curso": a course is a language at a level.
+  courses: {
+    title: 'Trocar de curso',
+    language: 'Linguagem',
+    level: 'Nível',
+    ready: 'Lições prontas',
+    notReady: 'Ainda sem lições. O tutor já ajuda.',
+    // A level without lessons of a language that has some.
+    levelNotReady: 'Ainda sem lições',
+    levels: {
+      beginner: {
+        name: 'Iniciante',
+        topics: 'Variáveis, condições, funções e listas',
+      },
+      intermediate: {
+        name: 'Intermediário',
+        topics: 'Objetos, recursão e estruturas de dados',
+      },
+      advanced: {
+        name: 'Avançado',
+        topics: 'Complexidade, padrões e código funcional',
+      },
+    },
+    kept: 'Seu progresso em cada curso fica guardado. Você pode voltar quando quiser.',
+    use: 'Usar este curso',
+    loading: 'Carregando os cursos…',
+    loadFailed: 'Não foi possível carregar os cursos.',
+    changeFailed: 'Não foi possível trocar de curso.',
+    changeFailedBody:
+      'Sua escolha continua aqui. Toque em Usar este curso para tentar de novo.',
   },
   // Lessons (MVP 2): multiple choice and code completion.
   lesson: {
