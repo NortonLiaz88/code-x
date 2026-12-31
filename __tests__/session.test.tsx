@@ -24,7 +24,7 @@ import Login from '../src/screens/Login';
 import api from '../src/services/api';
 import {onToast, ToastMessage} from '../src/utils/toast';
 import {
-  forgetDraft,
+  forgetDrafts,
   keepDraft,
   readDraft,
 } from '../src/modules/ProblemReport/utils/draft';
@@ -73,6 +73,8 @@ const mount = async () => {
     );
   });
 };
+
+const ACCOUNT = {screen: 'account'} as const;
 
 describe('session', () => {
   beforeEach(async () => {
@@ -233,25 +235,28 @@ describe('session', () => {
     await saveSession({token: jwt(1), refreshToken: 'refresh-1'});
     refresh.mockResolvedValue({token: jwt(2), refreshToken: 'refresh-2'});
     await mount();
-    keepDraft({kind: 'other', text: 'O som não toca.'});
+    keepDraft(ACCOUNT, {kind: 'other', text: 'O som não toca.'});
 
     await act(async () => {
       await auth.logout();
     });
 
-    expect(readDraft()).toEqual({kind: null, text: ''});
+    expect(readDraft(ACCOUNT)).toEqual({kind: null, text: ''});
   });
 
   // Nothing the student typed is lost: they sign in again and find it.
   it('a session the API ended keeps a problem report that was not sent', async () => {
-    keepDraft({kind: 'other', text: 'O som não toca.'});
+    keepDraft(ACCOUNT, {kind: 'other', text: 'O som não toca.'});
     await saveSession({token: jwt(1), refreshToken: 'refresh-1'});
     refresh.mockRejectedValue(new SessionExpired());
 
     await mount();
 
     expect(auth.token).toBeNull();
-    expect(readDraft()).toEqual({kind: 'other', text: 'O som não toca.'});
-    forgetDraft();
+    expect(readDraft(ACCOUNT)).toEqual({
+      kind: 'other',
+      text: 'O som não toca.',
+    });
+    forgetDrafts();
   });
 });

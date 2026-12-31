@@ -78,7 +78,7 @@ export const ProblemReportPage: React.FC = () => {
   } = useForm<ProblemForm>({
     resolver: yupResolver(problemSchema),
     shouldFocusError: false,
-    defaultValues: readDraft(),
+    defaultValues: readDraft(context),
   });
 
   const kind = useWatch({control, name: 'kind'});
@@ -86,9 +86,9 @@ export const ProblemReportPage: React.FC = () => {
   // Kept as it is typed, so it is there when the student comes back.
   useEffect(() => {
     if (sent === null) {
-      keepDraft({kind, text});
+      keepDraft(context, {kind, text});
     }
-  }, [kind, text, sent]);
+  }, [context, kind, text, sent]);
 
   const needsText = kind === 'other';
   const textLabel = t(needsText ? 'report.text' : 'report.textOptional');
@@ -121,7 +121,7 @@ export const ProblemReportPage: React.FC = () => {
       const id = await sendProblemReport(
         reportOf(form.kind, form.text, context, device),
       );
-      forgetDraft();
+      forgetDraft(context);
       setSent(id);
       announce(
         `${t('report.sentTitle')}. ${t('report.sentNumber', {id})} ${t(

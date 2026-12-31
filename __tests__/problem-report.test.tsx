@@ -47,6 +47,7 @@ import {
 import {deviceDetails} from '../src/modules/ProblemReport/utils/device';
 import {
   forgetDraft,
+  forgetDrafts,
   keepDraft,
   readDraft,
 } from '../src/modules/ProblemReport/utils/draft';
@@ -92,7 +93,7 @@ beforeEach(() => {
   mockParams = undefined;
   mockNavigate.mockReset();
   mockGoBack.mockReset();
-  forgetDraft();
+  forgetDrafts();
   phone(
     {Release: '14', Manufacturer: 'samsung', Model: 'SM-A155M'},
     '1.0-beta',
@@ -113,6 +114,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+const ACCOUNT: ProblemContext = {screen: 'account'};
 const open = async (params?: ProblemContext) => {
   mockParams = params;
   let tree!: Tree;
@@ -497,7 +499,7 @@ describe('Relatar um problema', () => {
     await send(tree);
     act(() => tree.unmount());
 
-    expect(readDraft()).toEqual({kind: null, text: ''});
+    expect(readDraft(ACCOUNT)).toEqual({kind: null, text: ''});
     const again = await open();
     expect(field(again).props.value).toBe('');
   });
@@ -588,7 +590,10 @@ describe('Relatar um problema', () => {
 
     expect(shows(tree, message)).toBe(true);
     expect(field(tree).props.value).toBe('Não achei o botão.');
-    expect(readDraft()).toEqual({kind: 'unclear', text: 'Não achei o botão.'});
+    expect(readDraft(ACCOUNT)).toEqual({
+      kind: 'unclear',
+      text: 'Não achei o botão.',
+    });
   });
 
   it('shows under the field what the API refused in it', async () => {
@@ -614,13 +619,33 @@ describe('Relatar um problema', () => {
     await write(tree, 'Falta um parêntese no código.');
     act(() => tree.unmount());
 
-    // From another screen, later.
-    const again = await open({screen: 'account'});
+    const again = await open(IN_LESSON);
 
     expect(field(again).props.value).toBe('Falta um parêntese no código.');
     expect(
       byId(again, 'report-kind-lesson_error').props.accessibilityState.checked,
     ).toBe(true);
+  });
+
+  it('never puts the words about one lesson in the report of another', async () => {
+    const tree = await open(IN_LESSON);
+    await choose(tree, 'lesson_error');
+    await write(tree, 'Falta um parêntese no código.');
+    act(() => tree.unmount());
+
+    const other = {
+      screen: 'lesson' as const,
+      lesson: {referenceId: 'another-lesson', name: 'Outra lição'},
+    };
+    for (const context of [other, ACCOUNT]) {
+      const elsewhere = await open(context);
+      expect(field(elsewhere).props.value).toBe('');
+      act(() => elsewhere.unmount());
+    }
+
+    expect(field(await open(IN_LESSON)).props.value).toBe(
+      'Falta um parêntese no código.',
+    );
   });
 
   it('sends one report for two taps', async () => {
@@ -660,11 +685,16 @@ describe('Relatar um problema', () => {
 
 describe('the draft', () => {
   it('is kept in memory and forgotten when asked', () => {
-    keepDraft({kind: 'other', text: 'abc'});
-    expect(readDraft()).toEqual({kind: 'other', text: 'abc'});
+    keepDraft(ACCOUNT, {kind: 'other', text: 'abc'});
+    keepDraft(IN_LESSON, {kind: 'unclear', text: 'def'});
+    expect(readDraft(ACCOUNT)).toEqual({kind: 'other', text: 'abc'});
 
-    forgetDraft();
-    expect(readDraft()).toEqual({kind: null, text: ''});
+    forgetDraft(ACCOUNT);
+    expect(readDraft(ACCOUNT)).toEqual({kind: null, text: ''});
+    expect(readDraft(IN_LESSON)).toEqual({kind: 'unclear', text: 'def'});
+
+    forgetDrafts();
+    expect(readDraft(IN_LESSON)).toEqual({kind: null, text: ''});
   });
 });
 

@@ -92,7 +92,7 @@ import MultipleChoice from '../src/screens/MultipleChoice';
 import Onboarding from '../src/screens/Onboarding';
 import PrivacyPolicy from '../src/screens/PrivacyPolicy';
 import ProblemReport from '../src/screens/ProblemReport';
-import {forgetDraft} from '../src/modules/ProblemReport/utils/draft';
+import {forgetDrafts} from '../src/modules/ProblemReport/utils/draft';
 import ResetPassword from '../src/screens/ResetPassword';
 import Result from '../src/screens/Result';
 import SignUp from '../src/screens/SignUp';
@@ -1343,7 +1343,7 @@ const drawnIn = (tree: Tree): Drawn[] =>
 
 beforeEach(() => {
   // Each state starts with nothing chosen and nothing written.
-  forgetDraft();
+  forgetDrafts();
   mockAuth = {
     loading: false,
     loginAsTestUser: nothing,
