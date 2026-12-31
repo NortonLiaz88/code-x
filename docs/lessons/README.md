@@ -117,7 +117,7 @@ For each lesson we want to know how many students get it right the first time, w
 - A wrong option nobody chooses is probably not a real mistake. A teacher decides whether to replace it.
 - A wrong option chosen as often as the right one means that the lesson, or the one before it, isn't clear.
 
-Today the API saves whether each answer was right, but not which option was chosen. Saving it needs a small change, and the privacy text must say so first. Reports show totals, never one student.
+The API keeps which option each answer was, never what was typed, and the privacy text says so ([API #81](https://github.com/NortonLiaz88/code-x-node-api/issues/81)). An admin sees the totals of each lesson with `GET /admin/lesson-answers`, never one student, and only when at least 5 answered.
 
 ## The plan
 
