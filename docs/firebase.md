@@ -5,8 +5,8 @@ questions about how lessons are used, to send a rare notice, and to show a
 line about maintenance without a new version. This page says what is used, what leaves the
 phone, the rules, and how to set it up.
 
-CodeX is made for autistic students first, and some students may be minors.
-So predictability and privacy come before data:
+CodeX is made for autistic students first, and all of them are adults.
+Predictability and privacy come before data:
 
 - **Nothing is sent until the student turns it on.** Every Firebase product is
   off when the app is installed. Three switches in Conta > Configurações turn
