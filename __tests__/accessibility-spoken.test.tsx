@@ -720,14 +720,14 @@ describe('a form', () => {
       act(() => tree.unmount());
     });
 
-    it('says nothing itself when a toast says why', async () => {
+    it('says why nothing was sent, in the words that stay on the screen', async () => {
       const post = jest.spyOn(api, 'post');
       post.mockRejectedValue(new AxiosError('down', AxiosError.ERR_NETWORK));
       const tree = await openOnStep1();
 
       await press(tree, 'Enviar código');
 
-      expect(said).toEqual([]);
+      expect(said).toEqual(['Sem conexão. Erro de conexão com servidor']);
       expect(focused).toEqual([]);
       act(() => tree.unmount());
     });

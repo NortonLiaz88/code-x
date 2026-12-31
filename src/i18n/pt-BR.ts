@@ -58,12 +58,12 @@ const ptBR = {
   login: {
     // No emoji and no gendered word, so it fits every student.
     title: 'Que bom te ver de novo',
-    subtitle: 'Entre com seu e-mail e sua senha.',
+    subtitle: 'Entre com seu email e sua senha.',
     submit: 'Entrar',
     noAccount: 'Ainda não tem conta?',
     createAccount: 'Criar conta',
     forgotPassword: 'Esqueci minha senha',
-    invalidCredentials: 'E-mail ou senha não conferem.',
+    invalidCredentials: 'Email ou senha não conferem.',
     failedTitle: 'Não deu para entrar',
     sessionEndedTitle: 'Entre de novo',
     sessionEnded: 'Sua sessão terminou. Seu progresso está guardado.',
@@ -138,7 +138,7 @@ const ptBR = {
       'Tudo isto fica desligado até você ligar. Vale só neste celular. Ao desligar, o app para de enviar e apaga o que ainda não foi enviado.',
     crashReports: 'Enviar avisos de falha',
     crashReportsHint:
-      'Quando o app falha, envia ao Google Firebase: que erro foi e em que parte do código, a versão do app, o modelo do celular, a versão do Android, a memória e o espaço livres, e um código aleatório desta instalação. Nunca envia seu nome, seu e-mail nem o que você escreveu. Ligar ou desligar vale por completo depois de fechar e abrir o app.',
+      'Quando o app falha, envia ao Google Firebase: que erro foi e em que parte do código, a versão do app, o modelo do celular, a versão do Android, a memória e o espaço livres, e um código aleatório desta instalação. Nunca envia seu nome, seu email nem o que você escreveu. Ligar ou desligar vale por completo depois de fechar e abrir o app.',
     usageData: 'Enviar dados de uso',
     usageDataHint:
       'Envia ao Google Firebase: que uma lição foi aberta ou terminada, com o tipo, o assunto e a linguagem dela, que uma conversa com o tutor começou, a versão do app, o modelo do celular, a versão do Android, o idioma, o país, o fuso horário e um código aleatório desta instalação. Nunca envia suas respostas nem suas conversas.',
@@ -163,7 +163,7 @@ const ptBR = {
     exportConfirm: 'Baixar',
     signOut: 'Sair da conta',
     signOutTitle: 'Sair da conta?',
-    signOutMessage: 'Para voltar, entre de novo com seu e-mail e sua senha.',
+    signOutMessage: 'Para voltar, entre de novo com seu email e sua senha.',
     signOutConfirm: 'Sair',
     delete: 'Apagar minha conta',
     deleteTitle: 'Apagar sua conta?',
@@ -331,6 +331,8 @@ const ptBR = {
     resentHint:
       'O código anterior não vale mais. O novo código vale até {{time}}.',
     changeNewEmail: 'Mudar o novo email',
+    codeNotSent: 'O código não foi enviado',
+    notChanged: 'Não foi possível trocar o email',
     noAccess:
       'Não consegue mais abrir o email atual? Escreva para {{support}}.',
     changed: 'Email trocado',
@@ -440,7 +442,7 @@ const ptBR = {
     sentTitle: 'Relato enviado',
     sentNumber: 'O número do seu relato é {{id}}.',
     sentBody:
-      'O Vitor lê todos os relatos. Ele pode responder no e-mail da sua conta. Não há prazo para a resposta.',
+      'O Vitor lê todos os relatos. Ele pode responder no email da sua conta. Não há prazo para a resposta.',
     failedTitle: 'O relato não foi enviado',
     failed:
       'O que você escolheu e escreveu continua nesta tela. Toque em "Enviar relato" para tentar de novo.',

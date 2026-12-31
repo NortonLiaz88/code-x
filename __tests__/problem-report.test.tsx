@@ -179,7 +179,7 @@ describe('the words of the screen', () => {
 
   it('says who reads it and that an answer may come by email, with no date', () => {
     expect(words.sentBody).toBe(
-      'O Vitor lê todos os relatos. Ele pode responder no e-mail da sua conta. Não há prazo para a resposta.',
+      'O Vitor lê todos os relatos. Ele pode responder no email da sua conta. Não há prazo para a resposta.',
     );
     expect(`${words.sentBody} ${words.sentNumber}`).not.toMatch(
       /\bhoras?\b|\bdias?\b|em breve|logo|rápido/i,
@@ -545,11 +545,26 @@ describe('Relatar um problema', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
-  it('stops the text at 1000 characters and says how many were written', async () => {
+  it('cuts no pasted text: it says the limit, and sends nothing over it', async () => {
+    const tree = await open();
+    await choose(tree, 'lesson_error');
+    const pasted = 'a'.repeat(1001);
+    await write(tree, pasted);
+
+    expect(field(tree).props.maxLength).toBeUndefined();
+    await send(tree);
+
+    expect(post).not.toHaveBeenCalled();
+    expect(field(tree).props.value).toBe(pasted);
+    expect(field(tree).props.accessibilityHint).toBe(
+      'Use até 1000 caracteres.',
+    );
+  });
+
+  it('says how many characters were written', async () => {
     const tree = await open();
     await write(tree, 'abc');
 
-    expect(field(tree).props.maxLength).toBe(1000);
     expect(field(tree).props.accessibilityHint).toBe(
       'Até 1000 caracteres. Você escreveu 3.',
     );

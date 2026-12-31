@@ -24,6 +24,7 @@ import Login from '../src/screens/Login';
 import api from '../src/services/api';
 import {onToast, ToastMessage} from '../src/utils/toast';
 import {
+  draftsBelongTo,
   forgetDrafts,
   keepDraft,
   readDraft,
@@ -241,6 +242,19 @@ describe('session', () => {
       await auth.logout();
     });
 
+    expect(readDraft(ACCOUNT)).toEqual({kind: null, text: ''});
+  });
+
+  it('another student who signs in on this phone does not find one', async () => {
+    keepDraft(ACCOUNT, {kind: 'other', text: 'O som não toca.'});
+    draftsBelongTo(1);
+    keepDraft(ACCOUNT, {kind: 'other', text: 'O som não toca.'});
+
+    // The same student, after the API ended the session.
+    draftsBelongTo(1);
+    expect(readDraft(ACCOUNT).text).toBe('O som não toca.');
+
+    draftsBelongTo(2);
     expect(readDraft(ACCOUNT)).toEqual({kind: null, text: ''});
   });
 

@@ -35,7 +35,7 @@ import {JwtDecodedToken} from '../models/jwt-token';
 import {ILogin, ILoginForm} from '../models/login-form';
 import {t} from '../../../i18n';
 import {forgetSwitches} from '../../../services/monitoring';
-import {forgetDrafts} from '../../ProblemReport/utils/draft';
+import {draftsBelongTo, forgetDrafts} from '../../ProblemReport/utils/draft';
 
 // A test account for dev and test builds, so testers can open the app
 // without typing a login. Set both in .env.development or .env.staging only;
@@ -182,6 +182,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
 
   const decodeToken = useCallback(async (encodedToken: string) => {
     const decodedToken = jwtDecode<JwtDecodedToken>(encodedToken);
+    draftsBelongTo(decodedToken?.payload?.id);
     setProfile({
       userId: decodedToken?.payload?.id,
       email: decodedToken?.payload?.email,

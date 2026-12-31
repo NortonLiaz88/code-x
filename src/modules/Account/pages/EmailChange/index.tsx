@@ -19,8 +19,9 @@ import {BaseFormError} from '../../../../models/base-form-error';
 import {ConnectionError} from '../../../../models/connection-error';
 import type {AccountStackParamList} from '../../../../routes/account.stack.routes';
 import theme from '../../../../styles/theme';
-import {readFrom} from '../../../../utils/screenReader';
+import {announce, readFrom} from '../../../../utils/screenReader';
 import {showToast} from '../../../../utils/toast';
+import {ResultPanel} from '../../../Activity/components/ResultPanel';
 import {
   confirmEmailChange,
   PendingEmailChange,
@@ -81,6 +82,12 @@ export const EmailChangePage: React.FC = () => {
   const [pending, setPending] = React.useState<PendingEmailChange | null>(null);
   const [ready, setReady] = React.useState(false);
   const [busy, setBusy] = React.useState<Busy>(null);
+  // Why the last try didn't work, when it is not about a field. It stays on
+  // the screen until the next try: a toast leaves before it is read.
+  const [failure, setFailure] = React.useState<{
+    title: string;
+    body: string;
+  } | null>(null);
 
   const {
     control,
@@ -137,6 +144,7 @@ export const EmailChangePage: React.FC = () => {
   }, [step]);
   const goTo = (next: Step) => {
     moved.current = next !== step;
+    setFailure(null);
     setStep(next);
   };
 
@@ -156,18 +164,15 @@ export const EmailChangePage: React.FC = () => {
     return true;
   };
 
-  const say = (err: unknown) => {
+  const say = (err: unknown, whatFailed: string) => {
     if (underFields(err)) {
       return;
     }
-    showToast({
-      type: 'error',
-      title:
-        err instanceof ConnectionError
-          ? t('common.noConnection')
-          : t('common.error'),
-      message: err instanceof Error ? err.message : t('common.serverError'),
-    });
+    const title =
+      err instanceof ConnectionError ? t('common.noConnection') : whatFailed;
+    const body = err instanceof Error ? err.message : t('common.serverError');
+    setFailure({title, body});
+    announce(`${title}. ${body}`);
   };
 
   const sendCode = async (again: boolean) => {
@@ -176,6 +181,7 @@ export const EmailChangePage: React.FC = () => {
       return;
     }
     setBusy(again ? 'resend' : 'send');
+    setFailure(null);
     try {
       const sent = await requestEmailChange(getValues('email'));
       setPending(sent);
@@ -191,7 +197,7 @@ export const EmailChangePage: React.FC = () => {
         goTo('code');
       }
     } catch (err) {
-      say(err);
+      say(err, t('emailChange.codeNotSent'));
     } finally {
       setBusy(null);
     }
@@ -203,6 +209,7 @@ export const EmailChangePage: React.FC = () => {
       return;
     }
     setBusy('confirm');
+    setFailure(null);
     try {
       const email = await confirmEmailChange(getValues('code'));
       showToast({
@@ -214,11 +221,16 @@ export const EmailChangePage: React.FC = () => {
       });
       goBack();
     } catch (err) {
-      say(err);
+      say(err, t('emailChange.notChanged'));
     } finally {
       setBusy(null);
     }
   };
+
+  // Between the fields and the buttons, where the student just pressed.
+  const failed = failure && (
+    <ResultPanel kind="sendFailed" title={failure.title} body={failure.body} />
+  );
 
   const support = (
     <Text selectable style={styles.support}>
@@ -281,6 +293,7 @@ export const EmailChangePage: React.FC = () => {
                     )}
                   />
                 </View>
+                {failed}
                 <View style={styles.buttons}>
                   <DefaultButton
                     title={t('emailChange.sendCode')}
@@ -328,6 +341,7 @@ export const EmailChangePage: React.FC = () => {
                     )}
                   />
                 </View>
+                {failed}
                 <View style={styles.buttons}>
                   <DefaultButton
                     title={t('emailChange.confirm')}

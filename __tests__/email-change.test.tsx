@@ -196,7 +196,10 @@ describe('Trocar email, step 1', () => {
 
       await press(tree, 'Enviar código');
 
-      expect(toasts).toEqual([{type: 'error', title: 'Erro', message}]);
+      // On the screen until the next try, not in a toast that leaves.
+      expect(toasts).toEqual([]);
+      expect(words(tree)).toContain('O código não foi enviado');
+      expect(words(tree)).toContain(message);
       expect(words(tree)).toContain('Passo 1 de 2: novo email');
       expect(field(tree, 'Novo email').props.value).toBe(NEW);
     },
@@ -209,14 +212,15 @@ describe('Trocar email, step 1', () => {
 
     await press(tree, 'Enviar código');
 
-    expect(toasts).toEqual([
-      {
-        type: 'error',
-        title: 'Sem conexão',
-        message: 'Erro de conexão com servidor',
-      },
-    ]);
+    expect(words(tree)).toContain('Sem conexão');
+    expect(words(tree)).toContain('Erro de conexão com servidor');
     expect(field(tree, 'Novo email').props.value).toBe(NEW);
+
+    // Gone with the next try.
+    post.mockResolvedValue(sent(EXPIRES));
+    await press(tree, 'Enviar código');
+    expect(words(tree)).not.toContain('Sem conexão');
+    expect(words(tree)).toContain('Passo 2 de 2: código');
   });
 });
 
@@ -377,13 +381,9 @@ describe('Trocar email, step 2', () => {
 
     await press(tree, 'Trocar email');
 
-    expect(toasts).toEqual([
-      {
-        type: 'error',
-        title: 'Sem conexão',
-        message: 'Erro de conexão com servidor',
-      },
-    ]);
+    expect(toasts).toEqual([]);
+    expect(words(tree)).toContain('Sem conexão');
+    expect(words(tree)).toContain('Erro de conexão com servidor');
     expect(field(tree, 'Código').props.value).toBe('482913');
     expect(words(tree)).toContain('Passo 2 de 2: código');
   });
@@ -426,7 +426,9 @@ describe('Trocar email, step 2', () => {
 
       await press(tree, 'Enviar outro código');
 
-      expect(toasts).toEqual([{type: 'error', title: 'Erro', message}]);
+      expect(toasts).toEqual([]);
+      expect(words(tree)).toContain('O código não foi enviado');
+      expect(words(tree)).toContain(message);
       expect(words(tree)).toContain(`O código vale até ${clock(EXPIRES)}.`);
       // The earlier code still works, and so does what was typed of it.
       expect(field(tree, 'Código').props.value).toBe('4829');
