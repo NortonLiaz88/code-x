@@ -30,6 +30,7 @@ import {ResultPanel} from '../../components/ResultPanel';
 import {useLessonLoad} from '../../hooks/use-lesson-load';
 import {markRead} from '../../service/lesson-service';
 import {shownSteps} from '../../utils/lesson-shape';
+import {lessonProblem} from '../../../ProblemReport/utils/what-goes';
 import {reportError, trackEvent} from '../../../../services/monitoring';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Explanation'>;
@@ -168,12 +169,20 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
     />
   );
 
+  const problem = lessonProblem(activity, lesson, phase === 'ready');
+
   return (
     <LessonScreen
       onBack={navigation.goBack}
       draft={draft}
+      problem={problem}
       subtitle={lesson?.topic ? translateConcepts(lesson.topic) : undefined}>
-      <LessonWaiting phase={phase} reload={reload} onBack={navigation.goBack} />
+      <LessonWaiting
+        phase={phase}
+        reload={reload}
+        onBack={navigation.goBack}
+        problem={problem}
+      />
       {phase === 'ready' && step && (
         <>
           <ScrollView

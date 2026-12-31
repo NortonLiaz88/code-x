@@ -8,6 +8,8 @@ import {
   View,
 } from 'react-native';
 
+import {Flag} from 'iconsax-react-native';
+
 import {AppHeader} from '../../../../components/AppHeader';
 import DefaultButton from '../../../../components/DefaultButton';
 import {Notice} from '../../../../components/Notice';
@@ -17,6 +19,10 @@ import {useReadWhenReady} from '../../../../hooks/useScreenTitle';
 import {t} from '../../../../i18n';
 import theme from '../../../../styles/theme';
 import {translateConcepts} from '../../../../utils/programming';
+import {Activity} from '../../../../models/course';
+import {useReportProblem} from '../../../ProblemReport/hooks/use-report-problem';
+import {ProblemContext} from '../../../ProblemReport/models';
+import {lessonProblem} from '../../../ProblemReport/utils/what-goes';
 import {LessonState} from '../../hooks/use-lesson';
 import {LessonPhase} from '../../hooks/use-lesson-load';
 import {AnswerResult} from '../../models/lesson';
@@ -68,43 +74,67 @@ interface FrameProps {
   subtitle?: string;
   /** True for a lesson no teacher has reviewed yet: the header says so. */
   draft?: boolean;
+  /** The lesson, as a problem report names it. */
+  problem: ProblemContext;
   children: React.ReactNode;
 }
 
-/** The header and ground every lesson screen shares. */
+/**
+ * The header and ground every lesson screen shares. The flag in the
+ * header opens "Relatar um problema" with this lesson attached: always
+ * there and always in the same place, whatever the lesson shows.
+ */
 export const LessonScreen: React.FC<FrameProps> = ({
   onBack,
   subtitle,
   draft,
+  problem,
   children,
-}) => (
-  <View style={styles.screen}>
-    <AppHeader
-      title={t('lesson.title')}
-      subtitle={subtitle}
-      tag={draft ? t('lesson.draft') : undefined}
-      onBack={onBack}
-    />
-    {children}
-  </View>
-);
+}) => {
+  const report = useReportProblem(problem);
+  return (
+    <View style={styles.screen}>
+      <AppHeader
+        title={t('lesson.title')}
+        subtitle={subtitle}
+        tag={draft ? t('lesson.draft') : undefined}
+        onBack={onBack}
+        actions={[
+          {
+            icon: Flag,
+            label: t('report.title'),
+            onPress: report,
+            testID: 'lesson-report',
+          },
+        ]}
+      />
+      {children}
+    </View>
+  );
+};
 
 /** For a lesson the app can't show: an unknown kind, or a broken shape. */
 export const LessonUnavailable: React.FC<{
   onBack: () => void;
   text?: string;
-}> = ({onBack, text = t('lesson.unavailable')}) => (
-  <Notice
-    name="lesson-notice"
-    text={text}
-    action={{title: t('lesson.backToLessons'), onPress: onBack}}
-  />
-);
+  problem: ProblemContext;
+}> = ({onBack, text = t('lesson.unavailable'), problem}) => {
+  const report = useReportProblem(problem);
+  return (
+    <Notice
+      name="lesson-notice"
+      text={text}
+      action={{title: t('lesson.backToLessons'), onPress: onBack}}
+      onReport={report}
+    />
+  );
+};
 
 interface WaitingProps {
   phase: LessonPhase;
   reload: () => void;
   onBack: () => void;
+  problem: ProblemContext;
 }
 
 /**
@@ -116,23 +146,33 @@ export const LessonWaiting: React.FC<WaitingProps> = ({
   phase,
   reload,
   onBack,
-}) =>
-  phase === 'loading' ? (
+  problem,
+}) => {
+  const report = useReportProblem(problem);
+  return phase === 'loading' ? (
     <Loading />
   ) : phase === 'loadFailed' ? (
     <Notice
       name="lesson-notice"
       text={t('lesson.loadFailed')}
       action={{title: t('common.tryAgain'), onPress: reload}}
+      onReport={report}
     />
   ) : phase === 'unavailable' ? (
-    <LessonUnavailable onBack={onBack} />
+    <LessonUnavailable onBack={onBack} problem={problem} />
   ) : phase === 'gone' ? (
-    <LessonUnavailable onBack={onBack} text={t('lesson.gone')} />
+    <LessonUnavailable
+      onBack={onBack}
+      text={t('lesson.gone')}
+      problem={problem}
+    />
   ) : null;
+};
 
 interface Props {
   state: LessonState;
+  /** The lesson as the path has it, for a problem report. */
+  activity: Activity;
   /** The answer as it stands, or null while there is nothing to send. */
   response: string | null;
   /** One line that says how to answer this kind of lesson. */
@@ -162,6 +202,7 @@ interface Props {
  */
 export const LessonFrame: React.FC<Props> = ({
   state,
+  activity,
   response,
   instruction,
   onBack,
@@ -244,10 +285,20 @@ export const LessonFrame: React.FC<Props> = ({
   const topic = lesson?.topic ? translateConcepts(lesson.topic) : undefined;
   const code = phase === 'ready' ? parseLessonCode(lesson?.code) : null;
   const shown = status === 'shown' ? shownAnswerFeedback() : null;
+  const problem = lessonProblem(activity, lesson, phase === 'ready');
 
   return (
-    <LessonScreen onBack={onBack} subtitle={topic} draft={state.draft}>
-      <LessonWaiting phase={phase} reload={state.reload} onBack={onBack} />
+    <LessonScreen
+      onBack={onBack}
+      subtitle={topic}
+      draft={state.draft}
+      problem={problem}>
+      <LessonWaiting
+        phase={phase}
+        reload={state.reload}
+        onBack={onBack}
+        problem={problem}
+      />
 
       {phase === 'ready' && lesson && (
         <>

@@ -45,6 +45,7 @@ export const CodeCompletion: React.FC<Props> = ({route, navigation}) => {
   return (
     <LessonFrame
       state={state}
+      activity={route.params.activity}
       response={wordsResponse(words, placed)}
       instruction={t('lesson.completion.instruction')}
       onBack={navigation.goBack}
