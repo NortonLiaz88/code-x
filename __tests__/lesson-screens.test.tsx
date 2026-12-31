@@ -170,7 +170,8 @@ afterEach(() => {
 const SCREENS = {
   [ActivityType.multiple_choice]: MultipleChoice,
   [ActivityType.code_completion_exercise]: CodeCompletion,
-  [ActivityType.code_organization]: LessonUnavailablePage,
+  // A kind this version of the app doesn't know.
+  unknown: LessonUnavailablePage,
 };
 
 /** Opens a lesson screen and waits for its first load to settle. */
@@ -209,14 +210,14 @@ const lessonColumn = (tree: Tree) => {
   };
 };
 
-const open = async (type: ActivityType) => {
+const open = async (type: keyof typeof SCREENS) => {
   const Screen = SCREENS[type] as React.ComponentType<any>;
   let tree!: Tree;
   await act(async () => {
     tree = renderer.create(
       <HomeProvider>
         <Screen
-          route={{params: {activity: activity(type)}}}
+          route={{params: {activity: activity(type as ActivityType)}}}
           navigation={navigation}
         />
       </HomeProvider>,
@@ -1390,8 +1391,8 @@ describe('code completion lesson', () => {
 });
 
 describe('lessons the app cannot show yet', () => {
-  it('says so for code ordering, with the way back', async () => {
-    const tree = await open(ActivityType.code_organization);
+  it('says so for a kind it does not know, with the way back', async () => {
+    const tree = await open('unknown');
 
     expect(texts(tree)).toContain(
       'Este tipo de lição ainda não está disponível no app.',
@@ -1405,7 +1406,7 @@ describe('lessons the app cannot show yet', () => {
   });
 
   it('shrinks the drawing, then drops it, when the screen is short', async () => {
-    const tree = await open(ActivityType.code_organization);
+    const tree = await open('unknown');
     const art = () => tree.root.findAllByType(RestingLogi)[0]?.props.height;
     const layout = (testID: string, height: number) =>
       act(() =>

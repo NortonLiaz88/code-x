@@ -14,6 +14,13 @@ export interface Lesson {
   /** Markdown: usually one fenced block, with ---- or ____ for the gap. */
   code?: string;
   alternatives?: Alternatives;
+  /**
+   * Code ordering: the lines in the order the student first sees them.
+   * Indentation is part of a line.
+   */
+  code_lines?: string[];
+  /** Code ordering: what the finished program prints. */
+  expected_output?: string;
   template_name?: ActivityType;
   /**
    * "What does this code show?": every option is what the program could

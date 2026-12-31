@@ -48,3 +48,24 @@ export const spokenOutput = (output: string) =>
           .join(' ') || t('lesson.output.emptyLine'),
     )
     .join(t('lesson.output.nextLine'));
+
+// Strings whole, then names and numbers, then the signs with two
+// characters before the ones with one.
+const TOKENS =
+  /"[^"]*"|'[^']*'|[A-Za-z_\u00C0-\u024F][\w.\u00C0-\u024F]*|\d+(?:\.\d+)?|==|!=|<=|>=|\*\*|\S/g;
+
+/**
+ * One line of code as a screen reader says it: signs by name, round
+ * brackets left out, and a colon at the end after a pause, so
+ * "while numero <= 3:" is "while numero menor ou igual 3, dois pontos".
+ */
+export const spokenLine = (line: string) => {
+  const words = (withBrackets(line).match(TOKENS) ?? []).filter(
+    word => word !== '(' && word !== ')',
+  );
+  const endsWithColon = words.length > 1 && words[words.length - 1] === ':';
+  const said = (endsWithColon ? words.slice(0, -1) : words)
+    .map(spokenWord)
+    .join(' ');
+  return endsWithColon ? `${said}, ${t('lesson.symbols.colon')}` : said;
+};

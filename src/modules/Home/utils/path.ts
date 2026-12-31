@@ -192,10 +192,15 @@ export function lessonSpokenName(lesson: PathLesson): string {
     .join(', ');
 }
 
-/** The screen that opens a lesson of each kind. */
+/**
+ * The screen that opens a lesson of each kind. A kind this version of
+ * the app doesn't know opens a notice that says so.
+ */
 export const lessonRoute = (type: ActivityType) =>
   type === ActivityType.code_completion_exercise
     ? ('CodeCompletionExercise' as const)
     : type === ActivityType.multiple_choice
     ? ('MultipleChoiceExercise' as const)
-    : ('CodeOrderingExercise' as const);
+    : type === ActivityType.code_organization
+    ? ('CodeOrderingExercise' as const)
+    : ('LessonUnavailable' as const);

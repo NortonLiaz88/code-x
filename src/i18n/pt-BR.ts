@@ -464,6 +464,25 @@ const ptBR = {
       returnedEmpty: '{{word}} saiu da resposta. A resposta está vazia.',
       cleared: 'A resposta está vazia.',
     },
+    // Code ordering: lines that go up and down with two buttons each.
+    ordering: {
+      instruction: 'Toque nas setas para subir ou descer cada linha.',
+      answer: 'Sua resposta',
+      reset: 'Voltar à ordem inicial',
+      list: 'Linhas do código, na ordem da sua resposta',
+      // How a screen reader says a line: "Linha 2 de 4: print numero".
+      line: 'Linha {{position}} de {{total}}: {{line}}',
+      indented: '{{line}}, com recuo',
+      indentedMany: '{{line}}, com {{levels}} recuos',
+      up: 'Subir a linha {{position}}: {{line}}',
+      down: 'Descer a linha {{position}}: {{line}}',
+      // Written in the row of the line that just moved.
+      movedMark: 'Linha movida',
+      moved: 'Linha movida para a posição {{position}} de {{total}}.',
+      wasReset: 'As linhas voltaram para a ordem inicial.',
+      // One line of the right answer, when it is read aloud.
+      spokenLine: 'Linha {{position}}: {{line}}',
+    },
     result: {
       correct: 'Resposta certa.',
       correctBody: 'Toque em Continuar.',
