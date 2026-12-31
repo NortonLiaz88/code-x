@@ -69,7 +69,11 @@ export function wrongAnswerFeedback(
   const agent = lessonAgent(lesson.topic);
   return {
     title: t('lesson.result.notYet'),
-    body: t('lesson.result.notYetBody'),
+    body: t(
+      lesson.options_are_output
+        ? 'lesson.result.notYetScreen'
+        : 'lesson.result.notYetBody',
+    ),
     hint: hint ? t('lesson.result.hint', {hint}) : undefined,
     explanation: text
       ? {agent, agentName: t(`chat.subject.${agent}.label`), text}

@@ -15,6 +15,11 @@ export interface Lesson {
   code?: string;
   alternatives?: Alternatives;
   template_name?: ActivityType;
+  /**
+   * "What does this code show?": every option is what the program could
+   * print. The rest is a multiple choice lesson, graded the same way.
+   */
+  options_are_output?: boolean;
   topic?: string;
   level?: string;
   /** Not sent today; shown after a wrong answer when the API adds one. */

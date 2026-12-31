@@ -9,37 +9,9 @@ import {
 
 import {feedback} from '../../../../hooks/useFeedback';
 import {t} from '../../../../i18n';
-import ptBR from '../../../../i18n/pt-BR';
 import theme from '../../../../styles/theme';
+import {spokenWord} from '../../utils/spoken-code';
 import {BankWord, joinWords} from '../../utils/word-bank';
-
-type SymbolName = keyof typeof ptBR.lesson.symbols;
-
-// Words made only of symbols, which screen readers skip or read badly.
-const SYMBOLS: Record<string, SymbolName> = {
-  '=': 'assign',
-  '==': 'equal',
-  '!=': 'notEqual',
-  '<': 'less',
-  '>': 'greater',
-  '<=': 'lessOrEqual',
-  '>=': 'greaterOrEqual',
-  '+': 'plus',
-  '-': 'minus',
-  '*': 'asterisk',
-  '**': 'doubleAsterisk',
-  '/': 'slash',
-  '%': 'percent',
-  ':': 'colon',
-  ';': 'semicolon',
-  ',': 'comma',
-};
-
-/** A word as a screen reader says it. */
-export const spokenWord = (text: string) => {
-  const symbol = SYMBOLS[text];
-  return symbol ? t(`lesson.symbols.${symbol}`) : text;
-};
 
 const spokenAnswer = (words: BankWord[]) =>
   words.map(word => spokenWord(word.text)).join(' ');

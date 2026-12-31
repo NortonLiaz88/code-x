@@ -5,9 +5,10 @@ import {ActivityType} from '../../../../enums';
 import {t} from '../../../../i18n';
 import {HomeStackParamList} from '../../../../routes/home.stack.routes';
 import {LessonFrame} from '../../components/LessonFrame';
-import {spokenWord, WordBank, wordsResponse} from '../../components/WordBank';
+import {WordBank, wordsResponse} from '../../components/WordBank';
 import {useLesson} from '../../hooks/use-lesson';
 import {answerAsCode} from '../../utils/lesson-code';
+import {spokenWord} from '../../utils/spoken-code';
 import {buildWordBank, wordsForAnswer} from '../../utils/word-bank';
 
 type Props = NativeStackScreenProps<

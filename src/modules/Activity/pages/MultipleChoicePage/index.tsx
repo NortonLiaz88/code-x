@@ -10,8 +10,10 @@ import {
   choiceOptions,
 } from '../../components/ChoiceList';
 import {LessonFrame} from '../../components/LessonFrame';
+import {ScreenChoices} from '../../components/ScreenChoices';
 import {useLesson} from '../../hooks/use-lesson';
 import {answerAsCode} from '../../utils/lesson-code';
+import {spokenOutput} from '../../utils/spoken-code';
 
 type Props = NativeStackScreenProps<
   HomeStackParamList,
@@ -31,12 +33,17 @@ const optionWithText = (options: ChoiceOption[], answer: string) =>
  * option to pick. The API grades the text of the option, not its letter.
  * When the student asks to see the right answer, its option is chosen
  * for them and the options lock.
+ *
+ * "What does this code show?" is the same lesson with the options drawn
+ * as small screens.
  */
 export const MultipleChoice: React.FC<Props> = ({route, navigation}) => {
   const state = useLesson(route.params.activity, ActivityType.multiple_choice);
   const [selected, setSelected] = useState<string | null>(null);
 
   const alternatives = state.lesson?.alternatives;
+  const asScreens = !!state.lesson?.options_are_output;
+  const Choices = asScreens ? ScreenChoices : ChoiceList;
   const options = useMemo(() => choiceOptions(alternatives), [alternatives]);
   const chosen = options.find(option => option.key === selected);
 
@@ -50,12 +57,15 @@ export const MultipleChoice: React.FC<Props> = ({route, navigation}) => {
     <LessonFrame
       state={state}
       response={chosen ? chosen.text : null}
-      instruction={t('lesson.choice.instruction')}
+      instruction={t(
+        asScreens ? 'lesson.output.instruction' : 'lesson.choice.instruction',
+      )}
       onBack={navigation.goBack}
       // Replaces the lesson, so Back from the result goes to the path.
       onContinue={result => navigation.replace('Finish', {activity: result})}
-      shownCode={shown !== null && !right ? answerAsCode(shown) : null}>
-      <ChoiceList
+      shownCode={shown !== null && !right ? answerAsCode(shown) : null}
+      spokenAnswer={asScreens ? spokenOutput : undefined}>
+      <Choices
         options={options}
         selected={shown === null ? selected : right?.key ?? null}
         locked={state.locked}
