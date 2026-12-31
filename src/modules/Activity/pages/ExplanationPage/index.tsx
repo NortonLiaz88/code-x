@@ -115,7 +115,7 @@ export const Explanation: React.FC<Props> = ({route, navigation}) => {
       trackEvent('lesson_finished', {
         kind: activity.type,
         unit: activity.topic ?? 'none',
-        outcome: 'read',
+        language: courseLanguage,
       });
     } catch (err) {
       reportError(err, 'lesson.read');

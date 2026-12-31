@@ -10,17 +10,13 @@
  */
 export type UsageEvents = {
   /** Which kinds of lesson and which units do students reach? */
-  lesson_opened: {kind: string; unit: string};
+  lesson_opened: {kind: string; unit: string; language: string};
   /**
-   * Which lessons are too hard? `outcome` says how it ended: right the
-   * first time, right after trying again, the student asked to see the
-   * answer, or (an explanation) it was read. Never the answer itself.
+   * Which kinds and units do students get to the end of? It is also the
+   * goal of an A/B test. How it ended (first try, answer shown) is not
+   * sent: the API already counts that for every student.
    */
-  lesson_finished: {
-    kind: string;
-    unit: string;
-    outcome: 'first_try' | 'later_try' | 'answer_shown' | 'read';
-  };
+  lesson_finished: {kind: string; unit: string; language: string};
   /** Do students use the tutor? Never what was written. */
   tutor_conversation_started: Record<string, never>;
 };

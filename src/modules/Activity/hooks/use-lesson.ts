@@ -94,17 +94,15 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
   const sending = useRef(false);
   // The second button is announced once, when it first appears.
   const offered = useRef(false);
-  // How many answers were graded, to tell "right the first time".
-  const graded = useRef(0);
   const topic = activity.topic;
   const finished = useCallback(
-    (outcome: 'first_try' | 'later_try' | 'answer_shown') =>
+    () =>
       trackEvent('lesson_finished', {
         kind: type,
         unit: topic ?? 'none',
-        outcome,
+        language: language.current ?? 'none',
       }),
-    [type, topic],
+    [type, topic, language],
   );
 
   const send = useCallback(
@@ -125,9 +123,8 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
       try {
         const answer = await sendAnswer(courseLanguage, referenceId, response);
         feedback(answer.correct ? 'correct' : 'wrong');
-        graded.current += 1;
         if (answer.correct) {
-          finished(graded.current === 1 ? 'first_try' : 'later_try');
+          finished();
         }
         if (!mounted.current) {
           return;
@@ -199,7 +196,7 @@ export function useLesson(activity: Activity, type: ActivityType): LessonState {
       setRevealStatus('asking');
       try {
         const answer = await revealAnswer(courseLanguage, referenceId);
-        finished('answer_shown');
+        finished();
         if (!mounted.current) {
           return;
         }

@@ -70,7 +70,11 @@ export function useLessonLoad(activity: Activity, type: ActivityType) {
       const fits = lessonFits(loaded, type);
       setPhase(fits ? 'ready' : 'unavailable');
       if (fits) {
-        trackEvent('lesson_opened', {kind: type, unit: topic ?? 'none'});
+        trackEvent('lesson_opened', {
+          kind: type,
+          unit: topic ?? 'none',
+          language: language.current,
+        });
       } else {
         AccessibilityInfo.announceForAccessibility(t('lesson.unavailable'));
       }
