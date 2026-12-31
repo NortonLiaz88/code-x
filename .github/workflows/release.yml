@@ -83,6 +83,12 @@ jobs:
             exit 0
           fi
           echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
+          # The file must hold the app this workflow builds, or the build
+          # fails much later with a message that doesn't say why.
+          if ! grep -Eq '"package_name" *: *"com\.river\.codex"' android/app/google-services.json; then
+            echo "GOOGLE_SERVICES_JSON_BASE64 has no Android app com.river.codex. Add that app to the Firebase project, download google-services.json again and set the secret again (docs/firebase.md)."
+            exit 1
+          fi
       # versionCode grows with every run; Play rejects a repeated one.
       - run: >
           ./gradlew bundleRelease --no-daemon
