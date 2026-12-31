@@ -116,8 +116,10 @@ export const AppHeader: React.FC<Props> = ({
 );
 
 const styles = StyleSheet.create({
+  // Taller only when a large font needs it: a fixed height cut the title.
   bar: {
-    height: 64,
+    minHeight: 64,
+    paddingVertical: theme.spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.s,
