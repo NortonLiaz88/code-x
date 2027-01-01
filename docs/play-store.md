@@ -16,7 +16,7 @@ Testers here are people who use the app. They don't approve lessons: a teacher d
 
 **Name** (30 characters at most)
 
-> CodeX: programação com calma
+> CodeXLogi
 
 **Short description** (80 at most)
 
@@ -24,7 +24,7 @@ Testers here are people who use the app. They don't approve lessons: a teacher d
 
 **Full description**
 
-> CodeX é um aplicativo calmo e acessível para aprender a programar. Ele foi feito primeiro para estudantes autistas e é aberto a quem quiser aprender.
+> CodeXLogi é um aplicativo calmo e acessível para aprender a programar. Ele foi feito primeiro para estudantes autistas e é aberto a quem quiser aprender.
 >
 > COMO FUNCIONA
 > • Lições curtas de Python, uma de cada vez, em um percurso que mostra o que vem depois.
@@ -47,7 +47,7 @@ Testers here are people who use the app. They don't approve lessons: a teacher d
 > • Você pode baixar seus dados e apagar sua conta quando quiser, no próprio app.
 > • Sem anúncios. Não vendemos seus dados.
 >
-> O CodeX é de código aberto e nasceu de uma pesquisa apresentada no SBIE 2024.
+> O CodeXLogi é de código aberto e nasceu de uma pesquisa apresentada no SBIE 2024.
 
 Before publishing, check each line against the build that goes to the store. "Lições" is true only when the lessons are official.
 
@@ -101,4 +101,4 @@ Read from the code on 2026-12-31. Look at it again whenever the app starts to ke
 
 ## Vitor decides
 
-1. **The name.** OpenAI has a product called Codex, also about programming with AI. Someone may confuse them, and Google or OpenAI may object. It is worth asking a person who knows trademarks before the listing is public.
+1. **The name.** Vitor chose CodeXLogi on 2027-01-01, because OpenAI has a product called Codex, also about programming with AI. The new name joins the app with Logi, the tutor, and recalls "lógica". It still contains "Codex", and Logitech uses "Logi" for its apps, so Google or either company may still object. Ask a person who knows trademarks before the listing is public.
