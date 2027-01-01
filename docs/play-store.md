@@ -51,7 +51,7 @@ Testers here are people who use the app. They don't approve lessons: a teacher d
 
 Before publishing, check each line against the build that goes to the store. "Lições" is true only when the lessons are official.
 
-**Pictures:** the icon (512 x 512), a banner (1024 x 500) and at least two screens of a phone. The pictures in [`docs/assets`](https://github.com/NortonLiaz88/code-x/tree/main/docs/assets) can be the screens once they come from the store's build.
+**Pictures:** [`docs/store`](https://github.com/NortonLiaz88/code-x/tree/main/docs/store) has the icon (512 x 512), the banner (1024 x 500) and five phone screens. `python3 tools/icons/make_store_images.py` draws them again from Logi and the screens in `docs/assets`. Check the screens against the build that goes to the store.
 
 **Category:** Education. **Ads:** no. **Price:** free.
 

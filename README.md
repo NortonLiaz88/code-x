@@ -96,7 +96,7 @@ Signing: CI signs with the upload key when the `ANDROID_UPLOAD_KEYSTORE_BASE64` 
 
 The **Play release** workflow builds the signed App Bundle (`.aab`) that goes to Google Play. It only runs by hand:
 
-1. Set the four `ANDROID_UPLOAD_*` secrets above. The workflow stops if they are missing, because Play only accepts bundles signed with the upload key. Keep a backup of the keystore and its passwords outside GitHub: losing them means asking Google to reset the upload key.
+1. Set the four `ANDROID_UPLOAD_*` secrets above. The workflow stops if they are missing, because Play only accepts bundles signed with the upload key. Keep a backup of the keystore and its passwords outside GitHub: losing them means asking Google to reset the upload key. To make a new key and set the four secrets, run `tools/release/new_upload_key.sh`, then send the certificate it writes to Google (Play Console > App signing > Request upload key reset).
 2. Open Actions > Play release > Run workflow, set `api_url` to the production API (it must be `https://`, release builds block plain HTTP) and `version_name` to the version users see (for example `1.0.0`).
 3. Download the `codex-play-release-<version>-<run>` artifact and upload `app-release.aab` in the Play Console, starting with the internal testing track.
 
