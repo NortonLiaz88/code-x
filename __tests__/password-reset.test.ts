@@ -33,7 +33,7 @@ describe('reset link', () => {
       'reset-password?token=abc123',
       linking.config,
     );
-    expect(state?.routes[0]).toMatchObject({
+    expect(state?.routes.at(-1)).toMatchObject({
       name: 'ResetPassword',
       params: {token: 'abc123'},
     });

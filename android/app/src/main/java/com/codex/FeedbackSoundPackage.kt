@@ -7,7 +7,7 @@ import com.facebook.react.uimanager.ViewManager
 
 class FeedbackSoundPackage : ReactPackage {
   override fun createNativeModules(context: ReactApplicationContext): List<NativeModule> =
-      listOf(FeedbackSoundModule(context), AppInfoModule(context))
+      listOf(FeedbackSoundModule(context), AppInfoModule(context), BrowserModule(context))
 
   override fun createViewManagers(
       context: ReactApplicationContext

@@ -6,13 +6,15 @@ import {showToast} from '../../../utils/toast';
 import {useAuthProvider} from '../../Auth/hooks/use-auth';
 import {BaseFormError} from '../../../models/base-form-error';
 import {ConnectionError} from '../../../models/connection-error';
-import {signUpService} from '../service/sign-up-service';
+import {SocialSignUp} from '../../SocialLogin/providers';
+import {isExpired, signUpService} from '../service/sign-up-service';
 import {fetchPrivacyPolicy} from '../../Privacy/service/privacy-service';
 import {
   firstStepWithError,
   SignUpField,
   SignUpForm,
   signUpSchema,
+  socialSignUpSchema,
   STEPS,
 } from '../steps';
 import {t} from '../../../i18n';
@@ -27,15 +29,16 @@ const showError = (title: string, message: string) =>
 /**
  * What Continuar did: the step had something to fix, the API refused the
  * account (a toast says why), or it went on.
+ * `expired`: the time to sign up with a provider is over.
  */
-export type NextResult = 'wrong' | 'refused' | 'done';
+export type NextResult = 'wrong' | 'refused' | 'expired' | 'done';
 
 /**
  * One question per step. Continuar checks only the current step; the last
  * step creates the account and signs in, which opens the app.
  */
-export function useSignUp() {
-  const {signInWith} = useAuthProvider();
+export function useSignUp(social?: SocialSignUp) {
+  const {signInWith, signInWithSession} = useAuthProvider();
   const [step, setStep] = useState(0);
   const [sending, setSending] = useState(false);
   // The policy version the student is shown and accepts.
@@ -50,12 +53,12 @@ export function useSignUp() {
   }, []);
 
   const form = useForm<SignUpForm>({
-    resolver: yupResolver(signUpSchema),
+    resolver: yupResolver(social ? socialSignUpSchema : signUpSchema),
     mode: 'onTouched',
     shouldFocusError: false,
     defaultValues: {
       username: '',
-      email: '',
+      email: social?.email ?? '',
       phoneNumber: '',
       password: '',
       adult: false,
@@ -74,9 +77,22 @@ export function useSignUp() {
     setSending(true);
     try {
       policyVersion.current ??= (await fetchPrivacyPolicy()).version;
-      await signUpService(values, policyVersion.current);
+      const session = await signUpService(
+        values,
+        policyVersion.current,
+        !!social,
+      );
+      if (session) {
+        await signInWithSession(session);
+        setSending(false);
+        return 'done';
+      }
     } catch (err) {
       setSending(false);
+      if (isExpired(err)) {
+        showError(t('login.failedTitle'), t('socialLogin.expired'));
+        return 'expired';
+      }
       if (err instanceof BaseFormError) {
         err.fields.forEach(({field, message}) =>
           form.setError(field as SignUpField, {type: 'server', message}),

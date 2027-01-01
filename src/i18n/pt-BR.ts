@@ -68,6 +68,28 @@ const ptBR = {
     sessionEndedTitle: 'Entre de novo',
     sessionEnded: 'Sua sessão terminou. Seu progresso está guardado.',
   },
+  // Google, GitHub and Facebook.
+  socialLogin: {
+    continueWith: 'Continuar com o {{provider}}',
+    opensBrowser: 'Abre o navegador.',
+    orSignIn: 'Ou entre sem senha',
+    signUp: 'Crie a conta sem senha',
+    orEmail: 'Ou preencha seus dados',
+    waiting: 'Entrando…',
+    stoppedTitle: 'Você não entrou',
+    cancelled: 'A entrada foi cancelada. Nada mudou na sua conta.',
+    failed: 'Não deu para entrar. Tente de novo ou use seu email e sua senha.',
+    expired: 'O tempo para entrar acabou. Comece de novo.',
+    noBrowser: 'Não foi possível abrir o navegador deste celular.',
+    existsTitle: 'Você já tem uma conta',
+    existsPassword:
+      'O email {{email}} já tem uma conta no CodeXLogi. Digite a senha dela uma vez. Depois disso, o {{provider}} também abre essa conta.',
+    existsOther:
+      'O email {{email}} já tem uma conta no CodeXLogi. Ela abre com: {{providers}}.',
+    wrongPassword: 'A senha não confere.',
+    signUpQuestion: 'Falta pouco. Confira seus dados.',
+    signUpNoPassword: 'Você vai entrar com o {{provider}}, sem senha.',
+  },
   signUp: {
     step: 'Passo {{step}} de {{total}}',
     username: 'Nome de usuário',
@@ -163,7 +185,7 @@ const ptBR = {
     exportConfirm: 'Baixar',
     signOut: 'Sair da conta',
     signOutTitle: 'Sair da conta?',
-    signOutMessage: 'Para voltar, entre de novo com seu email e sua senha.',
+    signOutMessage: 'Para voltar, entre de novo na sua conta.',
     signOutConfirm: 'Sair',
     delete: 'Apagar minha conta',
     deleteTitle: 'Apagar sua conta?',
@@ -199,7 +221,8 @@ const ptBR = {
     report: {
       button: 'Reportar resposta',
       title: 'Reportar esta resposta?',
-      message: 'Escolha o que houve. A equipe do CodeXLogi vai revisar a resposta.',
+      message:
+        'Escolha o que houve. A equipe do CodeXLogi vai revisar a resposta.',
       offensive: 'Ofensiva ou inadequada',
       wrong: 'Errada ou confusa',
       other: 'Outro problema',
@@ -355,6 +378,12 @@ const ptBR = {
     confirmPassword: 'Repita a nova senha',
     changePassword: 'Trocar senha',
     currentPassword: 'Senha atual',
+    // An account that opens with Google, GitHub or Facebook only.
+    noPassword: 'Sua conta não tem senha. Ela abre com: {{providers}}.',
+    noPasswordHow:
+      'Se quiser uma senha, enviamos um link para {{email}}. Saia da conta no app antes de abrir o link.',
+    noPasswordAfter:
+      'Depois, entre com seu email e a nova senha. Na próxima vez que você usar {{providers}}, o app pede essa senha uma vez.',
     newPassword: 'Nova senha',
     saved: 'Conta salva',
     saveChanges: 'Salvar alterações',

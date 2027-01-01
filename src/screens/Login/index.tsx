@@ -9,6 +9,10 @@ import DefaultButton from '../../components/DefaultButton';
 import Logi from '../../components/Logi';
 import {useAuthProvider} from '../../modules/Auth/hooks/use-auth';
 import {
+  SocialButtons,
+  useSocialProviders,
+} from '../../modules/SocialLogin/components/SocialButtons';
+import {
   Container,
   Footer,
   ForgotLink,
@@ -27,6 +31,7 @@ export default function Login() {
   const {goBack, navigate} = useNavigation();
   const {t} = useTranslation();
   const {control, errors, loading, onPressLogin} = useAuthProvider();
+  const providers = useSocialProviders();
 
   return (
     <KeyboardRoom>
@@ -90,6 +95,10 @@ export default function Login() {
               onPress={() => onPressLogin()}
               loading={loading}
               disabled={loading}
+            />
+            <SocialButtons
+              providers={providers}
+              title={t('socialLogin.orSignIn')}
             />
             <SignUpRow>
               <SignUpText>{t('login.noAccount')}</SignUpText>

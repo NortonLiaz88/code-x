@@ -43,7 +43,7 @@ We say only what the app does. The first version was tested with autistic studen
 
 **Goal:** a student signs up and gets help from the tutor at their own pace.
 
-- **Sign-up and session:** five short steps, password reset by email, and a session kept in secure storage.
+- **Sign-up and session:** five short steps, password reset by email, and a session kept in secure storage. On Android, also with Google, GitHub or Facebook: the app shows the ones the API has keys for.
 - **Tutor:** four subject agents (fundamentals, data structures, algorithms, recursion and dynamic programming) and five things to do: understand a concept, understand code, fix an error, plan an exercise, practise. Answers arrive one sentence at a time, with quick replies.
 - **Hints before answers:** when fixing an error or planning, the tutor goes from a question to the full solution in four levels.
 - **Conversations:** history with previews, questions kept while offline, and a button to report an answer.
@@ -63,6 +63,7 @@ We say only what the app does. The first version was tested with autistic studen
 | Google Play closed testing: [what Play asks for](play-store.md) | [#31](https://github.com/NortonLiaz88/code-x/issues/31) |
 | iOS build and TestFlight | [#32](https://github.com/NortonLiaz88/code-x/issues/32) |
 | The API at home, behind a Cloudflare Tunnel, with email through Gmail | [API #107](https://github.com/NortonLiaz88/code-x-node-api/pull/107) |
+| Google, GitHub and Facebook sign-in on Android: make the three provider apps and try each on a phone | The API's README has the steps |
 | Backups and uptime alerts on the server | [API #47](https://github.com/NortonLiaz88/code-x-node-api/issues/47) |
 | Android 17 (API 37), before August 2027 | [#124](https://github.com/NortonLiaz88/code-x/issues/124) |
 

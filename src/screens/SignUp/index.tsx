@@ -1,6 +1,7 @@
 import React, {useEffect, useRef} from 'react';
 import {BackHandler, ScrollView, StyleSheet, View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {RouteProp, useNavigation, useRoute} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {Controller} from 'react-hook-form';
 import {Checkbox} from 'react-native-paper';
 
@@ -17,6 +18,16 @@ import {
 import {useSignUp} from '../../modules/SignUp/hooks/use-sign-up';
 import {MOTIVATION_MAX, SignUpField, STEPS} from '../../modules/SignUp/steps';
 import {
+  SocialButtons,
+  useSocialProviders,
+} from '../../modules/SocialLogin/components/SocialButtons';
+import {
+  PROVIDER_NAMES,
+  SocialSignUp,
+} from '../../modules/SocialLogin/providers';
+import {StackParamList} from '../../routes/auth.routes';
+import {
+  AccountNote,
   ButtonWrapper,
   Consent,
   ConsentLink,
@@ -73,9 +84,22 @@ const ALL_FIELDS = STEPS.flatMap(step =>
 // Each says one thing, so each has its own box.
 const CHECKS = ['adult', 'privacyAccepted'] as const;
 
+/** Coming back from a provider starts sign-up again, with its email. */
 export default function SignUp() {
-  const {goBack, navigate} = useNavigation();
-  const {form, step, stepIndex, isLast, sending, next, back} = useSignUp();
+  const {params} = useRoute<RouteProp<StackParamList, 'SignUp'>>();
+  const social = params?.social;
+  return <SignUpSteps key={social?.provider ?? 'email'} social={social} />;
+}
+
+function SignUpSteps({social}: {social?: SocialSignUp}) {
+  const {goBack, navigate, popTo} =
+    useNavigation<NativeStackNavigationProp<StackParamList>>();
+  const {form, step, stepIndex, isLast, sending, next, back} =
+    useSignUp(social);
+  const inputs = ACCOUNT_INPUTS.filter(
+    input => !social || input.name !== 'password',
+  );
+  const providers = useSocialProviders();
   // Which way the student is going, for the step's slide.
   const lastIndex = useRef(stepIndex);
   const direction: 1 | -1 = stepIndex >= lastIndex.current ? 1 : -1;
@@ -119,7 +143,9 @@ export default function SignUp() {
 
   const onNext = async () => {
     const result = await next();
-    if (result !== 'done') {
+    if (result === 'expired') {
+      popTo('Login');
+    } else if (result !== 'done') {
       showFirstError(result === 'wrong');
     }
   };
@@ -129,7 +155,24 @@ export default function SignUp() {
       case 'account':
         return (
           <Fields>
-            {ACCOUNT_INPUTS.map(input => (
+            {social ? (
+              <AccountNote>
+                {t('socialLogin.signUpNoPassword', {
+                  provider: PROVIDER_NAMES[social.provider],
+                })}
+              </AccountNote>
+            ) : (
+              providers.length > 0 && (
+                <>
+                  <SocialButtons
+                    providers={providers}
+                    title={t('socialLogin.signUp')}
+                  />
+                  <AccountNote>{t('socialLogin.orEmail')}</AccountNote>
+                </>
+              )
+            )}
+            {inputs.map(input => (
               <Controller
                 key={input.name}
                 control={control}
@@ -289,7 +332,13 @@ export default function SignUp() {
           style={styles.fill}
           keyboardShouldPersistTaps="handled">
           <StepSlide key={stepIndex} direction={direction}>
-            <Interview text={step.question} />
+            <Interview
+              text={
+                social && step.kind === 'account'
+                  ? t('socialLogin.signUpQuestion')
+                  : step.question
+              }
+            />
             {renderStep()}
           </StepSlide>
         </ScrollView>

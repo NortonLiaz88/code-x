@@ -24,11 +24,14 @@ import {
 import {t} from '../../i18n';
 import {ScreenTitle} from '../../components/ScreenTitle';
 import {Pulse} from '../../components/Pulse';
+import {useSocialProviders} from '../../modules/SocialLogin/components/SocialButtons';
 import theme from '../../styles/theme';
 
 export default function Onboarding() {
   const {navigate} = useNavigation();
   const {loginAsTestUser, loading} = useAuthProvider();
+  // Ahead of time, so the next screen opens with its buttons in place.
+  useSocialProviders();
 
   return (
     <Wrapper>
