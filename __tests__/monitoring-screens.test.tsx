@@ -133,7 +133,7 @@ describe('Configurações', () => {
     expect(rows.map(row => row.props.label)).toEqual([
       'Enviar avisos de falha',
       'Enviar dados de uso',
-      'Receber avisos do CodeX',
+      'Receber avisos do CodeXLogi',
     ]);
     expect(rows.map(row => row.props.value)).toEqual([false, false, false]);
     expect(rows[0].props.hint).toMatch(/Nunca envia/);

@@ -40,14 +40,14 @@ const ptBR = {
     chat: 'Tutor',
     account: 'Conta',
   },
-  // Logi is the tutor mascot; the app itself stays CodeX.
+  // Logi is the tutor mascot; the app is called CodeXLogi.
   logi: {
-    label: 'Logi, o tutor do CodeX',
-    gladLabel: 'Logi, o tutor do CodeX, sorrindo',
+    label: 'Logi, o tutor do CodeXLogi',
+    gladLabel: 'Logi, o tutor do CodeXLogi, sorrindo',
   },
   onboarding: {
     greeting: 'Olá! Eu sou o Logi.',
-    title: 'CodeX',
+    title: 'CodeXLogi',
     subtitle: 'Aprenda a programar, no seu ritmo e aonde quiser.',
     start: 'Começar',
     haveAccount: 'Já tenho uma conta',
@@ -74,7 +74,7 @@ const ptBR = {
     phone: 'Celular (opcional)',
     adult: 'Tenho 18 anos ou mais',
     adultRequired:
-      'O CodeX é para quem tem 18 anos ou mais. Marque se você tem.',
+      'O CodeXLogi é para quem tem 18 anos ou mais. Marque se você tem.',
     consent: 'Li e aceito a política de privacidade',
     readPolicy: 'Ler a política de privacidade',
     consentRequired: 'Para criar a conta, aceite a política de privacidade.',
@@ -142,11 +142,11 @@ const ptBR = {
     usageData: 'Enviar dados de uso',
     usageDataHint:
       'Envia ao Google Firebase: que uma lição foi aberta ou terminada, com o tipo, o assunto e a linguagem dela, que uma conversa com o tutor começou, a versão do app, o modelo do celular, a versão do Android, o idioma, o país, o fuso horário e um código aleatório desta instalação. Nunca envia suas respostas nem suas conversas.',
-    notifications: 'Receber avisos do CodeX',
+    notifications: 'Receber avisos do CodeXLogi',
     notificationsHint:
       'Poucos avisos, sem som e sem vibração, sobre novidades e manutenção do app. Para isso o Google Firebase recebe um código aleatório desta instalação, a versão do app, a versão do Android, o idioma, o país e o fuso horário.',
     notificationsRefused:
-      'O Android não deixou o CodeX mostrar avisos. Para permitir: abra as Configurações do celular, toque em Apps, em CodeX e em Notificações. Depois ligue esta opção de novo.',
+      'O Android não deixou o CodeXLogi mostrar avisos. Para permitir: abra as Configurações do celular, toque em Apps, em CodeXLogi e em Notificações. Depois ligue esta opção de novo.',
     switchFailed: 'Não deu para ligar. A opção continua desligada.',
   },
   privacy: {
@@ -156,7 +156,7 @@ const ptBR = {
     note: 'Seus dados são seus: leia como usamos, baixe uma cópia ou apague tudo.',
     policy: 'Política de privacidade',
     export: 'Baixar meus dados',
-    exportTitle: 'Meus dados do CodeX',
+    exportTitle: 'Meus dados do CodeXLogi',
     exportConfirmTitle: 'Baixar seus dados?',
     exportConfirmMessage:
       'Vamos juntar seu perfil, suas respostas e suas conversas com o tutor em um arquivo. Depois você escolhe onde salvar ou com quem compartilhar.',
@@ -199,7 +199,7 @@ const ptBR = {
     report: {
       button: 'Reportar resposta',
       title: 'Reportar esta resposta?',
-      message: 'Escolha o que houve. A equipe do CodeX vai revisar a resposta.',
+      message: 'Escolha o que houve. A equipe do CodeXLogi vai revisar a resposta.',
       offensive: 'Ofensiva ou inadequada',
       wrong: 'Errada ou confusa',
       other: 'Outro problema',
@@ -393,13 +393,13 @@ const ptBR = {
     xpName: 'pontos de experiência',
   },
   // "Relatar um problema": in Conta, in a lesson's header and under a
-  // message that something didn't load. Vitor is the person who runs CodeX.
+  // message that something didn't load. Vitor is the person who runs CodeXLogi.
   report: {
     title: 'Relatar um problema',
     help: 'Ajuda',
     rowHint: 'Conte ao Vitor o que não funcionou.',
     intro:
-      'Conte o que aconteceu. Quem lê é o Vitor, a pessoa que cuida do CodeX.',
+      'Conte o que aconteceu. Quem lê é o Vitor, a pessoa que cuida do CodeXLogi.',
     lessonAttached: 'A lição em que você estava vai junto com o relato.',
     kindTitle: 'O que aconteceu?',
     kinds: {

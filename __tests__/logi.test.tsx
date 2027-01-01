@@ -74,10 +74,10 @@ describe('Logi', () => {
   });
 
   it('is an image with a name only when given a label', () => {
-    const named = render(<Logi accessibilityLabel="Logi, o tutor do CodeX" />);
+    const named = render(<Logi accessibilityLabel="Logi, o tutor do CodeXLogi" />);
     const svg = named.root.findByType(Svg);
     expect(svg.props.accessibilityRole).toBe('image');
-    expect(svg.props.accessibilityLabel).toBe('Logi, o tutor do CodeX');
+    expect(svg.props.accessibilityLabel).toBe('Logi, o tutor do CodeXLogi');
 
     const plain = render(<Logi />);
     const hidden = plain.root.findByType(Svg);
