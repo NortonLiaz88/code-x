@@ -19,7 +19,8 @@ export const SECTION_MVP: Record<Section, number> = {
   store: 4,
 };
 
-const DEFAULT_MVP = 1;
+// The first store version has MVP 1 and MVP 2 (docs/mvps.md).
+const DEFAULT_MVP = 2;
 
 /**
  * The milestone this build shows. Sections from later milestones stay in the

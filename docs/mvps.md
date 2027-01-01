@@ -6,7 +6,7 @@ CodeX ships in four MVPs. MVP 1 is a tutor the student can talk to. The next one
 | --- | --- | --- |
 | [MVP 1](#mvp-1-tutor-and-account) | Ask the tutor and manage the account | Built, device checks open |
 | [Launch](#launch) | Install the app from the store | In progress |
-| [MVP 2](#mvp-2-learning-path) | Follow a path of lessons and see progress | Hidden, mostly built |
+| [MVP 2](#mvp-2-learning-path) | Follow a path of lessons and see progress | Built, lessons waiting for the teacher's review |
 | [MVP 3](#mvp-3-study-schedule) | Plan study days and get reminders | Hidden, needs rework |
 | [MVP 4](#mvp-4-store-and-personalization) | Trade diamonds for fonts, wallpapers and sounds | Hidden, mostly to build |
 
@@ -14,10 +14,10 @@ Before MVP 1 came M0, which made the three repositories safe and reproducible: s
 
 ## How the app shows each MVP
 
-`src/config/sections.ts` says which MVP each section belongs to, and the app shows sections up to `APP_MVP` (default 1). To open the later screens while working on them, set it in `.env` and restart Metro with `yarn start --reset-cache`:
+`src/config/sections.ts` says which MVP each section belongs to, and the app shows sections up to `APP_MVP` (default 2, which every build without it has, the store's included). To open the later screens while working on them, set it in `.env` and restart Metro with `yarn start --reset-cache`:
 
 ```bash
-APP_MVP=2   # learning path and course progress; 3 adds the schedule, 4 the store
+APP_MVP=3   # the study schedule; 4 adds the store
 ```
 
 Until an MVP is finished, its screens are not fit for testers. When it is, raise `DEFAULT_MVP` in the same file.
@@ -62,9 +62,11 @@ We say only what the app does. The first version was tested with autistic studen
 | Device review | [#123](https://github.com/NortonLiaz88/code-x/issues/123) |
 | Google Play closed testing: [what Play asks for](play-store.md) | [#31](https://github.com/NortonLiaz88/code-x/issues/31) |
 | iOS build and TestFlight | [#32](https://github.com/NortonLiaz88/code-x/issues/32) |
+| The API at home, behind a Cloudflare Tunnel, with email through Gmail | [API #107](https://github.com/NortonLiaz88/code-x-node-api/pull/107) |
 | Backups and uptime alerts on the server | [API #47](https://github.com/NortonLiaz88/code-x-node-api/issues/47) |
-| Hosted model for the tutor | [Tutor #14](https://github.com/NortonLiaz88/code-x-ai/issues/14) |
 | Android 17 (API 37), before August 2027 | [#124](https://github.com/NortonLiaz88/code-x/issues/124) |
+
+**Decided on 2026-12-31:** production runs on the project's own machine, with the tutor's model on its GPU, so a hosted model ([Tutor #14](https://github.com/NortonLiaz88/code-x-ai/issues/14)) isn't needed for the launch.
 
 **Decided on 2026-12-31:** the first store version has MVP 1 and MVP 2, because the lessons give the app its structure. It doesn't wait for MVP 3 or 4. The lessons come from the API, so new units reach students without a new version in the store.
 
