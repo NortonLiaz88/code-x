@@ -59,8 +59,8 @@ Before publishing, check each line against the build that goes to the store. "Li
 
 | What Play asks | Address |
 | --- | --- |
-| Privacy policy | `https://<API domain>/privacy` |
-| Delete an account without the app | `https://<API domain>/delete-account` |
+| Privacy policy | `https://api.coffelabs.com.br/privacy` |
+| Delete an account without the app | `https://api.coffelabs.com.br/delete-account` |
 | Contact email | `codextutor.app@gmail.com` |
 
 ## Data safety form
