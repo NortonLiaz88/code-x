@@ -89,10 +89,11 @@ jobs:
             echo "GOOGLE_SERVICES_JSON_BASE64 has no Android app com.river.codex. Add that app to the Firebase project, download google-services.json again and set the secret again (docs/firebase.md)."
             exit 1
           fi
-      # versionCode grows with every run; Play rejects a repeated one.
+      # versionCode grows with every run; Play rejects a repeated one. Code 1
+      # was used by the internal test of July 2024, so the count starts at 101.
       - run: >
           ./gradlew bundleRelease --no-daemon
-          -PversionCode="$GITHUB_RUN_NUMBER"
+          -PversionCode="$((GITHUB_RUN_NUMBER + 100))"
           -PversionName="$VERSION_NAME"
         working-directory: android
         env:

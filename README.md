@@ -100,4 +100,4 @@ The **Play release** workflow builds the signed App Bundle (`.aab`) that goes to
 2. Open Actions > Play release > Run workflow, set `api_url` to the production API (it must be `https://`, release builds block plain HTTP) and `version_name` to the version users see (for example `1.0.0`).
 3. Download the `codex-play-release-<version>-<run>` artifact and upload `app-release.aab` in the Play Console, starting with the internal testing track.
 
-The version code is the workflow's run number, so it grows with every run as Play requires.
+The version code is the workflow's run number plus 100 (Play already has a version 1, from 2024), so it grows with every run as Play requires.
