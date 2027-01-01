@@ -86,6 +86,15 @@ def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 // never from this repository.
 def hasUploadKey = project.hasProperty('MYAPP_UPLOAD_STORE_FILE')
 
+// The API this build talks to: -PapiUrl=https://api.example.com. It goes
+// into the app itself, where Metro's cache can't bring back an old one.
+// Without it the app uses API_URL from its .env file (README, "Pointing the
+// app at an API").
+def apiUrl = (project.findProperty("apiUrl") ?: "").toString()
+if (apiUrl && !(apiUrl ==~ /https?:\/\/[A-Za-z0-9.:-]+/)) {
+    throw new GradleException("apiUrl must be http(s)://host[:port], with nothing after it: $apiUrl")
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -99,6 +108,7 @@ android {
         // CI passes -PversionCode (Play needs it to grow with every upload).
         versionCode((project.findProperty("versionCode") ?: "1").toString().toInteger())
         versionName((project.findProperty("versionName") ?: "1.0").toString())
+        buildConfigField("String", "API_URL", "\"$apiUrl\"")
     }
     signingConfigs {
         release {

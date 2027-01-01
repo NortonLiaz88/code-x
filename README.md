@@ -36,6 +36,8 @@ The app reads `API_URL` at build time through `react-native-dotenv`. For the loc
 
 Each profile falls back to `.env`. Values are inlined into the bundle, so restart Metro with `yarn start --reset-cache` after changing them. None of these files are committed.
 
+An Android build can also be given its address: `./gradlew assembleBeta -PapiUrl=https://api.example.com`. It is written into the app and wins over `API_URL` of every profile. The CI and Play release workflows build this way.
+
 ## Run
 
 ```bash
@@ -88,7 +90,7 @@ To hand out a build against the local stack:
 3. In GitHub, open Actions > CI > Run workflow and set `api_url` to `http://<LAN IP>:8000`. Or set the `API_URL` repository variable to make it the default.
 4. Download the `codex-android-beta` artifact from the run, unzip it and share `app-beta.apk`. Testers allow installs from unknown sources when Android asks.
 
-To build it yourself instead: put `API_URL` in `.env`, then `cd android && ./gradlew assembleBeta`. The APK lands in `android/app/build/outputs/apk/beta/`.
+To build it yourself instead: `cd android && ./gradlew assembleBeta -PapiUrl=http://<LAN IP>:8000`. The APK lands in `android/app/build/outputs/apk/beta/`.
 
 Signing: CI signs with the upload key when the `ANDROID_UPLOAD_KEYSTORE_BASE64` (the keystore file, base64), `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` and `ANDROID_UPLOAD_KEY_PASSWORD` secrets are set, and with the debug key otherwise. A debug-signed APK is fine to share by hand; the Play internal track needs the upload key. Locally, put the `MYAPP_UPLOAD_*` properties in `~/.gradle/gradle.properties`, never in this repository.
 

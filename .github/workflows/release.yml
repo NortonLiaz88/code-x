@@ -51,11 +51,6 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: yarn install --frozen-lockfile
-      # Production config only: no test login in release builds. Same file
-      # the beta build reads, so both bundles pick up API_URL the same way.
-      - run: echo "API_URL=$API_URL" > .env
-        env:
-          API_URL: ${{ inputs.api_url }}
       - name: Add the upload key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
@@ -89,14 +84,17 @@ jobs:
             echo "GOOGLE_SERVICES_JSON_BASE64 has no Android app com.river.codex. Add that app to the Firebase project, download google-services.json again and set the secret again (docs/firebase.md)."
             exit 1
           fi
+      # There is no .env here, so no test login gets into a release build.
       # versionCode grows with every run; Play rejects a repeated one. Code 1
       # was used by the internal test of July 2024, so the count starts at 101.
       - run: >
           ./gradlew bundleRelease --no-daemon
           -PversionCode="$((GITHUB_RUN_NUMBER + 100))"
           -PversionName="$VERSION_NAME"
+          -PapiUrl="$API_URL"
         working-directory: android
         env:
+          API_URL: ${{ inputs.api_url }}
           VERSION_NAME: ${{ inputs.version_name }}
       - uses: actions/upload-artifact@v4
         with:
