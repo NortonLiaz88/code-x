@@ -5,7 +5,7 @@ What Google Play asks for before CodeX can be published, what is ready, and the 
 ## The order
 
 1. **The account is verified** by Google. It was waiting on 2026-12-31.
-2. **The API is on its server**, with `https://`: the addresses below need it.
+2. **The API is on its server**, with `https://`: the addresses below need it. It runs at home, behind a Cloudflare Tunnel ([how](https://github.com/NortonLiaz88/code-x-node-api#deploy)).
 3. **Internal testing:** run Actions > Play release and upload the `.aab` ([README](https://github.com/NortonLiaz88/code-x#play-release-android)).
 4. **Closed testing.** A personal account created after 13 November 2023 needs at least 12 testers who stay in the test for 14 days in a row before it can ask to publish ([Google's rule](https://support.google.com/googleplay/android-developer/answer/14151465)). An organization's account doesn't. The people on the beta list of the site can be these testers.
 5. **Ask for production access**, and publish.
@@ -49,7 +49,7 @@ Testers here are people who use the app. They don't approve lessons: a teacher d
 >
 > O CodeX é de código aberto e nasceu de uma pesquisa apresentada no SBIE 2024.
 
-Before publishing, check each line against the build that goes to the store. "Lições" is true only when the build shows MVP 2 and the lessons are official.
+Before publishing, check each line against the build that goes to the store. "Lições" is true only when the lessons are official.
 
 **Pictures:** the icon (512 x 512), a banner (1024 x 500) and at least two screens of a phone. The pictures in [`docs/assets`](https://github.com/NortonLiaz88/code-x/tree/main/docs/assets) can be the screens once they come from the store's build.
 
@@ -85,7 +85,7 @@ Read from the code on 2026-12-31. Look at it again whenever the app starts to ke
 | Crash logs and diagnostics | Only with Firebase, and only if the student turns it on | No | To fix problems |
 | Location, contacts, photos, microphone, health, payments | No | | |
 
-**Is it shared?** No. What a student writes to the tutor goes to a language model on the project's own server. If a company runs the model one day, Google's form doesn't count a service provider as sharing, but the privacy policy must name the company first.
+**Is it shared?** No. What a student writes to the tutor goes to a language model on the project's own computer. Cloudflare carries the app's requests and Gmail sends the emails: they work for CodeX, and Google's form doesn't count that as sharing. The privacy policy names both. If a company runs the model one day, Google's form doesn't count a service provider as sharing, but the privacy policy must name the company first.
 
 ## The other forms
 

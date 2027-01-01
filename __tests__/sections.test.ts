@@ -15,11 +15,13 @@ describe('sections', () => {
     expect(isSectionEnabled('store', 4)).toBe(true);
   });
 
-  it('defaults to MVP 1 when APP_MVP is missing or invalid', () => {
-    expect(parseMvp(undefined)).toBe(1);
-    expect(parseMvp('')).toBe(1);
-    expect(parseMvp('abc')).toBe(1);
-    expect(parseMvp('0')).toBe(1);
+  // The store's build sets no APP_MVP.
+  it('defaults to MVP 2, with the lessons, when APP_MVP is missing or invalid', () => {
+    expect(parseMvp(undefined)).toBe(2);
+    expect(parseMvp('')).toBe(2);
+    expect(parseMvp('abc')).toBe(2);
+    expect(parseMvp('0')).toBe(2);
+    expect(parseMvp('1')).toBe(1);
     expect(parseMvp('3')).toBe(3);
   });
 });
