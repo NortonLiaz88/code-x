@@ -4,8 +4,8 @@ const I18N_UI = [
   'App.tsx',
   'src/components/**',
   'src/routes/**',
-  'src/screens/{Onboarding,SignUp,Login,ForgotPassword,ResetPassword,PrivacyPolicy,Chat,ChatHistory,Account,AccountForm}/**',
-  'src/modules/{Auth,Chat,SignUp,PasswordReset,Privacy}/**',
+  'src/screens/{Onboarding,SignUp,Login,SocialLogin,ForgotPassword,ResetPassword,PrivacyPolicy,Chat,ChatHistory,Account,AccountForm}/**',
+  'src/modules/{Auth,SocialLogin,Chat,SignUp,PasswordReset,Privacy}/**',
   'src/modules/Account/**',
   // MVP 2: the learning path and changing course.
   'src/screens/{Home,Courses}/**',

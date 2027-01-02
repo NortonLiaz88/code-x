@@ -62,6 +62,13 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="${linkScheme}" android:host="reset-password" />
         </intent-filter>
+        <!-- The way back from Google, GitHub or Facebook: codex://social-login?code=... -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="codex" android:host="social-login" />
+        </intent-filter>
       </activity>
     </application>
 </manifest>

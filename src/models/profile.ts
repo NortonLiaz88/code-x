@@ -1,4 +1,5 @@
 import {Language} from '../enums';
+import {SocialProvider} from '../modules/SocialLogin/providers';
 import {Destination, Interest} from './create-user';
 
 // DTO para Profile
@@ -48,6 +49,9 @@ export interface ProfileResponseDTO {
   diamonds: number;
   experience: number;
   profile: ProfileDTO;
+  /** False for an account that opens only with one of `socialLogins`. */
+  hasPassword?: boolean;
+  socialLogins?: SocialProvider[];
   /** Null until the student has any progress. */
   progress: Progress | null;
 }

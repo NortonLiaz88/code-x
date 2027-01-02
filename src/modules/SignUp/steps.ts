@@ -146,6 +146,11 @@ export const signUpSchema: yup.ObjectSchema<SignUpForm> = yup.object({
     .max(MOTIVATION_MAX, t('validation.maxChars', {max: MOTIVATION_MAX})),
 });
 
+/** Without a password, for who signs up with Google, GitHub or Facebook. */
+export const socialSignUpSchema = signUpSchema.shape({
+  password: yup.string().defined(),
+}) as yup.ObjectSchema<SignUpForm>;
+
 /** The step that asks for a field, or -1. */
 export const stepOfField = (field: string): number =>
   STEPS.findIndex(step => step.fields.includes(field as SignUpField));
@@ -164,7 +169,7 @@ export const firstStepWithError = (errors: FieldError[]): number => {
   return steps.length ? Math.min(...steps) : -1;
 };
 
-/** The body of POST /auth/register. */
+/** The body of POST /auth/register. An empty password is left out. */
 export const toRegisterBody = (
   form: SignUpForm,
   privacyPolicyVersion: string,
@@ -174,7 +179,7 @@ export const toRegisterBody = (
   return {
     username: form.username.trim(),
     email: form.email.trim(),
-    password: form.password,
+    ...(form.password ? {password: form.password} : {}),
     privacyPolicyVersion,
     ...(phoneNumber ? {phoneNumber} : {}),
     profile: {
