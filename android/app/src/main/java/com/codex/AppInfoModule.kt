@@ -5,8 +5,9 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 
 /**
  * Tells the JavaScript side which version of the app this is ("1.0",
- * "1.0-beta"), for "Relatar um problema". Read from the installed package,
- * so it is the version Google Play shows. Nothing else is exposed.
+ * "1.0-beta"), for "Relatar um problema", and which API it was built for
+ * (empty when the build didn't say). The version is read from the installed
+ * package, so it is the one Google Play shows. Nothing else is exposed.
  */
 class AppInfoModule(private val context: ReactApplicationContext) :
     ReactContextBaseJavaModule(context) {
@@ -20,6 +21,6 @@ class AppInfoModule(private val context: ReactApplicationContext) :
         } catch (e: Exception) {
           null
         }
-    return mapOf("versionName" to (versionName ?: ""))
+    return mapOf("versionName" to (versionName ?: ""), "apiUrl" to BuildConfig.API_URL)
   }
 }
