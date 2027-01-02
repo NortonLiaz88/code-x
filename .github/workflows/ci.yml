@@ -45,6 +45,7 @@ jobs:
           python-version: '3.12'
       - run: pip install -r tools/bug-frames/requirements.txt
       - run: python -m unittest discover tools/bug-frames
+      - run: python -m unittest discover tools/phone-check
 
   android:
     runs-on: ubuntu-latest
