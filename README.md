@@ -36,7 +36,26 @@ The app reads `API_URL` at build time through `react-native-dotenv`. For the loc
 
 Each profile falls back to `.env`. Values are inlined into the bundle, so restart Metro with `yarn start --reset-cache` after changing them. None of these files are committed.
 
-An Android build can also be given its address: `./gradlew assembleBeta -PapiUrl=https://api.example.com`. It is written into the app and wins over `API_URL` of every profile. The CI and Play release workflows build this way.
+On Android this is for the staging build; beta and prod have the address fixed.
+
+### The three builds (Android)
+
+| | staging | beta | prod |
+| --- | --- | --- | --- |
+| For | development and tests | testers, by APK | students, through Google Play |
+| Application id | `com.river.codex.staging` | `com.river.codex.beta` | `com.river.codex` |
+| Name on the phone | CodeXLogi Staging | CodeXLogi Testes | CodeXLogi |
+| API | any: `API_URL`, or `-PapiUrl` | production | production |
+| Plain HTTP, test login | yes | no | no |
+| Signed with | the debug key | the upload key | the upload key |
+| Reset link | `codex-staging://` | `codex://` | `codex://` |
+| Notification topic | `news-staging` | `news` | `news` |
+
+They install side by side. **Beta and prod are used with real accounts and real data.** Google Play's test tracks use prod: Play knows an app by its id.
+
+`yarn android` runs staging. Only staging has a debug build. `-PapiUrl=http://192.168.0.10:8000` writes the address into a staging build and wins over `.env`. The production address is in `android/app/build.gradle`; a beta or prod build stops if it is given another one, or if a test login is in the `.env` files it reads.
+
+The reset email opens `codex://` unless the API is told otherwise: to test the link in staging, set `RESET_PASSWORD_URL=codex-staging://reset-password` in the `.env` of your local code-x-node-api.
 
 ## Run
 
@@ -79,27 +98,31 @@ In the app, "Relatar um problema" sends a report to whoever runs CodeX (`POST /p
 
 Ask testers for a screen recording of the bug, then run [tools/bug-frames](tools/bug-frames/README.md) on it to get the key frames and a timeline that flags blank, stuck and frozen screens.
 
-## Testers build (Android)
+## Staging build for a phone (Android)
 
-The `beta` build type is what testers install. Unlike a debug build it bundles the JS, so it runs without Metro. It allows plain HTTP so it can reach the local stack, installs next to a dev build as "CodeX Testes" (`com.river.codex.beta`), and points at whatever `API_URL` it was built with.
-
-To hand out a build against the local stack:
+`stagingRelease` bundles the JS, so it runs without Metro. CI builds it for every pull request. To try the app on a phone against the local stack:
 
 1. In [code-x-node-api](https://github.com/NortonLiaz88/code-x-node-api), set `API_BIND=0.0.0.0` in `.env` (otherwise the API only answers on your computer) and start the backend with `docker compose up`. Keep the computer and the phones on the same Wi-Fi.
 2. Find your computer's LAN IP (for example `192.168.0.10`) and check `http://<LAN IP>:8000` opens in the phone's browser.
 3. In GitHub, open Actions > CI > Run workflow and set `api_url` to `http://<LAN IP>:8000`. Or set the `API_URL` repository variable to make it the default.
-4. Download the `codex-android-beta` artifact from the run, unzip it and share `app-beta.apk`. Testers allow installs from unknown sources when Android asks.
+4. Download the `codex-android-staging` artifact from the run, unzip it and install `app-staging-release.apk`.
 
-To build it yourself instead: `cd android && ./gradlew assembleBeta -PapiUrl=http://<LAN IP>:8000`. The APK lands in `android/app/build/outputs/apk/beta/`.
+To build it yourself instead: `cd android && ./gradlew assembleStagingRelease -PapiUrl=http://<LAN IP>:8000`. The APK lands in `android/app/build/outputs/apk/staging/release/`.
 
-Signing: CI signs with the upload key when the `ANDROID_UPLOAD_KEYSTORE_BASE64` (the keystore file, base64), `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` and `ANDROID_UPLOAD_KEY_PASSWORD` secrets are set, and with the debug key otherwise. A debug-signed APK is fine to share by hand; the Play internal track needs the upload key. Locally, put the `MYAPP_UPLOAD_*` properties in `~/.gradle/gradle.properties`, never in this repository.
+## Beta build (Android)
+
+The **Beta build** workflow makes the APK for testers, against the production API. It only runs by hand:
+
+1. Set the four `ANDROID_UPLOAD_*` secrets: `ANDROID_UPLOAD_KEYSTORE_BASE64` (the keystore file, base64), `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS` and `ANDROID_UPLOAD_KEY_PASSWORD`. To build locally, put the `MYAPP_UPLOAD_*` properties in `~/.gradle/gradle.properties`, never in this repository.
+2. Open Actions > Beta build > Run workflow and set `version_name`.
+3. Download the `codex-beta-<version>-<run>` artifact, unzip it and share `app-beta-release.apk`. Testers allow installs from unknown sources when Android asks.
 
 ## Play release (Android)
 
 The **Play release** workflow builds the signed App Bundle (`.aab`) that goes to Google Play. It only runs by hand:
 
 1. Set the four `ANDROID_UPLOAD_*` secrets above. The workflow stops if they are missing, because Play only accepts bundles signed with the upload key. Keep a backup of the keystore and its passwords outside GitHub: losing them means asking Google to reset the upload key. To make a new key and set the four secrets, run `tools/release/new_upload_key.sh`, then send the certificate it writes to Google (Play Console > App signing > Request upload key reset).
-2. Open Actions > Play release > Run workflow, set `api_url` to the production API, `https://api-codex.coffelabs.com.br` (it must be `https://`, release builds block plain HTTP) and `version_name` to the version users see (for example `1.0.0`).
-3. Download the `codex-play-release-<version>-<run>` artifact and upload `app-release.aab` in the Play Console, starting with the internal testing track.
+2. Open Actions > Play release > Run workflow and set `version_name` to the version users see (for example `1.0.0`).
+3. Download the `codex-play-release-<version>-<run>` artifact and upload `app-prod-release.aab` in the Play Console, starting with the internal testing track.
 
 The version code is the workflow's run number plus 100 (Play already has a version 1, from 2024), so it grows with every run as Play requires.

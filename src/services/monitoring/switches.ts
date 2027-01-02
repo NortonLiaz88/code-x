@@ -20,6 +20,7 @@ import {
   subscribeToTopic,
 } from '@react-native-firebase/messaging';
 
+import {ENVIRONMENT} from '../../config/environment';
 import {hasFirebase} from './firebase';
 import {crashlytics} from './report';
 import {clearSettings} from './settings';
@@ -50,8 +51,11 @@ const STORAGE_KEYS: Record<MonitoringSwitch, string> = {
   notifications: 'codex.monitoring.notifications',
 };
 
-/** The one topic every phone with the switch on listens to. */
-export const NEWS_TOPIC = 'news';
+/**
+ * The one topic every phone with the switch on listens to. Staging has its
+ * own, so a test never reaches a student.
+ */
+export const NEWS_TOPIC = ENVIRONMENT === 'staging' ? 'news-staging' : 'news';
 
 const POST_NOTIFICATIONS = 'android.permission.POST_NOTIFICATIONS';
 

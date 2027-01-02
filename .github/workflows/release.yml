@@ -1,14 +1,12 @@
 name: Play release
 
 # Builds the signed Android App Bundle (.aab) for Google Play. Run it by hand:
-# Actions > Play release > Run workflow, with the production API URL.
+# Actions > Play release > Run workflow. The API's address is in
+# android/app/build.gradle.
 # Needs the ANDROID_UPLOAD_* secrets (see README, "Play release").
 on:
   workflow_dispatch:
     inputs:
-      api_url:
-        description: Production API URL, https://api-codex.coffelabs.com.br
-        required: true
       version_name:
         description: Version shown in Play, e.g. 1.0.0
         required: true
@@ -27,15 +25,10 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup \
             /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium /opt/hostedtoolcache/CodeQL
           sudo docker image prune --all --force > /dev/null
-      - name: Check inputs and secrets
+      - name: Check the secrets
         env:
-          API_URL: ${{ inputs.api_url }}
           KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
         run: |
-          case "$API_URL" in
-            https://*) ;;
-            *) echo "api_url must start with https:// (release builds block plain HTTP)"; exit 1 ;;
-          esac
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "Set the ANDROID_UPLOAD_* secrets first: Play only accepts bundles signed with the upload key."
             exit 1
@@ -84,22 +77,22 @@ jobs:
             echo "GOOGLE_SERVICES_JSON_BASE64 has no Android app com.river.codex. Add that app to the Firebase project, download google-services.json again and set the secret again (docs/firebase.md)."
             exit 1
           fi
-      # There is no .env here, so no test login gets into a release build.
       # versionCode grows with every run; Play rejects a repeated one. Code 1
       # was used by the internal test of July 2024, so the count starts at 101.
+      # The APK is only for the check below: it has what the bundle has.
       - run: >
-          ./gradlew bundleRelease --no-daemon
+          ./gradlew bundleProdRelease assembleProdRelease --no-daemon
           -PversionCode="$((GITHUB_RUN_NUMBER + 100))"
           -PversionName="$VERSION_NAME"
-          -PapiUrl="$API_URL"
         working-directory: android
         env:
-          API_URL: ${{ inputs.api_url }}
           VERSION_NAME: ${{ inputs.version_name }}
+      - name: Check the app
+        run: tools/release/check_apk.sh prod android/app/build/outputs/apk/prod/release/app-prod-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: codex-play-release-${{ inputs.version_name }}-${{ github.run_number }}
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: android/app/build/outputs/bundle/prodRelease/app-prod-release.aab
       # Crashlytics shows a JavaScript crash as positions in the Hermes
       # bundle; this map turns them back into files and lines
       # (docs/firebase.md). Download it and keep it with the release:
@@ -107,4 +100,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: codex-play-release-${{ inputs.version_name }}-${{ github.run_number }}-sourcemap
-          path: android/app/build/generated/sourcemaps/react/release/index.android.bundle.map
+          path: android/app/build/generated/sourcemaps/react/prodRelease/index.android.bundle.map

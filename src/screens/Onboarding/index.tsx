@@ -53,7 +53,7 @@ export default function Onboarding() {
           type={'SECONDARY'}
           onPress={() => navigate('Login')}
         />
-        {/* Only builds with a test account (dev and beta) show this, as a
+        {/* Only builds with a test account (staging) show this, as a
             small link so it never looks like a real choice. */}
         {TEST_LOGIN_AVAILABLE && (
           <TestLogin

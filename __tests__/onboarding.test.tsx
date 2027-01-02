@@ -77,7 +77,7 @@ describe('Onboarding', () => {
     expect(texts(tree)).toContain('Olá! Eu sou o Logi.');
   });
 
-  it('shows the test sign-in, marked BETA, in dev and beta builds', () => {
+  it('shows the test sign-in, marked BETA, in staging builds', () => {
     mockTestLogin = true;
     const tree = render(<Onboarding />);
     expect(texts(tree)).toEqual(

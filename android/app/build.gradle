@@ -30,8 +30,7 @@ react {
     /* Variants */
     //   The list of variants to that are debuggable. For those we're going to
     //   skip the bundling of the JS bundle and the assets. By default is just 'debug'.
-    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
-    // debuggableVariants = ["liteDebug", "prodDebug"]
+    debuggableVariants = ["stagingDebug"]
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -86,10 +85,12 @@ def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 // never from this repository.
 def hasUploadKey = project.hasProperty('MYAPP_UPLOAD_STORE_FILE')
 
-// The API this build talks to: -PapiUrl=https://api.example.com. It goes
-// into the app itself, where Metro's cache can't bring back an old one.
-// Without it the app uses API_URL from its .env file (README, "Pointing the
-// app at an API").
+// The API that beta and prod talk to. Nothing at build time changes it.
+def productionApiUrl = "https://api-codex.coffelabs.com.br"
+
+// The API a staging build talks to: -PapiUrl=http://192.168.0.10:8000. Without
+// it, staging uses API_URL from its .env file (README, "Pointing the app at
+// an API").
 def apiUrl = (project.findProperty("apiUrl") ?: "").toString()
 if (apiUrl && !(apiUrl ==~ /https?:\/\/[A-Za-z0-9.:-]+/)) {
     throw new GradleException("apiUrl must be http(s)://host[:port], with nothing after it: $apiUrl")
@@ -108,7 +109,6 @@ android {
         // CI passes -PversionCode (Play needs it to grow with every upload).
         versionCode((project.findProperty("versionCode") ?: "1").toString().toInteger())
         versionName((project.findProperty("versionName") ?: "1.0").toString())
-        buildConfigField("String", "API_URL", "\"$apiUrl\"")
     }
     signingConfigs {
         release {
@@ -132,25 +132,76 @@ android {
         }
         release {
             debuggable false
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.release
+            // Each flavor below says which key signs it.
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
-        // Standalone build for testers: JS bundled like release (no Metro),
-        // plain HTTP allowed so it can reach the local stack, and installed
-        // next to a dev build. Signed with the upload key when one is
-        // configured, otherwise with the debug key.
-        // ("beta" because Android build type names can't start with "test".)
+    }
+    // Three apps that install side by side (README, "The three builds"). Which
+    // one is running reaches the JavaScript as AppInfo.environment.
+    // (Flavor names can't start with "test".)
+    flavorDimensions "environment"
+    productFlavors {
+        // Development and tests. Any API, plain HTTP too
+        // (src/staging/AndroidManifest.xml), and throwaway data.
+        staging {
+            dimension "environment"
+            applicationIdSuffix ".staging"
+            versionNameSuffix "-staging"
+            buildConfigField("String", "API_URL", "\"$apiUrl\"")
+            manifestPlaceholders["linkScheme"] = "codex-staging"
+            signingConfig signingConfigs.debug
+        }
+        // Testers we send an APK to. Production's API: what they do is real.
         beta {
-            initWith release
-            matchingFallbacks = ['release']
+            dimension "environment"
             applicationIdSuffix ".beta"
-            // Testers reach the local stack over plain HTTP on the LAN.
-            manifestPlaceholders["usesCleartextTraffic"] = "true"
             versionNameSuffix "-beta"
+            buildConfigField("String", "API_URL", "\"$productionApiUrl\"")
+            manifestPlaceholders["linkScheme"] = "codex"
             signingConfig hasUploadKey ? signingConfigs.release : signingConfigs.debug
+        }
+        // Google Play, its test tracks included.
+        prod {
+            dimension "environment"
+            buildConfigField("String", "API_URL", "\"$productionApiUrl\"")
+            manifestPlaceholders["linkScheme"] = "codex"
+            signingConfig signingConfigs.release
+        }
+    }
+}
+
+// Development happens on staging only, never on real data.
+androidComponents {
+    beforeVariants(selector().withBuildType("debug")) { variant ->
+        variant.enable = variant.flavorName == "staging"
+    }
+}
+
+// The .env files a release bundle reads (babel.config.js).
+def envProfile = System.getenv("APP_ENV") ?: "production"
+def envFiles = files([".env", ".env.local", ".env.$envProfile", ".env.${envProfile}.local"].collect { rootProject.file("../$it") })
+
+// Gradle doesn't know the JavaScript bundle depends on them: without this, a
+// build made after changing one keeps the old values and says nothing.
+tasks.configureEach { task ->
+    if (task.name ==~ /createBundle.*JsAndAssets/) {
+        task.inputs.files(envFiles).withPropertyName("envFiles")
+        task.inputs.property("envProfile", envProfile)
+    }
+}
+
+// What must never reach a student stops the build of beta and prod.
+gradle.taskGraph.whenReady { graph ->
+    // Asks for the bundle tasks: a staging build runs preProdReleaseBuild too.
+    def bundles = ["createBundleBetaReleaseJsAndAssets", "createBundleProdReleaseJsAndAssets"]
+    if (!bundles.any { graph.hasTask("${project.path}:$it".toString()) }) return
+    if (apiUrl) {
+        throw new GradleException("apiUrl is for staging builds only: beta and prod always use $productionApiUrl")
+    }
+    envFiles.filter { it.exists() }.each { file ->
+        if (file.readLines().any { it ==~ /\s*(export\s+)?TEST_LOGIN_\w+\s*=.*/ }) {
+            throw new GradleException("${file.name} has a test login, which must not be in a beta or prod build: move it to .env.development or .env.staging")
         }
     }
 }
