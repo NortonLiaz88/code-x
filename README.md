@@ -48,12 +48,14 @@ On Android this is for the staging build; beta and prod have the address fixed.
 | API | any: `API_URL`, or `-PapiUrl` | production | production |
 | Plain HTTP, test login | yes | no | no |
 | Signed with | the debug key | the upload key | the upload key |
-| Reset link | `codex-staging://` | `codex://` | `codex://` |
+| Links from the reset email and the social sign-in | `codex-staging://` | `codex://` | `codex://` |
 | Notification topic | `news-staging` | `news` | `news` |
 
 They install side by side. **Beta and prod are used with real accounts and real data.** Google Play's test tracks use prod: Play knows an app by its id.
 
 `yarn android` runs staging. Only staging has a debug build. `-PapiUrl=http://192.168.0.10:8000` writes the address into a staging build and wins over `.env`. The production address is in `android/app/build.gradle`; a beta or prod build stops if it is given another one, or if a test login is in the `.env` files it reads.
+
+The page that ends a Google, GitHub or Facebook sign-in opens `codex://`, so that sign-in comes back to beta and prod, not yet to staging.
 
 The reset email opens `codex://` unless the API is told otherwise: to test the link in staging, set `RESET_PASSWORD_URL=codex-staging://reset-password` in the `.env` of your local code-x-node-api.
 

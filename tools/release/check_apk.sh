@@ -27,15 +27,17 @@ failed=0
 check() {
   if "${@:2}"; then echo "ok: $1"; else echo "WRONG: $1"; failed=1; fi
 }
-has() { grep -Fq -- "$2" <<< "$1"; }
 is_id() { [[ $("$aapt2" dump packagename "$apk") == "$id" ]]; }
 http_is() { grep -Eq "usesCleartextTraffic\(0x[0-9a-f]+\)=$http\$" <<< "$manifest"; }
 in_code() { grep -aFq -- "$1" "$code"; }
+only_scheme() {
+  [[ $(grep -oE 'scheme\(0x01010027\)="codex[^"]*"' <<< "$manifest" | sort -u) == "scheme(0x01010027)=\"$scheme\"" ]]
+}
 no_ads() { ! grep -Eq 'AD_ID|ADSERVICES' <<< "$permissions"; }
 
 check "application id $id" is_id
 check "API $api" in_code "$api"
 check "plain HTTP allowed: $http" http_is
-check "links open with $scheme://" has "$manifest" "scheme(0x01010027)=\"$scheme\""
+check "links open with $scheme:// only" only_scheme
 check "no advertising permission" no_ads
 exit "$failed"

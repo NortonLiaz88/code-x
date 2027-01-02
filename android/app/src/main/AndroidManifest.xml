@@ -67,7 +67,7 @@
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.DEFAULT" />
             <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="codex" android:host="social-login" />
+            <data android:scheme="${linkScheme}" android:host="social-login" />
         </intent-filter>
       </activity>
     </application>
