@@ -118,6 +118,15 @@ export const finishSocialLogin = async (
     }
     return result;
   } catch (err) {
+    // A link that arrived cut. What the API says of it is for a developer.
+    if (err instanceof AxiosError && err.response?.status === 400) {
+      throw new BaseFormError(
+        t('login.failedTitle'),
+        t('socialLogin.failed'),
+        400,
+        [],
+      );
+    }
     throw readable(err);
   }
 };
