@@ -19,6 +19,7 @@ import {FieldErrors, Control, useForm} from 'react-hook-form';
 import {yupResolver} from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
+import {HAS_REAL_DATA} from '../../../config/environment';
 import {api} from '../../../services/api';
 import {authService} from '../service/auth-service';
 import {refreshSession, SessionExpired} from '../service/refresh-service';
@@ -37,10 +38,11 @@ import {t} from '../../../i18n';
 import {forgetSwitches} from '../../../services/monitoring';
 import {draftsBelongTo, forgetDrafts} from '../../ProblemReport/utils/draft';
 
-// A test account for dev and test builds, so testers can open the app
-// without typing a login. Set both in .env.development or .env.staging only;
-// a build without them has no test login.
-export const TEST_LOGIN_AVAILABLE = !!TEST_LOGIN_EMAIL && !!TEST_LOGIN_PASSWORD;
+// A test account for staging, to open the app without typing a login. Set
+// both in .env.development or .env.staging only; a build without them has no
+// test login, and neither have beta and prod.
+export const TEST_LOGIN_AVAILABLE =
+  !HAS_REAL_DATA && !!TEST_LOGIN_EMAIL && !!TEST_LOGIN_PASSWORD;
 
 interface AuthProviderProps {
   children: ReactNode;

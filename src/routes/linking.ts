@@ -6,7 +6,8 @@ import {LinkingOptions} from '@react-navigation/native';
 // codex://social-login?code=... comes from the browser, after Google, GitHub
 // or Facebook.
 export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
-  prefixes: ['codex://'],
+  // Android only hands each build its own: the second is staging's.
+  prefixes: ['codex://', 'codex-staging://'],
   config: {
     // Under a screen that a link opened with the app closed, so its back
     // arrow leads somewhere.

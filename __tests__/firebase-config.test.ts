@@ -113,7 +113,8 @@ describe('Firebase defaults', () => {
   });
 
   it.each([
-    ['ci.yml', 'com\\.river\\.codex\\.beta'],
+    ['ci.yml', 'com\\.river\\.codex\\.staging'],
+    ['beta.yml', 'com\\.river\\.codex\\.beta'],
     ['release.yml', 'com\\.river\\.codex'],
   ])('%s stops when the Firebase file lacks its app', (workflow, app) => {
     const steps = read(`.github/workflows/${workflow}`);

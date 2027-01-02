@@ -4,15 +4,16 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Run by hand (Actions > CI > Run workflow) to build a testers APK that
-  # points at a given API, such as the local stack on your LAN.
+  # Run by hand (Actions > CI > Run workflow) to build a staging APK that
+  # points at a given API, such as the local stack on your LAN. Testers get the
+  # Beta build instead.
   workflow_dispatch:
     inputs:
       api_url:
         description: API URL baked into the build, e.g. http://192.168.0.10:8000
         required: false
 
-# The API URL baked into CI builds: the run's api_url input, else the API_URL
+# The API URL baked into the staging build: the run's api_url input, else the API_URL
 # repository variable, else the local API as seen from the Android emulator.
 env:
   API_URL: ${{ inputs.api_url || vars.API_URL || 'http://10.0.2.2:8000' }}
@@ -67,7 +68,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: yarn install --frozen-lockfile
-      # Optional test login for the beta build: set the
+      # Optional test login for the staging build: set the
       # TEST_LOGIN_EMAIL variable and TEST_LOGIN_PASSWORD secret to enable it.
       - name: Add the test login
         if: ${{ vars.TEST_LOGIN_EMAIL != '' }}
@@ -77,27 +78,6 @@ jobs:
         run: |
           echo "TEST_LOGIN_EMAIL=$TEST_LOGIN_EMAIL" >> .env
           echo "TEST_LOGIN_PASSWORD=$TEST_LOGIN_PASSWORD" >> .env
-      # Signs with the upload key when the ANDROID_UPLOAD_* secrets are set,
-      # otherwise with the debug key (fine for a shared APK, not for Play).
-      - name: Add the upload key
-        env:
-          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "No upload key secrets; the APK is signed with the debug key."
-            exit 0
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload.keystore
-          # Gradle reads ORG_GRADLE_PROJECT_* variables as project properties.
-          {
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_FILE=upload.keystore"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_STORE_PASSWORD=$STORE_PASSWORD"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
-            echo "ORG_GRADLE_PROJECT_MYAPP_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
-          } >> "$GITHUB_ENV"
       # Firebase is in the build only when the GOOGLE_SERVICES_JSON_BASE64
       # secret is set (docs/firebase.md). GitHub gives no secrets to a pull
       # request from a fork, so there the step skips and the app builds
@@ -113,32 +93,25 @@ jobs:
           echo "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > android/app/google-services.json
           # The file must hold the app this workflow builds, or the build
           # fails much later with a message that doesn't say why.
-          if ! grep -Eq '"package_name" *: *"com\.river\.codex\.beta"' android/app/google-services.json; then
-            echo "GOOGLE_SERVICES_JSON_BASE64 has no Android app com.river.codex.beta. Add that app to the Firebase project, download google-services.json again and set the secret again (docs/firebase.md)."
+          if ! grep -Eq '"package_name" *: *"com\.river\.codex\.staging"' android/app/google-services.json; then
+            echo "GOOGLE_SERVICES_JSON_BASE64 has no Android app com.river.codex.staging. Add that app to the Firebase project, download google-services.json again and set the secret again (docs/firebase.md)."
             exit 1
           fi
-      # The beta (testers) build bundles the JS, so it runs without Metro.
+      # The release build of staging bundles the JS, so it runs without Metro.
+      # Signed with the debug key, which is in the repository.
       # Phone ABIs only: x86 builds are for emulators and double the native work.
-      - run: ./gradlew assembleBeta --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -PapiUrl="$API_URL"
+      - run: ./gradlew assembleStagingRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -PapiUrl="$API_URL"
         working-directory: android
-      # With or without Firebase, the app never asks for the advertising id.
-      - name: Check the APK's permissions
-        run: |
-          aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)"
-          permissions="$("$aapt2" dump permissions android/app/build/outputs/apk/beta/app-beta.apk)"
-          echo "$permissions"
-          if echo "$permissions" | grep -E "AD_ID|ADSERVICES"; then
-            echo "The APK asks for an advertising permission: see AndroidManifest.xml."
-            exit 1
-          fi
+      - name: Check the APK
+        run: tools/release/check_apk.sh staging android/app/build/outputs/apk/staging/release/app-staging-release.apk "$API_URL"
       # Kept 3 days: each APK is ~32 MB and the account's artifact storage is small.
       # A failed upload (storage quota) doesn't fail the check: the build above
       # is what it tests.
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: codex-android-beta
-          path: android/app/build/outputs/apk/beta/app-beta.apk
+          name: codex-android-staging
+          path: android/app/build/outputs/apk/staging/release/app-staging-release.apk
           retention-days: 3
 
       # Crashlytics shows a JavaScript crash as positions in the Hermes
@@ -147,6 +120,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
-          name: codex-android-beta-sourcemap
-          path: android/app/build/generated/sourcemaps/react/beta/index.android.bundle.map
+          name: codex-android-staging-sourcemap
+          path: android/app/build/generated/sourcemaps/react/stagingRelease/index.android.bundle.map
           retention-days: 3

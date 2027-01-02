@@ -183,18 +183,20 @@ these steps were not checked against the console when they were written.
 
 ### 2. Add the two Android apps
 
-The app has two application ids, and both must be in the same file:
+The app has three application ids, and all must be in the same file:
 
 | Build | Application id |
 | --- | --- |
-| Play release, and debug | `com.river.codex` |
+| Play release | `com.river.codex` |
 | Beta, for testers | `com.river.codex.beta` |
+| Staging, and development | `com.river.codex.staging` |
 
 1. Project settings > Your apps > Add app > Android, with `com.river.codex`.
    No SHA-1 is needed.
-2. Add app again, with `com.river.codex.beta`.
-3. Download `google-services.json` **after** adding both. It must list the two
-   package names.
+2. Add app again, with `com.river.codex.beta`, and again with
+   `com.river.codex.staging`.
+3. Download `google-services.json` **after** adding the three. It must list the
+   three package names.
 
 ### 3. Put the file where builds find it
 
@@ -207,7 +209,7 @@ The app has two application ids, and both must be in the same file:
   base64 -w0 android/app/google-services.json
   ```
 
-  `ci.yml` and `release.yml` write the file from it. Without the secret, and
+  `ci.yml`, `beta.yml` and `release.yml` write the file from it. Without the secret, and
   in a pull request from a fork, they build without Firebase.
 
 The file holds no password: the same values are inside every APK. It stays
@@ -228,12 +230,12 @@ to the project by accident.
 
 ### 5. Check that a test crash arrives
 
-1. Install the beta build made by CI with the secret set.
+1. Install the staging build made by CI with the secret set.
 2. Conta > Configurações > turn on "Enviar avisos de falha".
 3. Make the app fail. There is no hidden crash button in the app; the simplest
    way is a build from a branch that throws an error when a button is tapped.
 4. Open the app again: Crashlytics sends a crash at the next start.
-5. Firebase console > Crashlytics, app `com.river.codex.beta`. It can take a
+5. Firebase console > Crashlytics, app `com.river.codex.staging`. It can take a
    few minutes the first time.
 
 A JavaScript crash shows positions in the Hermes bundle, such as
@@ -253,8 +255,9 @@ GitHub deletes artifacts after 90 days.
 2. Firebase console > Messaging > New campaign > Notifications.
 3. Title and text, in Portuguese. No image.
 4. Target > Topic > `news`. Every phone with "Receber avisos do CodeX" on
-   listens to it. To try it on testers only, choose "User segment" and the app
-   `com.river.codex.beta` instead.
+   listens to it, beta and Play alike. To try it first, use the topic
+   `news-staging`: only the staging build listens to it. For testers only,
+   choose "User segment" and the app `com.river.codex.beta`.
 5. Scheduling: a weekday between 9:00 and 18:00, São Paulo time.
 6. Additional options: leave the channel empty (the app uses its quiet one),
    sound off.
