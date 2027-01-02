@@ -14,6 +14,14 @@ export const Fields = styled.View`
   padding: 0 20px;
 `;
 
+export const AccountNote = styled.Text`
+  font-family: ${theme.fonts.regular};
+  font-size: 16px;
+  line-height: 24px;
+  color: ${theme.colors.text};
+  margin: 16px 0;
+`;
+
 export const Options = styled.View`
   padding: 0 20px;
   row-gap: 10px;

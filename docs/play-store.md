@@ -78,6 +78,7 @@ Read from the code on 2026-12-31. Look at it again whenever the app starts to ke
 | Email address | Yes | Yes | The account |
 | Phone number | Yes | No | The account |
 | User ID (the username) | Yes | Yes | The account |
+| User ID (the number Google, GitHub or Facebook gives the person) | Only when the student enters with one of them | No | To know the account the next time |
 | Other content: questions to the tutor, and why the student wants to learn | Yes | Yes for the questions | How the app works |
 | App interactions: answers to lessons, progress, study days | Yes | Yes | How the app works, and better lessons |
 | Other content: a problem report ("Relatar um problema"): what happened, from a list, and a text if the student writes one | Only when the student sends one | No | To fix problems |
@@ -91,7 +92,7 @@ Read from the code on 2026-12-31. Look at it again whenever the app starts to ke
 
 - **AI-generated content:** the tutor writes with AI, and every answer has a report button, which Google asks for. An admin reads the reports with `GET /admin/tutor-reports`.
 - **Content rating:** an educational app where a person talks only to an AI. There is no chat between people and nothing to buy with money.
-- **Access for the reviewers:** Google needs a test account to go past the sign-in. Make a plain student account on the production server just for them.
+- **Access for the reviewers:** Google needs a test account to go past the sign-in. Make a plain student account on the production server just for them, with a password: the reviewers can't use someone's Google, GitHub or Facebook.
 
 ## Decided on 2026-12-31
 

@@ -53,6 +53,8 @@ interface AuthContextData {
   loginAsTestUser: () => void;
   /** Signs in without the login form, e.g. right after sign-up. */
   signInWith: (credentials: ILogin) => Promise<boolean>;
+  /** Signs in with tokens the API already gave, e.g. after Google. */
+  signInWithSession: (session: StoredSession) => Promise<void>;
   setToken: (value: string) => void;
   setUser: (user: any | null) => void;
   logout: () => Promise<void>;
@@ -192,6 +194,14 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
     });
   }, []);
 
+  const signInWithSession = useCallback(
+    async ({token: access, refreshToken: refresh}: StoredSession) => {
+      decodeToken(access);
+      await startSession({token: access, refreshToken: refresh});
+    },
+    [decodeToken, startSession],
+  );
+
   // The student's own choice, or the account was deleted: what they were
   // writing in "Relatar um problema" goes too. A session the API ended
   // keeps it: the same student signs in again and finds it.
@@ -267,6 +277,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({children}) => {
         onPressLogin,
         loginAsTestUser,
         signInWith,
+        signInWithSession,
         //Form
         control,
         errors,

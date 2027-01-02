@@ -4,6 +4,7 @@ import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {PageWrapper} from '../../../../components/Common/styles';
 import {useAccount} from '../../hooks/account';
 import {AccountForm, PasswordForm} from '../../components/Form';
+import {NoPassword} from '../../components/NoPassword';
 import {t} from '../../../../i18n';
 import {AppHeader} from '../../../../components/AppHeader';
 import {KeyboardRoom} from '../../../../components/KeyboardRoom';
@@ -40,7 +41,7 @@ export const EditAccountHomePage: React.FC = () => {
 };
 
 export const AccountPasswordPage: React.FC = () => {
-  const {fetchProfile} = useAccount();
+  const {fetchProfile, profile} = useAccount();
   const {goBack} = useNavigation();
 
   React.useEffect(() => {
@@ -51,7 +52,15 @@ export const AccountPasswordPage: React.FC = () => {
     <PageWrapper>
       <KeyboardRoom>
         <AppHeader title={t('account.changePassword')} onBack={goBack} />
-        <PasswordForm />
+        {/* An older API doesn't say, and every account there has one. */}
+        {profile?.hasPassword === false ? (
+          <NoPassword
+            email={profile.email}
+            socialLogins={profile.socialLogins ?? []}
+          />
+        ) : (
+          <PasswordForm />
+        )}
       </KeyboardRoom>
     </PageWrapper>
   );

@@ -158,6 +158,8 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    // Custom Tabs, for the sign-in pages of Google, GitHub and Facebook.
+    implementation("androidx.browser:browser:1.8.0")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

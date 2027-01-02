@@ -8,6 +8,8 @@ import SignUp from '../screens/SignUp';
 import Login from '../screens/Login';
 import ForgotPassword from '../screens/ForgotPassword';
 import ResetPassword from '../screens/ResetPassword';
+import SocialLogin from '../screens/SocialLogin';
+import {SocialSignUp} from '../modules/SocialLogin/providers';
 import PrivacyPolicy from '../screens/PrivacyPolicy';
 // import {SignIn} from '../screens/SignIn';
 // import {SignUp} from '../screens/SignUp';
@@ -17,12 +19,15 @@ import PrivacyPolicy from '../screens/PrivacyPolicy';
 
 export type StackParamList = {
   Onboarding: undefined;
-  SignUp: undefined;
+  // From Google, GitHub or Facebook, for who has no account yet.
+  SignUp: {social?: SocialSignUp} | undefined;
   Login: {username: string; password: string} | undefined;
   ForgotPassword: undefined;
   PrivacyPolicy: undefined;
   // From the reset email link; without a token the screen says the link is bad.
   ResetPassword: {token?: string} | undefined;
+  // From the browser, after Google, GitHub or Facebook.
+  SocialLogin: {code?: string; error?: string} | undefined;
   Home: undefined;
   Chat: undefined;
 
@@ -61,6 +66,7 @@ export function AuthRoutes() {
       <Screen name="Login" component={Login} options={{headerShown: false}} />
       <Screen name="ForgotPassword" component={ForgotPassword} />
       <Screen name="ResetPassword" component={ResetPassword} />
+      <Screen name="SocialLogin" component={SocialLogin} />
       <Screen name="PrivacyPolicy" component={PrivacyPolicy} />
     </Navigator>
   );

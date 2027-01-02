@@ -1,6 +1,8 @@
 import React from 'react';
 import renderer, {act} from 'react-test-renderer';
 import {
+  NativeModules,
+  Platform,
   AccessibilityInfo,
   Dimensions,
   KeyboardAvoidingView,
@@ -96,6 +98,8 @@ import ProblemReport from '../src/screens/ProblemReport';
 import {forgetDrafts} from '../src/modules/ProblemReport/utils/draft';
 import ResetPassword from '../src/screens/ResetPassword';
 import Result from '../src/screens/Result';
+import {saveTripSecret} from '../src/modules/SocialLogin/service/trip-store';
+import SocialLogin from '../src/screens/SocialLogin';
 import SignUp from '../src/screens/SignUp';
 import {AccountStackScreen} from '../src/routes/account.stack.routes';
 import {AppStackRoutes} from '../src/routes/app.routes';
@@ -961,6 +965,54 @@ const SCREENS: Screen[] = [
     draw: () => screen(ResetPassword),
   },
   {
+    name: 'sign-in with the three providers',
+    shows: 'Continuar com o Facebook',
+    draw: () => screen(LoginWithErrors),
+    api: {'/auth/social': {providers: ['google', 'github', 'facebook']}},
+  },
+  {
+    name: 'sign-up with the three providers',
+    shows: 'Ou preencha seus dados',
+    draw: () => screen(SignUp),
+    api: {'/auth/social': {providers: ['google', 'github', 'facebook']}},
+  },
+  {
+    name: 'sign-up from Google',
+    shows: 'Você vai entrar com o Google, sem senha.',
+    draw: () =>
+      screen(SignUp, {social: {provider: 'google', email: 'ana@example.com'}}),
+  },
+  {
+    name: 'back from a provider, stopped',
+    shows: 'Voltar para o login',
+    draw: () => screen(SocialLogin, {error: 'cancelled'}),
+  },
+  {
+    name: 'back from a provider, the account exists',
+    shows: 'Você já tem uma conta',
+    draw: () => screen(SocialLogin, {code: 'c'}),
+    api: {
+      '/auth/social/finish': {
+        status: 'account_exists',
+        provider: 'google',
+        email: 'ana@example.com',
+        entersWith: ['password'],
+      },
+    },
+  },
+  {
+    name: 'change password, without one',
+    shows: 'Sua conta não tem senha. Ela abre com: Google.',
+    draw: () => screen(AccountPassword),
+    api: {
+      '/profile/me': {
+        email: 'ana@example.com',
+        hasPassword: false,
+        socialLogins: ['google'],
+      },
+    },
+  },
+  {
     name: 'privacy policy',
     shows: 'Quais dados guardamos',
     draw: () => screen(PrivacyPolicy),
@@ -1394,7 +1446,11 @@ const open = async ({draw, api: answers, then}: Screen) => {
 const drawnIn = (tree: Tree): Drawn[] =>
   [tree.toJSON()].flat().flatMap(root => (root ? walk(root) : []));
 
-beforeEach(() => {
+beforeEach(async () => {
+  // A phone with a browser, and a sign-in with a provider under way.
+  Platform.OS = 'android';
+  NativeModules.Browser = {open: nothing};
+  await saveTripSecret('s');
   // Each state starts with nothing chosen and nothing written.
   forgetDrafts();
   mockAuth = {
