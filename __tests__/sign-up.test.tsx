@@ -112,7 +112,7 @@ describe('sign-up steps', () => {
   it('is for adults, who say so apart from the consent', async () => {
     await expect(
       signUpSchema.validateAt('adult', {...complete, adult: false}),
-    ).rejects.toThrow('O CodeX é para quem tem 18 anos ou mais.');
+    ).rejects.toThrow('O CodeXLogi é para quem tem 18 anos ou mais.');
     expect(JSON.stringify(toRegisterBody(complete, '1'))).not.toContain(
       'adult',
     );

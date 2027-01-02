@@ -60,7 +60,7 @@ def banner():
     image = Image.new("RGBA", (1024, 500), TINT)
     image.alpha_composite(logi(330), (90, 85))
     draw = ImageDraw.Draw(image)
-    draw.text((470, 138), "CodeX", font=font("Black", 124), fill=INK)
+    draw.text((472, 158), "CodeXLogi", font=font("Black", 98), fill=INK)
     draw.multiline_text((476, 296), "Aprenda a programar\nno seu ritmo",
                         font=font("SemiBold", 42), fill=MUTED, spacing=6)
     save(image, "banner.png")
