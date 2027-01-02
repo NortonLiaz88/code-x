@@ -176,6 +176,20 @@ describe('coming back from the browser', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
+  it('explains a link that arrived cut, without the words of the API', async () => {
+    await saveTripSecret('the-secret');
+    mockParams = {code: 'cut'};
+    post.mockRejectedValue(
+      refused(400, {
+        message: ['code must match /^[\\w-]{43}$/ regular expression'],
+      }),
+    );
+    const tree = await draw(<SocialLogin />);
+
+    expect(textOf(tree)).toContain('Não deu para entrar. Tente de novo');
+    expect(textOf(tree)).not.toContain('must match');
+  });
+
   it('goes on to sign-up when there is no account', async () => {
     await saveTripSecret('s');
     const social = {provider: 'github', email: 'ana@example.com'};
